@@ -1,54 +1,161 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <title>Père Lachaise Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        body { margin: 0; padding: 0; font-family: sans-serif; }
-        #map { height: 100vh; width: 100%; }
+        /* 1. Bulletproof sizing */
+        * { box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: sans-serif; overflow: hidden; }
         
-        #search-container { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 90%; max-width: 400px; }
-        #search-bar { width: 100%; padding: 14px 20px; border-radius: 30px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2); outline: none; }
+        /* 2. The Anchor Wrapper */
+        #app-wrapper { position: relative; width: 100%; height: 100%; }
+        #map { height: 100%; width: 100%; }
         
-        #lang-toggle { position: absolute; top: 15px; right: 15px; z-index: 1000; background: white; border-radius: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); display: flex; overflow: hidden; }
-        button { cursor: pointer; border: none; padding: 8px 16px; background: white; transition: 0.3s; }
-        button.active { background: #333; color: white; }
+        #search-container { 
+            position: absolute; 
+            top: 15px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 1000; 
+            width: 90%; 
+            max-width: 350px; 
+        }
+        #search-bar { 
+            width: 100%; 
+            padding: 10px 18px; 
+            border-radius: 30px; 
+            border: none; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+            outline: none; 
+            font-size: 14px; 
+        }
+        
+        #lang-toggle { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            z-index: 1000; 
+            background: white; 
+            border-radius: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2); 
+            display: flex; 
+            overflow: hidden; 
+        }
+        button.lang-btn { cursor: pointer; border: none; padding: 8px 16px; background: white; transition: 0.3s; font-size: 14px; }
+        button.lang-btn.active { background: #333; color: white; }
 
         .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }
+
+        #bottom-sheet {
+            position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2000;
+            border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 70vh; display: flex; flex-direction: column;
+        }
+        #bottom-sheet.open { transform: translateY(0); }
+        
+        .sheet-header { padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; }
+        .sheet-title-group h3 { margin: 0 0 5px 0; font-size: 22px; }
+        .sheet-title-group p { margin: 0; color: #666; font-size: 14px; text-transform: capitalize; }
+        
+        #close-sheet { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .sheet-content { padding: 20px; overflow-y: auto; }
+        #wiki-img { max-width: 150px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
+        #wiki-bio { font-size: 15px; line-height: 1.6; color: #333; margin: 0; }
+        .loading { color: #888; font-style: italic; }
+
+        /* Mobile tweaks */
+        @media (max-width: 600px) {
+            #search-bar { padding: 14px 20px; font-size: 16px; }
+        }
     </style>
 </head>
 <body>
 
-<div id="search-container">
-    <input type="text" id="search-bar" placeholder="Chercher un nom ou métier..." autocomplete="off">
+<div id="app-wrapper">
+    <div id="search-container">
+        <input type="text" id="search-bar" placeholder="Chercher un nom ou métier..." autocomplete="off">
+    </div>
+    <div id="lang-toggle">
+        <button id="btn-fr" class="lang-btn active">FR</button>
+        <button id="btn-en" class="lang-btn">EN</button>
+    </div>
+
+    <div id="bottom-sheet">
+        <div class="sheet-header">
+            <div class="sheet-title-group">
+                <h3 id="sheet-name">Name</h3>
+                <p id="sheet-occ">Occupation</p>
+            </div>
+            <button id="close-sheet">✕</button>
+        </div>
+        <div class="sheet-content">
+            <img id="wiki-img" src="" alt="">
+            <p id="wiki-bio">Chargement...</p>
+        </div>
+    </div>
+
+    <div id="map"></div>
 </div>
-<div id="lang-toggle">
-    <button id="btn-fr" class="active">FR</button>
-    <button id="btn-en">EN</button>
-</div>
-<div id="map"></div>
 
 <script>
-    const map = L.map('map').setView([48.861, 2.395], 16);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    // 3. Zoom Controls Restored & Relocated
+    const map = L.map('map', { 
+        zoomControl: false // Disable default top-left so we can move it
+    }).setView([48.861, 2.395], 16);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { detectRetina: true, maxZoom: 19 }).addTo(map);
+    
+    // Add zoom controls to the bottom right
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     let currentLang = 'fr';
     let markersData = [];
 
+    const bottomSheet = document.getElementById('bottom-sheet');
+    const sheetName = document.getElementById('sheet-name');
+    const sheetOcc = document.getElementById('sheet-occ');
+    const wikiBio = document.getElementById('wiki-bio');
+    const wikiImg = document.getElementById('wiki-img');
+
     function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
+    async function fetchWikipedia(name) {
+        wikiBio.innerHTML = '<span class="loading">Fetching biography...</span>';
+        wikiImg.style.display = 'none';
+        
+        const wikiTitle = encodeURIComponent(name.replace(/ /g, '_'));
+        const url = `https://${currentLang}.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`;
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Not found");
+            const data = await response.json();
+            
+            wikiBio.innerText = data.extract || "No summary available.";
+            if (data.thumbnail && data.thumbnail.source) {
+                wikiImg.src = data.thumbnail.source;
+                wikiImg.style.display = 'block';
+            }
+        } catch (error) {
+            wikiBio.innerText = "Biography not available for this language.";
+        }
+    }
+
     function applyLabels(visibleMarkers) {
-        markersData.forEach((m, index) => {
+        markersData.forEach((m) => {
             const isMatch = visibleMarkers.includes(m);
             const rank = isMatch ? visibleMarkers.indexOf(m) : -1;
 
             if (isMatch) {
                 if (!map.hasLayer(m.marker)) m.marker.addTo(map);
                 
-                // Show label if it's in the top 10 of current filtered set
+                const name = (currentLang === 'fr') ? m.grave.name_fr : m.grave.name_en;
                 if (rank >= 0 && rank < 10) {
-                    const name = (currentLang === 'fr') ? m.grave.name_fr : m.grave.name_en;
                     m.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -20]}).openTooltip();
                 } else {
                     m.marker.unbindTooltip();
@@ -62,14 +169,42 @@
     fetch('graves.json').then(r => r.json()).then(data => {
         data.forEach(grave => {
             const marker = L.marker([grave.lat, grave.lng]);
-            markersData.push({ grave, marker, nameNorm: normalize(grave.name_fr + " " + grave.occupation_fr) });
+            const mData = { grave, marker, nameNorm: normalize(grave.name_fr + " " + grave.occupation_fr) };
+            
+            marker.on('click', () => {
+                const name = (currentLang === 'fr') ? grave.name_fr : grave.name_en;
+                const occ = (currentLang === 'fr') ? grave.occupation_fr : grave.occupation_en;
+                
+                sheetName.innerText = name;
+                sheetOcc.innerText = occ || 'N/A';
+                bottomSheet.classList.add('open');
+                
+                let targetPoint = map.project([grave.lat, grave.lng], map.getZoom());
+                targetPoint.y -= 200; 
+                let targetLatLng = map.unproject(targetPoint, map.getZoom());
+                
+                map.panTo(targetLatLng, {animate: true});
+                fetchWikipedia(name);
+            });
+
+            markersData.push(mData);
         });
         applyLabels(markersData);
     });
 
-    // Update listeners
-    document.getElementById('btn-fr').onclick = (e) => { currentLang = 'fr'; e.target.className = 'active'; document.getElementById('btn-en').className = ''; applyLabels(markersData.filter(m => map.hasLayer(m.marker))); };
-    document.getElementById('btn-en').onclick = (e) => { currentLang = 'en'; e.target.className = 'active'; document.getElementById('btn-fr').className = ''; applyLabels(markersData.filter(m => map.hasLayer(m.marker))); };
+    document.getElementById('close-sheet').onclick = () => bottomSheet.classList.remove('open');
+    map.on('click', () => bottomSheet.classList.remove('open'));
+
+    document.getElementById('btn-fr').onclick = (e) => { 
+        currentLang = 'fr'; document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); e.target.classList.add('active'); 
+        applyLabels(markersData.filter(m => map.hasLayer(m.marker))); 
+        if(bottomSheet.classList.contains('open')) fetchWikipedia(sheetName.innerText); 
+    };
+    document.getElementById('btn-en').onclick = (e) => { 
+        currentLang = 'en'; document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active')); e.target.classList.add('active'); 
+        applyLabels(markersData.filter(m => map.hasLayer(m.marker)));
+        if(bottomSheet.classList.contains('open')) fetchWikipedia(sheetName.innerText); 
+    };
 
     document.getElementById('search-bar').oninput = (e) => {
         const val = normalize(e.target.value);
