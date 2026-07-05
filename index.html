@@ -31,7 +31,7 @@
         .icon-btn:hover { background: #f8f8f8; }
         #btn-saved.active { color: #f5b041; background: #fffcf5; border: 1px solid #f5b041; }
 
-        /* Floating Action Button */
+        /* Floating Buttons (Toggle & GPS) */
         #view-toggle {
             position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
             z-index: 1000; background: #222; color: white; border: none;
@@ -41,6 +41,15 @@
         }
         #view-toggle svg { width: 20px; height: 20px; fill: currentColor; }
         #view-toggle:active { transform: translateX(-50%) scale(0.95); }
+
+        #btn-locate {
+            position: absolute; bottom: 30px; right: 20px;
+            z-index: 1000; background: white; color: #222; border: none;
+            width: 48px; height: 48px; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
+        }
+        #btn-locate svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; }
+        #btn-locate.locating { color: #4a90e2; animation: pulse-border 1.5s infinite; }
 
         /* List View */
         #list-view {
@@ -79,7 +88,7 @@
         .custom-marker-wrapper { background: transparent; border: none; }
         .marker-dot {
             width: 16px; height: 16px; border-radius: 50%;
-            background: #4a90e2; border: 2px solid white;
+            background: #999; border: 2px solid white;
             box-shadow: 0 2px 4px rgba(0,0,0,0.4);
             transition: all 0.2s ease;
         }
@@ -89,6 +98,23 @@
             border-width: 3px;
             z-index: 1000;
         }
+
+        /* User GPS Dot */
+        .user-dot-wrapper { background: transparent; border: none; pointer-events: none; }
+        .user-dot {
+            width: 18px; height: 18px; border-radius: 50%;
+            background: #4a90e2; border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        .user-dot::after {
+            content: ''; position: absolute; top: -6px; left: -6px;
+            width: 24px; height: 24px; border-radius: 50%;
+            background: rgba(74, 144, 226, 0.4);
+            animation: pulse 2s ease-out infinite;
+        }
+        @keyframes pulse { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        @keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4); } 100% { box-shadow: 0 0 0 15px rgba(74, 144, 226, 0); } }
     </style>
 </head>
 <body>
@@ -106,6 +132,12 @@
     <div id="map"></div>
 
     <button id="view-toggle"></button>
+    
+    <button id="btn-locate" aria-label="Locate me">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+    </button>
 
     <div id="bottom-sheet">
         <div class="sheet-header">
@@ -128,12 +160,12 @@
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     setTimeout(() => {
         const zoomContainer = document.querySelector('.leaflet-control-zoom');
-        if (zoomContainer) zoomContainer.style.marginBottom = '80px';
+        if (zoomContainer) zoomContainer.style.marginBottom = '90px'; // Rehaussé pour ne pas chevaucher le bouton GPS
     }, 100);
 
     const i18n = {
-        fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement..." },
-        en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading..." }
+        fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement...", locError: "Impossible d'obtenir votre position." },
+        en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading...", locError: "Unable to retrieve your location." }
     };
 
     let markersData = [];
@@ -142,6 +174,8 @@
     let showOnlySaved = false;
     let currentGrave = null;
     let savedIDs = new Set(JSON.parse(localStorage.getItem('itinerary') || '[]'));
+    
+    let userMarker = null; // Marqueur GPS de l'utilisateur
 
     const listView = document.getElementById('list-view');
     const sheet = document.getElementById('bottom-sheet');
@@ -150,6 +184,7 @@
     const btnLang = document.getElementById('btn-lang');
     const viewToggle = document.getElementById('view-toggle');
     const sheetStar = document.getElementById('sheet-star');
+    const btnLocate = document.getElementById('btn-locate');
 
     function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
@@ -168,8 +203,6 @@
         const t = i18n[currentLang];
         
         document.getElementById('sheet-name').innerText = currentLang === 'fr' ? grave.name_fr : grave.name_en;
-        
-        // Mise à jour de l'état de l'étoile dans le panneau
         sheetStar.classList.toggle('saved', savedIDs.has(grave.id));
         sheet.classList.add('open');
 
@@ -235,7 +268,6 @@
                 
                 const isStarred = savedIDs.has(item.grave.id);
                 
-                // Le nom s'affiche si c'est dans le top 15 visible OU si c'est un favori
                 if ((visibleCount < 15 || isStarred) && isMapView) {
                     const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
                     item.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10]}).openTooltip();
@@ -244,7 +276,6 @@
                 }
                 
                 item.marker.setZIndexOffset(isStarred ? 1000 : 0);
-                
                 visibleCount++;
             } else {
                 if (map.hasLayer(item.marker)) {
@@ -260,6 +291,7 @@
         .then(data => {
             data.forEach(grave => {
                 const isSaved = savedIDs.has(grave.id);
+                // Tombes normales en gris (#999 dans le CSS), et étoiles en or
                 const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved) });
                 marker.on('click', () => fetchWiki(grave));
 
@@ -276,7 +308,6 @@
 
                 card.querySelector('.star-btn').onclick = (e) => {
                     e.stopPropagation(); 
-                    
                     const nowSaved = !savedIDs.has(grave.id);
                     if (nowSaved) savedIDs.add(grave.id);
                     else savedIDs.delete(grave.id);
@@ -297,7 +328,6 @@
         })
         .catch(err => console.error("Data load error:", err));
 
-    // Gestion du clic sur l'étoile dans le panneau Wikipedia
     sheetStar.onclick = () => {
         if (!currentGrave) return;
         const id = currentGrave.id;
@@ -309,16 +339,49 @@
         localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
         sheetStar.classList.toggle('saved', nowSaved);
         
-        // Met à jour la carte et la liste en arrière-plan
         const item = markersData.find(m => m.grave.id === id);
         if (item) {
             item.card.querySelector('.star-btn').classList.toggle('saved', nowSaved);
             item.marker.setIcon(getMarkerIcon(nowSaved));
         }
-        
         updateView(); 
     };
 
+    // --- LOGIQUE GEOLOCALISATION ---
+    btnLocate.onclick = () => {
+        btnLocate.classList.add('locating');
+        // Demande la position, centre la carte, et gère le zoom
+        map.locate({ setView: true, maxZoom: 18, enableHighAccuracy: true });
+    };
+
+    // Quand la position est trouvée
+    map.on('locationfound', (e) => {
+        btnLocate.classList.remove('locating');
+        
+        if (!userMarker) {
+            // Création du point bleu
+            userMarker = L.marker(e.latlng, {
+                icon: L.divIcon({
+                    className: 'user-dot-wrapper',
+                    html: '<div class="user-dot"></div>',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                }),
+                zIndexOffset: 2000 // Toujours au-dessus de tout
+            }).addTo(map);
+        } else {
+            // Met à jour la position
+            userMarker.setLatLng(e.latlng);
+        }
+    });
+
+    // En cas d'erreur de GPS (refus des droits, etc.)
+    map.on('locationerror', (e) => {
+        btnLocate.classList.remove('locating');
+        alert(i18n[currentLang].locError);
+    });
+
+    // --- AUTRES ECOUTEURS ---
     searchBar.oninput = updateView;
 
     btnSaved.onclick = () => {
