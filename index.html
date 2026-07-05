@@ -55,7 +55,7 @@
         }
         .list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; }
         .list-card-info p { margin: 0; font-size: 13px; color: #666; text-transform: capitalize; }
-        .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; padding: 5px; }
+        .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; padding: 5px; transition: color 0.2s; }
         .star-btn.saved { color: #f5b041; }
 
         /* Bottom Sheet */
@@ -74,6 +74,22 @@
         #wiki-bio { font-size: 15px; line-height: 1.6; color: #333; margin: 0; }
         
         .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }
+
+        /* --- CUSTOM LEAFLET MARKERS --- */
+        .custom-marker-wrapper { background: transparent; border: none; }
+        .marker-dot {
+            width: 16px; height: 16px; border-radius: 50%;
+            background: #4a90e2; border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+        }
+        /* Style spécial pour les tombes sauvegardées */
+        .marker-dot.starred {
+            background: #f5b041;
+            width: 20px; height: 20px; /* Un peu plus grand */
+            border-width: 3px;
+            z-index: 1000; /* Toujours au-dessus des bleus */
+        }
     </style>
 </head>
 <body>
@@ -90,8 +106,7 @@
     <div id="list-view"></div>
     <div id="map"></div>
 
-    <button id="view-toggle">
-        </button>
+    <button id="view-toggle"></button>
 
     <div id="bottom-sheet">
         <div class="sheet-header">
@@ -108,24 +123,20 @@
 </div>
 
 <script>
-    // Initialize Map
     const map = L.map('map', { zoomControl: false }).setView([48.861, 2.395], 16);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { detectRetina: true, maxZoom: 19 }).addTo(map);
     
-    // Reposition Zoom Controls
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     setTimeout(() => {
         const zoomContainer = document.querySelector('.leaflet-control-zoom');
         if (zoomContainer) zoomContainer.style.marginBottom = '80px';
     }, 100);
 
-    // Dictionaries
     const i18n = {
         fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement..." },
         en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading..." }
     };
 
-    // State Variables
     let markersData = [];
     let currentLang = 'fr';
     let isMapView = true;
@@ -133,7 +144,6 @@
     let currentGrave = null;
     let savedIDs = new Set(JSON.parse(localStorage.getItem('itinerary') || '[]'));
 
-    // DOM Elements
     const listView = document.getElementById('list-view');
     const sheet = document.getElementById('bottom-sheet');
     const searchBar = document.getElementById('search-bar');
@@ -141,12 +151,18 @@
     const btnLang = document.getElementById('btn-lang');
     const viewToggle = document.getElementById('view-toggle');
 
-    // Helper: Remove accents for searching
-    function normalize(str) { 
-        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); 
+    function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+    // --- FONCTION DE CREATION DU MARQUEUR ---
+    function getMarkerIcon(isStarred) {
+        return L.divIcon({
+            className: 'custom-marker-wrapper',
+            html: `<div class="marker-dot ${isStarred ? 'starred' : ''}"></div>`,
+            iconSize: isStarred ? [20, 20] : [16, 16],
+            iconAnchor: isStarred ? [10, 10] : [8, 8]
+        });
     }
 
-    // Fetch Wikipedia Data
     function fetchWiki(grave) {
         currentGrave = grave;
         const title = currentLang === 'fr' ? grave.wiki_fr : grave.wiki_en;
@@ -161,16 +177,10 @@
         bioEl.innerText = t.loading;
         imgEl.style.display = 'none';
 
-        if (!title) { 
-            bioEl.innerText = t.noBio; 
-            return; 
-        }
+        if (!title) { bioEl.innerText = t.noBio; return; }
 
         fetch(`https://${currentLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`)
-            .then(r => {
-                if (!r.ok) throw new Error("Not found");
-                return r.json();
-            })
+            .then(r => { if (!r.ok) throw new Error("Not found"); return r.json(); })
             .then(d => {
                 bioEl.innerText = d.extract || t.noBio;
                 if (d.thumbnail && d.thumbnail.source) {
@@ -181,19 +191,16 @@
             .catch(() => { bioEl.innerText = t.noBio; });
     }
 
-    // Sync UI Languages
     function updateText() {
         const t = i18n[currentLang];
         searchBar.placeholder = t.search;
         btnLang.innerText = currentLang.toUpperCase();
 
-        // Update FAB Icon & Text safely
         const toggleIcon = isMapView 
             ? `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`
             : `<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>`;
         viewToggle.innerHTML = `${toggleIcon} <span>${isMapView ? t.list : t.map}</span>`;
 
-        // Update Data Labels
         markersData.forEach(item => {
             const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
             const occ = currentLang === 'fr' ? item.grave.occupation_fr : item.grave.occupation_en;
@@ -201,19 +208,12 @@
             item.card.querySelector('h4').innerText = name;
             item.card.querySelector('p').innerText = occ || '...';
             
-            // Only bind tooltips to top 100 to save performance
-            if(item.marker.getTooltip()) {
-                item.marker.setTooltipContent(name);
-            }
+            if(item.marker.getTooltip()) item.marker.setTooltipContent(name);
         });
 
-        // Refresh Wiki if open
-        if (sheet.classList.contains('open') && currentGrave) {
-            fetchWiki(currentGrave);
-        }
+        if (sheet.classList.contains('open') && currentGrave) fetchWiki(currentGrave);
     }
 
-    // Sync Search & Filters
     function updateView() {
         const searchVal = normalize(searchBar.value);
         const query = searchVal.split(' ').filter(w => w.length > 0);
@@ -222,25 +222,29 @@
         markersData.forEach(item => {
             const text = normalize(`${item.grave.name_fr} ${item.grave.name_en} ${item.grave.occupation_fr} ${item.grave.occupation_en}`);
             
-            // Core Logic: Must match ALL search words AND match Star filter
             const matchesSearch = query.length === 0 || query.every(w => text.includes(w));
             const matchesFilter = !showOnlySaved || savedIDs.has(item.grave.id);
             const isMatch = matchesSearch && matchesFilter;
 
-            // DOM Update
             item.card.style.display = isMatch ? 'flex' : 'none';
 
-            // Map Update
             if (isMatch) {
                 if (!map.hasLayer(item.marker)) item.marker.addTo(map);
                 
-                // Add tooltips dynamically to avoid map clutter
                 if (visibleCount < 15 && isMapView) {
                     const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
-                    item.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -20]}).openTooltip();
+                    item.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10]}).openTooltip();
                 } else {
                     item.marker.unbindTooltip();
                 }
+                
+                // Assure que les étoiles sauvegardées passent par-dessus les autres
+                if (savedIDs.has(item.grave.id)) {
+                    item.marker.setZIndexOffset(1000);
+                } else {
+                    item.marker.setZIndexOffset(0);
+                }
+                
                 visibleCount++;
             } else {
                 if (map.hasLayer(item.marker)) {
@@ -251,12 +255,13 @@
         });
     }
 
-    // Load Data
     fetch('graves.json')
         .then(r => r.json())
         .then(data => {
             data.forEach(grave => {
-                const marker = L.marker([grave.lat, grave.lng]);
+                const isSaved = savedIDs.has(grave.id);
+                // Utilisation de notre nouvelle icône custom
+                const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved) });
                 marker.on('click', () => fetchWiki(grave));
 
                 const card = document.createElement('div');
@@ -265,25 +270,27 @@
                     <div class="list-card-info">
                         <h4></h4><p></p>
                     </div>
-                    <button class="star-btn ${savedIDs.has(grave.id) ? 'saved' : ''}">★</button>
+                    <button class="star-btn ${isSaved ? 'saved' : ''}">★</button>
                 `;
 
                 card.onclick = () => fetchWiki(grave);
 
-                // Star Button Click inside List
                 card.querySelector('.star-btn').onclick = (e) => {
-                    e.stopPropagation(); // Prevent opening Wikipedia
+                    e.stopPropagation(); 
                     
-                    if (savedIDs.has(grave.id)) {
-                        savedIDs.delete(grave.id);
-                    } else {
+                    const nowSaved = !savedIDs.has(grave.id);
+                    if (nowSaved) {
                         savedIDs.add(grave.id);
+                    } else {
+                        savedIDs.delete(grave.id);
                     }
                     
                     localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
-                    e.target.classList.toggle('saved', savedIDs.has(grave.id));
+                    e.target.classList.toggle('saved', nowSaved);
                     
-                    // Immediately re-filter if we are currently looking at the "Saved" list
+                    // Met à jour la couleur et la taille du marqueur sur la carte instantanément
+                    marker.setIcon(getMarkerIcon(nowSaved));
+                    
                     if (showOnlySaved) updateView(); 
                 };
 
@@ -291,13 +298,11 @@
                 markersData.push({ grave, marker, card });
             });
 
-            // Initial Renders
             updateText();
             updateView();
         })
         .catch(err => console.error("Data load error:", err));
 
-    // Listeners
     searchBar.oninput = updateView;
 
     btnSaved.onclick = () => {
@@ -316,7 +321,7 @@
         listView.classList.toggle('active', !isMapView);
         sheet.classList.remove('open');
         updateText();
-        updateView(); // Re-trigger view to handle tooltips correctly
+        updateView(); 
     };
 
     document.getElementById('close-sheet').onclick = () => sheet.classList.remove('open');
