@@ -8,335 +8,116 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: sans-serif; overflow: hidden; background: #f4f4f9; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: sans-serif; overflow: hidden; }
+        #app-wrapper { position: relative; width: 100vw; height: 100vh; }
+        #map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
         
-        #app-wrapper { position: relative; width: 100%; height: 100%; }
-        #map { height: 100%; width: 100%; z-index: 10; }
-        
-        /* Unified Header Controls */
-        #header-controls {
-            position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-            z-index: 1000; width: 95%; max-width: 500px; display: flex; flex-direction: column; gap: 10px;
-        }
-        
-        .row { display: flex; gap: 10px; }
-        
-        #search-bar { 
-            flex-grow: 1; padding: 12px 18px; border-radius: 20px; border: none; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15); outline: none; font-size: 15px; 
-        }
-        
-        .toggle-group {
-            display: flex; background: white; border-radius: 20px; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15); overflow: hidden; flex-shrink: 0;
-        }
-        .toggle-btn { 
-            cursor: pointer; border: none; padding: 10px 15px; background: white; 
-            transition: 0.2s; font-size: 13px; font-weight: bold; color: #555;
-        }
-        .toggle-btn.active { background: #333; color: white; }
+        #top-bar { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 1000; width: 95%; max-width: 400px; display: flex; gap: 8px; }
+        .panel-ui { background: white; border-radius: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); display: flex; align-items: center; height: 48px; padding: 0 16px; flex-grow: 1; }
+        #search-bar { width: 100%; border: none; outline: none; background: transparent; }
+        .icon-btn { background: white; border-radius: 50%; width: 48px; height: 48px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border: none; font-weight: bold; }
+        .icon-btn.active { color: #f5b041; border: 1px solid #f5b041; }
 
-        /* List View */
-        #list-view {
-            position: absolute; top: 110px; left: 0; width: 100%; height: calc(100dvh - 110px);
-            background: #f4f4f9; z-index: 500; overflow-y: auto; padding: 15px; display: none;
-            padding-bottom: 40px;
-        }
+        #list-view { position: absolute; top: 75px; left: 0; width: 100%; height: calc(100vh - 75px); background: white; z-index: 900; overflow-y: auto; display: none; padding: 15px; }
         #list-view.active { display: block; }
-        
-        .list-card {
-            background: white; padding: 15px; margin-bottom: 12px; border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center;
-            cursor: pointer;
-        }
-        .list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; }
-        .list-card-info p { margin: 0; font-size: 12px; color: #666; text-transform: capitalize; }
-        
-        /* Save Button (Star) */
-        .star-btn {
-            background: none; border: none; font-size: 22px; cursor: pointer; color: #ccc; transition: 0.2s; padding: 5px;
-        }
+        .list-card { background: white; border: 1px solid #eee; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .star-btn { cursor: pointer; background: none; border: none; color: #ddd; font-size: 20px; }
         .star-btn.saved { color: #f5b041; }
 
-        /* Bottom Sheet (Adjusted for Star) */
-        #bottom-sheet {
-            position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2000;
-            border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            max-height: 70vh; display: flex; flex-direction: column;
-        }
-        #bottom-sheet.open { transform: translateY(0); }
-        .sheet-header { padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; }
-        .sheet-title-group h3 { margin: 0 0 5px 0; font-size: 22px; display: flex; align-items: center; gap: 10px; }
-        .sheet-title-group p { margin: 0; color: #666; font-size: 14px; text-transform: capitalize; }
-        #close-sheet { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
-        .sheet-content { padding: 20px; overflow-y: auto; }
-        #wiki-img { max-width: 130px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
-        #wiki-bio { font-size: 15px; line-height: 1.6; color: #333; margin: 0; }
-        
-        .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }
+        #view-toggle { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1000; background: #222; color: white; padding: 12px 24px; border-radius: 30px; border: none; font-weight: bold; cursor: pointer; }
     </style>
 </head>
 <body>
-
-<div id="app-wrapper">
-    <div id="header-controls">
-        <div class="row">
-            <input type="text" id="search-bar" placeholder="Rechercher..." autocomplete="off">
-            <div class="toggle-group">
-                <button id="btn-fr" class="toggle-btn active">FR</button>
-                <button id="btn-en" class="toggle-btn">EN</button>
-            </div>
+    <div id="app-wrapper">
+        <div id="top-bar">
+            <div class="panel-ui"><input type="text" id="search-bar" placeholder="..."></div>
+            <button id="btn-saved" class="icon-btn">★</button>
+            <button id="btn-lang" class="icon-btn">FR</button>
         </div>
-        <div class="row">
-            <div class="toggle-group" style="width: 50%;">
-                <button id="btn-map" class="toggle-btn active" style="width: 50%;">Carte</button>
-                <button id="btn-list" class="toggle-btn" style="width: 50%;">Liste</button>
-            </div>
-            <div class="toggle-group" style="width: 50%;">
-                <button id="btn-all" class="toggle-btn active" style="width: 50%;">Toutes</button>
-                <button id="btn-saved" class="toggle-btn" style="width: 50%;">⭐ Ma liste</button>
-            </div>
-        </div>
+        <div id="list-view"></div>
+        <div id="map"></div>
+        <button id="view-toggle">Liste</button>
     </div>
-
-    <div id="list-view"></div>
-    <div id="map"></div>
-
-    <div id="bottom-sheet">
-        <div class="sheet-header">
-            <div class="sheet-title-group">
-                <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button></h3>
-                <p id="sheet-occ">Occupation</p>
-            </div>
-            <button id="close-sheet">✕</button>
-        </div>
-        <div class="sheet-content">
-            <img id="wiki-img" src="" alt="">
-            <p id="wiki-bio"></p>
-        </div>
-    </div>
-</div>
 
 <script>
-    const map = L.map('map', { zoomControl: false }).setView([48.861, 2.395], 16);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { detectRetina: true, maxZoom: 19 }).addTo(map);
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    const map = L.map('map').setView([48.861, 2.395], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
-    // --- DICTIONNAIRE DE TRADUCTION ---
     const i18n = {
-        fr: {
-            search: "Rechercher un nom...",
-            map: "Carte",
-            list: "Liste",
-            all: "Toutes",
-            saved: "⭐ Ma liste",
-            noResults: "Aucun résultat.",
-            loading: "Chargement...",
-            noBio: "Pas de résumé.",
-            error: "Erreur de chargement.",
-            defaultOcc: "Non spécifié"
-        },
-        en: {
-            search: "Search a name...",
-            map: "Map",
-            list: "List",
-            all: "All",
-            saved: "⭐ My List",
-            noResults: "No results found.",
-            loading: "Loading...",
-            noBio: "No summary available.",
-            error: "Loading error.",
-            defaultOcc: "Not specified"
-        }
+        fr: { search: "Rechercher...", list: "Liste", map: "Carte" },
+        en: { search: "Search...", list: "List", map: "Map" }
     };
 
-    // State Machine
-    let currentLang = 'fr';
-    let isMapView = true;
-    let showOnlySaved = false;
-    let markersData = [];
-    
+    let markersData = [], currentLang = 'fr', isMapView = true, showOnlySaved = false;
     let savedIDs = new Set(JSON.parse(localStorage.getItem('itinerary') || '[]'));
-    let currentSheetGraveID = null;
-
-    const bottomSheet = document.getElementById('bottom-sheet');
     const listView = document.getElementById('list-view');
-    const searchBar = document.getElementById('search-bar');
 
     function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
-    // --- FONCTION DE MISE À JOUR DE L'UI ---
-    function updateUIText() {
+    function updateText() {
+        // UI Labels
         const t = i18n[currentLang];
-        searchBar.placeholder = t.search;
-        document.getElementById('btn-map').innerText = t.map;
-        document.getElementById('btn-list').innerText = t.list;
-        document.getElementById('btn-all').innerText = t.all;
-        document.getElementById('btn-saved').innerText = t.saved;
-    }
-
-    function toggleSaveState(id, event) {
-        if (event) event.stopPropagation(); 
+        document.getElementById('search-bar').placeholder = t.search;
+        document.getElementById('btn-lang').innerText = currentLang.toUpperCase();
+        document.getElementById('view-toggle').innerText = isMapView ? t.list : t.map;
         
-        if (savedIDs.has(id)) savedIDs.delete(id);
-        else savedIDs.add(id);
-        
-        localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
-        
-        if (currentSheetGraveID === id) {
-            document.getElementById('sheet-star').classList.toggle('saved', savedIDs.has(id));
-        }
-        renderState(); 
-    }
-
-    function openGraveDetails(m) {
-        currentSheetGraveID = m.grave.id;
-        const name = currentLang === 'fr' ? m.grave.name_fr : m.grave.name_en;
-        const occ = currentLang === 'fr' ? m.grave.occupation_fr : m.grave.occupation_en;
-        const exactWikiTitle = currentLang === 'fr' ? m.grave.wiki_fr : m.grave.wiki_en;
-        
-        document.getElementById('sheet-name').innerText = name;
-        document.getElementById('sheet-occ').innerText = occ || i18n[currentLang].defaultOcc;
-        document.getElementById('sheet-star').classList.toggle('saved', savedIDs.has(m.grave.id));
-        bottomSheet.classList.add('open');
-        
-        if (isMapView) {
-            let targetPoint = map.project([m.grave.lat, m.grave.lng], map.getZoom());
-            targetPoint.y -= 200; 
-            map.panTo(map.unproject(targetPoint, map.getZoom()), {animate: true});
-        }
-        
-        fetchWikipedia(exactWikiTitle);
-    }
-
-    document.getElementById('sheet-star').onclick = () => toggleSaveState(currentSheetGraveID);
-
-    async function fetchWikipedia(exactWikiTitle) {
-        const wikiBio = document.getElementById('wiki-bio');
-        const wikiImg = document.getElementById('wiki-img');
-        const t = i18n[currentLang]; // Référence aux traductions
-
-        wikiBio.innerHTML = `<span style="color:#888;">${t.loading}</span>`;
-        wikiImg.style.display = 'none';
-        
-        if (!exactWikiTitle) {
-            wikiBio.innerText = t.noBio; return;
-        }
-        try {
-            const url = `https://${currentLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(exactWikiTitle.replace(/ /g, '_'))}`;
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("Not found");
-            const data = await response.json();
-            
-            wikiBio.innerText = data.extract || t.noBio;
-            if (data.thumbnail?.source) {
-                wikiImg.src = data.thumbnail.source;
-                wikiImg.style.display = 'block';
-            }
-        } catch (error) { wikiBio.innerText = t.error; }
-    }
-
-    function renderState() {
-        const searchVal = normalize(searchBar.value);
-        listView.innerHTML = ''; 
-
-        let visibleCount = 0;
-        
-        markersData.forEach((m) => {
-            const matchesSearch = searchVal === "" || m.nameNorm.includes(searchVal);
-            const matchesFilter = !showOnlySaved || savedIDs.has(m.grave.id);
-            const isVisible = matchesSearch && matchesFilter;
-
-            if (isVisible) {
-                if (!map.hasLayer(m.marker)) m.marker.addTo(map);
-                
-                if (visibleCount < 10) {
-                    const name = currentLang === 'fr' ? m.grave.name_fr : m.grave.name_en;
-                    m.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -20]}).openTooltip();
-                } else {
-                    m.marker.unbindTooltip();
-                }
-                
-                const name = currentLang === 'fr' ? m.grave.name_fr : m.grave.name_en;
-                const occ = currentLang === 'fr' ? m.grave.occupation_fr : m.grave.occupation_en;
-                const isSaved = savedIDs.has(m.grave.id);
-                
-                const card = document.createElement('div');
-                card.className = 'list-card';
-                card.innerHTML = `
-                    <div class="list-card-info">
-                        <h4>${name}</h4>
-                        <p>${occ || i18n[currentLang].defaultOcc}</p>
-                    </div>
-                    <button class="star-btn ${isSaved ? 'saved' : ''}">★</button>
-                `;
-                
-                card.onclick = () => openGraveDetails(m);
-                card.querySelector('.star-btn').onclick = (e) => toggleSaveState(m.grave.id, e);
-                listView.appendChild(card);
-
-                visibleCount++;
-            } else {
-                map.removeLayer(m.marker);
-            }
+        // Data Content
+        markersData.forEach(item => {
+            const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
+            const occ = currentLang === 'fr' ? item.grave.occupation_fr : item.grave.occupation_en;
+            item.card.querySelector('h4').innerText = name;
+            item.card.querySelector('p').innerText = occ || '...';
+            item.marker.setTooltipContent(name);
         });
-
-        if (visibleCount === 0 && !isMapView) {
-            listView.innerHTML = `<p style="text-align:center; color:#888; margin-top:20px;">${i18n[currentLang].noResults}</p>`;
-        }
     }
 
-    // --- INITIALISATION ---
-    updateUIText(); // Mettre à jour l'UI au chargement initial
+    function updateView() {
+        const query = normalize(document.getElementById('search-bar').value).split(' ').filter(w => w.length > 0);
+        markersData.forEach(item => {
+            const text = normalize(`${item.grave.name_fr} ${item.grave.name_en} ${item.grave.occupation_fr} ${item.grave.occupation_en}`);
+            const isMatch = query.every(w => text.includes(w)) && (!showOnlySaved || savedIDs.has(item.grave.id));
+            
+            item.card.style.display = isMatch ? 'flex' : 'none';
+            if (isMatch) { if (!map.hasLayer(item.marker)) item.marker.addTo(map); }
+            else { if (map.hasLayer(item.marker)) map.removeLayer(item.marker); }
+        });
+    }
 
     fetch('graves.json').then(r => r.json()).then(data => {
         data.forEach(grave => {
-            const marker = L.marker([grave.lat, grave.lng]);
-            const mData = { grave, marker, nameNorm: normalize(grave.name_fr + " " + grave.occupation_fr) };
-            marker.on('click', () => openGraveDetails(mData));
-            markersData.push(mData);
+            const marker = L.marker([grave.lat, grave.lng]).addTo(map);
+            const card = document.createElement('div');
+            card.className = 'list-card';
+            card.innerHTML = `<div><h4></h4><p></p></div>
+                             <button class="star-btn ${savedIDs.has(grave.id) ? 'saved' : ''}">★</button>`;
+            
+            card.querySelector('.star-btn').onclick = (e) => {
+                e.stopPropagation();
+                savedIDs.has(grave.id) ? savedIDs.delete(grave.id) : savedIDs.add(grave.id);
+                localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
+                card.querySelector('.star-btn').classList.toggle('saved');
+            };
+            listView.appendChild(card);
+            markersData.push({ grave, marker, card });
         });
-        renderState();
+        updateText();
     });
 
-    // --- EVENT LISTENERS ---
-    searchBar.oninput = renderState;
-
-    const setToggleActive = (btnId, groupSelector) => {
-        document.querySelectorAll(groupSelector).forEach(b => b.classList.remove('active'));
-        document.getElementById(btnId).classList.add('active');
+    document.getElementById('search-bar').oninput = updateView;
+    document.getElementById('btn-saved').onclick = (e) => {
+        showOnlySaved = !showOnlySaved;
+        e.target.classList.toggle('active');
+        updateView();
     };
-
-    const handleLangChange = (lang) => {
-        currentLang = lang;
-        setToggleActive(`btn-${lang}`, '#btn-fr, #btn-en');
-        updateUIText(); // Mettre à jour les labels de l'UI
-        renderState(); // Rafraîchir les données (noms, métiers)
-        
-        // Rafraîchir Wikipédia si le panneau est ouvert
-        if (bottomSheet.classList.contains('open') && currentSheetGraveID) {
-            const m = markersData.find(m => m.grave.id === currentSheetGraveID);
-            const title = lang === 'fr' ? m.grave.wiki_fr : m.grave.wiki_en;
-            fetchWikipedia(title);
-            
-            // Rafraîchir le titre et l'occupation dans le sheet
-            document.getElementById('sheet-name').innerText = lang === 'fr' ? m.grave.name_fr : m.grave.name_en;
-            document.getElementById('sheet-occ').innerText = (lang === 'fr' ? m.grave.occupation_fr : m.grave.occupation_en) || i18n[lang].defaultOcc;
-        }
+    document.getElementById('btn-lang').onclick = () => {
+        currentLang = currentLang === 'fr' ? 'en' : 'fr';
+        updateText();
     };
-
-    document.getElementById('btn-fr').onclick = () => handleLangChange('fr');
-    document.getElementById('btn-en').onclick = () => handleLangChange('en');
-
-    document.getElementById('btn-map').onclick = () => { isMapView = true; setToggleActive('btn-map', '#btn-map, #btn-list'); listView.classList.remove('active'); bottomSheet.classList.remove('open'); };
-    document.getElementById('btn-list').onclick = () => { isMapView = false; setToggleActive('btn-list', '#btn-map, #btn-list'); listView.classList.add('active'); map.closeTooltip(); bottomSheet.classList.remove('open'); };
-
-    document.getElementById('btn-all').onclick = () => { showOnlySaved = false; setToggleActive('btn-all', '#btn-all, #btn-saved'); renderState(); };
-    document.getElementById('btn-saved').onclick = () => { showOnlySaved = true; setToggleActive('btn-saved', '#btn-all, #btn-saved'); renderState(); };
-
-    document.getElementById('close-sheet').onclick = () => bottomSheet.classList.remove('open');
-    map.on('click', () => bottomSheet.classList.remove('open'));
+    document.getElementById('view-toggle').onclick = (e) => {
+        isMapView = !isMapView;
+        listView.classList.toggle('active', !isMapView);
+        updateText();
+    };
 </script>
 </body>
 </html>
