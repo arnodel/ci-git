@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -23,68 +22,46 @@ type Grave struct {
 	Lng          float64 `json:"lng"`
 }
 
-type RawResult struct {
-	ID         string
-	Name       string
-	Occupation string
-	Score      int
-	Lat        float64
-	Lng        float64
+// Add any stubborn missing data here
+var overrides = map[string]map[string]string{
+	"Q191305": {"nameFr": "Gérard de Nerval", "nameEn": "Gérard de Nerval"},
 }
 
-// Helper to add occupations without creating duplicates like "poète, poète"
-func appendOccupation(current string, newOcc string) string {
-	if newOcc == "" {
+func appendOccupation(current, newOcc string) string {
+	if newOcc == "" || strings.Contains(current, newOcc) {
 		return current
 	}
 	if current == "" {
 		return newOcc
 	}
-
-	// Check if this specific occupation is already in the string
-	parts := strings.Split(current, ", ")
-	for _, p := range parts {
-		if p == newOcc {
-			return current
-		}
-	}
 	return current + ", " + newOcc
 }
 
-func fetchGraves(langPrefs string) ([]RawResult, error) {
-	query := fmt.Sprintf(`
-	SELECT ?person ?personLabel ?occupationLabel ?lat ?lng ?score WHERE {
+func main() {
+	query := `
+	SELECT DISTINCT ?person ?nameFr ?nameEn ?occFr ?occEn ?lat ?lng ?score WHERE {
 	  ?person wdt:P31 wd:Q5; wdt:P119 wd:Q311; wikibase:sitelinks ?score.
 	  FILTER(?score > 10)
-	  
-	  {
-	    ?person p:P119 ?statement.
-	    ?statement ps:P119 wd:Q311; pq:P625 ?coords.
-	  } UNION {
-	    ?person wdt:P119 ?grave.
-	    FILTER(?grave != wd:Q311) 
-	    ?grave wdt:P625 ?coords.
-	  }
-	  
+	  { ?person p:P119 ?statement. ?statement ps:P119 wd:Q311; pq:P625 ?coords. }
+	  UNION
+	  { ?person wdt:P119 ?grave. FILTER(?grave != wd:Q311). ?grave wdt:P625 ?coords. }
 	  BIND(geof:latitude(?coords) AS ?lat)
 	  BIND(geof:longitude(?coords) AS ?lng)
-	  
-	  OPTIONAL { ?person wdt:P106 ?occupation. }
-	  
-	  SERVICE wikibase:label { bd:serviceParam wikibase:language "%s". }
-	} ORDER BY DESC(?score)
-	`, langPrefs)
+	  OPTIONAL { ?person rdfs:label ?nameFr. FILTER(LANG(?nameFr) = "fr") }
+	  OPTIONAL { ?person rdfs:label ?nameEn. FILTER(LANG(?nameEn) = "en") }
+	  OPTIONAL { ?person wdt:P106 ?occ. ?occ rdfs:label ?occFr. FILTER(LANG(?occFr) = "fr") }
+	  OPTIONAL { ?person wdt:P106 ?occ. ?occ rdfs:label ?occEn. FILTER(LANG(?occEn) = "en") }
+	} ORDER BY DESC(?score)`
 
 	wikidataURL := "https://query.wikidata.org/sparql?query=" + url.QueryEscape(query)
-
 	req, _ := http.NewRequest("GET", wikidataURL, nil)
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", "PereLachaiseItineraryBot/1.0 (Contact: your@email.com)")
+	req.Header.Set("User-Agent", "PereLachaiseBot/1.0")
 
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		log.Fatalf("Request failed: %v", err)
 	}
 	defer resp.Body.Close()
 
@@ -92,91 +69,66 @@ func fetchGraves(langPrefs string) ([]RawResult, error) {
 	var result map[string]interface{}
 	json.Unmarshal(body, &result)
 
-	bindings := result["results"].(map[string]interface{})["bindings"].([]interface{})
+	resultsMap, ok := result["results"].(map[string]interface{})
+	if !ok {
+		log.Fatal("No results found in API response")
+	}
+	bindings := resultsMap["bindings"].([]interface{})
 
-	var results []RawResult
-	// Maps a person's ID to their index in the 'results' slice so we can update them
+	var finalGraves []Grave
 	indexMap := make(map[string]int)
 
 	for _, b := range bindings {
 		item := b.(map[string]interface{})
 
-		personURI := item["person"].(map[string]interface{})["value"].(string)
-		id := personURI[strings.LastIndex(personURI, "/")+1:]
-
-		occ := ""
-		if val, ok := item["occupationLabel"]; ok {
-			occ = val.(map[string]interface{})["value"].(string)
+		getVal := func(key string) string {
+			if v, ok := item[key]; ok {
+				return v.(map[string]interface{})["value"].(string)
+			}
+			return ""
 		}
 
-		// If we've already seen this person, just append the new occupation!
+		id := strings.TrimPrefix(getVal("person"), "http://www.wikidata.org/entity/")
+
+		fields := map[string]string{
+			"nameFr": getVal("nameFr"),
+			"nameEn": getVal("nameEn"),
+			"occFr":  getVal("occFr"),
+			"occEn":  getVal("occEn"),
+		}
+
+		// Process fields with smart logging
+		for key, val := range fields {
+			if val == "" || strings.HasPrefix(val, "http") {
+				if overrideVal, found := overrides[id][key]; found {
+					log.Printf("[OVERRIDE] Applied %s for %s", key, id)
+					fields[key] = overrideVal
+				} else {
+					log.Printf("[MISSING DATA] %s is empty for %s", key, id)
+					if key == "nameFr" || key == "nameEn" {
+						fields[key] = id
+					}
+				}
+			} else if _, found := overrides[id][key]; found {
+				log.Printf("[UNNECESSARY OVERRIDE] %s is already present for %s", key, id)
+			}
+		}
+
 		if idx, exists := indexMap[id]; exists {
-			results[idx].Occupation = appendOccupation(results[idx].Occupation, occ)
+			finalGraves[idx].OccupationFr = appendOccupation(finalGraves[idx].OccupationFr, fields["occFr"])
+			finalGraves[idx].OccupationEn = appendOccupation(finalGraves[idx].OccupationEn, fields["occEn"])
 			continue
 		}
 
-		// First time seeing this person, parse all the geo/score data
-		scoreStr := item["score"].(map[string]interface{})["value"].(string)
-		score, _ := strconv.Atoi(scoreStr)
+		score, _ := strconv.Atoi(getVal("score"))
+		lat, _ := strconv.ParseFloat(getVal("lat"), 64)
+		lng, _ := strconv.ParseFloat(getVal("lng"), 64)
 
-		latStr := item["lat"].(map[string]interface{})["value"].(string)
-		lat, _ := strconv.ParseFloat(latStr, 64)
-
-		lngStr := item["lng"].(map[string]interface{})["value"].(string)
-		lng, _ := strconv.ParseFloat(lngStr, 64)
-
-		indexMap[id] = len(results)
-		results = append(results, RawResult{
-			ID:         id,
-			Name:       item["personLabel"].(map[string]interface{})["value"].(string),
-			Occupation: occ,
-			Score:      score,
-			Lat:        lat,
-			Lng:        lng,
-		})
-	}
-	return results, nil
-}
-
-func main() {
-	log.Println("Fetching French dataset...")
-	frData, _ := fetchGraves("fr,en")
-
-	log.Println("Fetching English dataset...")
-	enData, _ := fetchGraves("en,fr")
-
-	log.Println("Merging datasets...")
-
-	enMap := make(map[string]RawResult)
-	for _, g := range enData {
-		enMap[g.ID] = g
+		indexMap[id] = len(finalGraves)
+		finalGraves = append(finalGraves, Grave{id, fields["nameFr"], fields["nameEn"], fields["occFr"], fields["occEn"], score, lat, lng})
 	}
 
-	var finalGraves []Grave
-
-	for _, fr := range frData {
-		enName := fr.Name
-		enOcc := fr.Occupation
-
-		if en, ok := enMap[fr.ID]; ok {
-			enName = en.Name
-			enOcc = en.Occupation
-		}
-
-		finalGraves = append(finalGraves, Grave{
-			ID:           fr.ID,
-			NameFr:       fr.Name,
-			NameEn:       enName,
-			OccupationFr: fr.Occupation,
-			OccupationEn: enOcc,
-			Score:        fr.Score,
-			Lat:          fr.Lat,
-			Lng:          fr.Lng,
-		})
-	}
-
-	log.Println("Saving bilingual graves.json...")
-	finalJSON, _ := json.MarshalIndent(finalGraves, "", "  ")
-	os.WriteFile("graves.json", finalJSON, 0644)
-	log.Println("Done! Multi-occupation data extraction complete.")
+	f, _ := json.MarshalIndent(finalGraves, "", "  ")
+	os.WriteFile("graves.json", f, 0644)
+	log.Println("Done. Check terminal for missing data/override logs.")
 }
