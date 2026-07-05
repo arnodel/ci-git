@@ -67,7 +67,7 @@
         }
         #bottom-sheet.open { transform: translateY(0); }
         .sheet-header { padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; }
-        .sheet-title-group h3 { margin: 0 0 5px 0; font-size: 22px; }
+        .sheet-title-group h3 { margin: 0 0 5px 0; font-size: 22px; display: flex; align-items: center; gap: 10px;}
         #close-sheet { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
         .sheet-content { padding: 20px; overflow-y: auto; }
         #wiki-img { max-width: 130px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
@@ -75,7 +75,7 @@
         
         .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }
 
-        /* --- CUSTOM LEAFLET MARKERS --- */
+        /* Custom Leaflet Markers */
         .custom-marker-wrapper { background: transparent; border: none; }
         .marker-dot {
             width: 16px; height: 16px; border-radius: 50%;
@@ -83,12 +83,11 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.4);
             transition: all 0.2s ease;
         }
-        /* Style spécial pour les tombes sauvegardées */
         .marker-dot.starred {
             background: #f5b041;
-            width: 20px; height: 20px; /* Un peu plus grand */
+            width: 20px; height: 20px;
             border-width: 3px;
-            z-index: 1000; /* Toujours au-dessus des bleus */
+            z-index: 1000;
         }
     </style>
 </head>
@@ -111,7 +110,7 @@
     <div id="bottom-sheet">
         <div class="sheet-header">
             <div class="sheet-title-group">
-                <h3 id="sheet-name">Name</h3>
+                <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button></h3>
             </div>
             <button id="close-sheet">✕</button>
         </div>
@@ -150,10 +149,10 @@
     const btnSaved = document.getElementById('btn-saved');
     const btnLang = document.getElementById('btn-lang');
     const viewToggle = document.getElementById('view-toggle');
+    const sheetStar = document.getElementById('sheet-star');
 
     function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
-    // --- FONCTION DE CREATION DU MARQUEUR ---
     function getMarkerIcon(isStarred) {
         return L.divIcon({
             className: 'custom-marker-wrapper',
@@ -169,6 +168,9 @@
         const t = i18n[currentLang];
         
         document.getElementById('sheet-name').innerText = currentLang === 'fr' ? grave.name_fr : grave.name_en;
+        
+        // Mise à jour de l'état de l'étoile dans le panneau
+        sheetStar.classList.toggle('saved', savedIDs.has(grave.id));
         sheet.classList.add('open');
 
         const bioEl = document.getElementById('wiki-bio');
@@ -231,19 +233,17 @@
             if (isMatch) {
                 if (!map.hasLayer(item.marker)) item.marker.addTo(map);
                 
-                if (visibleCount < 15 && isMapView) {
+                const isStarred = savedIDs.has(item.grave.id);
+                
+                // Le nom s'affiche si c'est dans le top 15 visible OU si c'est un favori
+                if ((visibleCount < 15 || isStarred) && isMapView) {
                     const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
                     item.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10]}).openTooltip();
                 } else {
                     item.marker.unbindTooltip();
                 }
                 
-                // Assure que les étoiles sauvegardées passent par-dessus les autres
-                if (savedIDs.has(item.grave.id)) {
-                    item.marker.setZIndexOffset(1000);
-                } else {
-                    item.marker.setZIndexOffset(0);
-                }
+                item.marker.setZIndexOffset(isStarred ? 1000 : 0);
                 
                 visibleCount++;
             } else {
@@ -260,7 +260,6 @@
         .then(data => {
             data.forEach(grave => {
                 const isSaved = savedIDs.has(grave.id);
-                // Utilisation de notre nouvelle icône custom
                 const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved) });
                 marker.on('click', () => fetchWiki(grave));
 
@@ -279,19 +278,14 @@
                     e.stopPropagation(); 
                     
                     const nowSaved = !savedIDs.has(grave.id);
-                    if (nowSaved) {
-                        savedIDs.add(grave.id);
-                    } else {
-                        savedIDs.delete(grave.id);
-                    }
+                    if (nowSaved) savedIDs.add(grave.id);
+                    else savedIDs.delete(grave.id);
                     
                     localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
                     e.target.classList.toggle('saved', nowSaved);
-                    
-                    // Met à jour la couleur et la taille du marqueur sur la carte instantanément
                     marker.setIcon(getMarkerIcon(nowSaved));
                     
-                    if (showOnlySaved) updateView(); 
+                    if (showOnlySaved || nowSaved) updateView(); 
                 };
 
                 listView.appendChild(card);
@@ -302,6 +296,28 @@
             updateView();
         })
         .catch(err => console.error("Data load error:", err));
+
+    // Gestion du clic sur l'étoile dans le panneau Wikipedia
+    sheetStar.onclick = () => {
+        if (!currentGrave) return;
+        const id = currentGrave.id;
+        const nowSaved = !savedIDs.has(id);
+        
+        if (nowSaved) savedIDs.add(id);
+        else savedIDs.delete(id);
+        
+        localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
+        sheetStar.classList.toggle('saved', nowSaved);
+        
+        // Met à jour la carte et la liste en arrière-plan
+        const item = markersData.find(m => m.grave.id === id);
+        if (item) {
+            item.card.querySelector('.star-btn').classList.toggle('saved', nowSaved);
+            item.marker.setIcon(getMarkerIcon(nowSaved));
+        }
+        
+        updateView(); 
+    };
 
     searchBar.oninput = updateView;
 
@@ -314,6 +330,7 @@
     btnLang.onclick = () => {
         currentLang = currentLang === 'fr' ? 'en' : 'fr';
         updateText();
+        updateView();
     };
 
     viewToggle.onclick = () => {
