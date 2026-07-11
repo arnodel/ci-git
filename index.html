@@ -29,7 +29,8 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.12); font-weight: bold; font-size: 14px;
         }
         .icon-btn:hover { background: #f8f8f8; }
-        #btn-saved.active { color: #f5b041; background: #fffcf5; border: 1px solid #f5b041; }
+        .icon-btn.active { color: #f5b041; background: #fffcf5; border: 1px solid #f5b041; }
+        #btn-nearby.active { color: #4a90e2; background: #f0f7ff; border: 1px solid #4a90e2; } /* Couleur bleue pour le radar */
 
         /* Floating Buttons (Toggle & GPS) */
         #view-toggle {
@@ -57,13 +58,15 @@
             background: #f4f4f9; z-index: 500; overflow-y: auto; display: none;
             padding: 80px 15px 100px 15px;
         }
-        #list-view.active { display: block; }
+        #list-view.active { display: flex; flex-direction: column; }
         .list-card {
             background: white; padding: 15px; margin-bottom: 12px; border-radius: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; cursor: pointer;
         }
-        .list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; }
+        .list-card-info { flex-grow: 1; }
+        .list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; display: flex; align-items: center; gap: 8px; }
         .list-card-info p { margin: 0; font-size: 13px; color: #666; text-transform: capitalize; }
+        .dist-badge { background: #f0f7ff; color: #4a90e2; font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: bold; }
         .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; padding: 5px; transition: color 0.2s; }
         .star-btn.saved { color: #f5b041; }
 
@@ -86,33 +89,13 @@
 
         /* Custom Leaflet Markers */
         .custom-marker-wrapper { background: transparent; border: none; }
-        .marker-dot {
-            width: 16px; height: 16px; border-radius: 50%;
-            background: #999; border: 2px solid white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.4);
-            transition: all 0.2s ease;
-        }
-        .marker-dot.starred {
-            background: #f5b041;
-            width: 20px; height: 20px;
-            border-width: 3px;
-            z-index: 1000;
-        }
+        .marker-dot { width: 16px; height: 16px; border-radius: 50%; background: #999; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.4); transition: all 0.2s ease; }
+        .marker-dot.starred { background: #f5b041; width: 20px; height: 20px; border-width: 3px; z-index: 1000; }
 
         /* User GPS Dot */
         .user-dot-wrapper { background: transparent; border: none; pointer-events: none; }
-        .user-dot {
-            width: 18px; height: 18px; border-radius: 50%;
-            background: #4a90e2; border: 3px solid white;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
-            position: relative;
-        }
-        .user-dot::after {
-            content: ''; position: absolute; top: -6px; left: -6px;
-            width: 24px; height: 24px; border-radius: 50%;
-            background: rgba(74, 144, 226, 0.4);
-            animation: pulse 2s ease-out infinite;
-        }
+        .user-dot { width: 18px; height: 18px; border-radius: 50%; background: #4a90e2; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.4); position: relative; }
+        .user-dot::after { content: ''; position: absolute; top: -6px; left: -6px; width: 24px; height: 24px; border-radius: 50%; background: rgba(74, 144, 226, 0.4); animation: pulse 2s ease-out infinite; }
         @keyframes pulse { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
         @keyframes pulse-border { 0% { box-shadow: 0 0 0 0 rgba(74, 144, 226, 0.4); } 100% { box-shadow: 0 0 0 15px rgba(74, 144, 226, 0); } }
     </style>
@@ -124,6 +107,12 @@
         <div class="panel-ui">
             <input type="text" id="search-bar" placeholder="Rechercher..." autocomplete="off">
         </div>
+        <button id="btn-nearby" class="icon-btn" aria-label="Autour de moi">
+            <svg viewBox="0 0 24 24" style="width:20px; height:20px;">
+                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="12" r="4" fill="currentColor"/>
+            </svg>
+        </button>
         <button id="btn-saved" class="icon-btn">★</button>
         <button id="btn-lang" class="icon-btn">FR</button>
     </div>
@@ -134,9 +123,7 @@
     <button id="view-toggle"></button>
     
     <button id="btn-locate" aria-label="Locate me">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-        </svg>
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
     </button>
 
     <div id="bottom-sheet">
@@ -154,13 +141,29 @@
 </div>
 
 <script>
-    const map = L.map('map', { zoomControl: false }).setView([48.861, 2.395], 16);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { detectRetina: true, maxZoom: 19 }).addTo(map);
+    // 1. Définition du "mur d'enceinte" du cimetière (Sud-Ouest et Nord-Est)
+    const bounds = L.latLngBounds(
+        [48.850, 2.380], // Coin Sud-Ouest
+        [48.870, 2.410]  // Coin Nord-Est
+    );
+
+    // 2. Initialisation de la carte avec les restrictions
+    const map = L.map('map', { 
+        zoomControl: false,
+        maxBounds: bounds,          // Bloque le glissement hors de la zone
+        maxBoundsViscosity: 1.0,    // Rend la limite dure (pas d'effet élastique)
+        minZoom: 14                 // Empêche de dézoomer sur tout Paris
+    }).setView([48.861, 2.395], 16);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
+        detectRetina: true, 
+        maxZoom: 19 
+    }).addTo(map);
     
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     setTimeout(() => {
         const zoomContainer = document.querySelector('.leaflet-control-zoom');
-        if (zoomContainer) zoomContainer.style.marginBottom = '90px'; // Rehaussé pour ne pas chevaucher le bouton GPS
+        if (zoomContainer) zoomContainer.style.marginBottom = '90px';
     }, 100);
 
     const i18n = {
@@ -172,15 +175,18 @@
     let currentLang = 'fr';
     let isMapView = true;
     let showOnlySaved = false;
+    let showOnlyNearby = false; // Nouvel état pour le filtre radar
     let currentGrave = null;
     let savedIDs = new Set(JSON.parse(localStorage.getItem('itinerary') || '[]'));
     
-    let userMarker = null; // Marqueur GPS de l'utilisateur
+    let userLatLng = null; // Stocke la position GPS actuelle
+    let userMarker = null;
 
     const listView = document.getElementById('list-view');
     const sheet = document.getElementById('bottom-sheet');
     const searchBar = document.getElementById('search-bar');
     const btnSaved = document.getElementById('btn-saved');
+    const btnNearby = document.getElementById('btn-nearby');
     const btnLang = document.getElementById('btn-lang');
     const viewToggle = document.getElementById('view-toggle');
     const sheetStar = document.getElementById('sheet-star');
@@ -236,12 +242,15 @@
             : `<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>`;
         viewToggle.innerHTML = `${toggleIcon} <span>${isMapView ? t.list : t.map}</span>`;
 
+        // Mise à jour du texte sans casser les badges de distance
         markersData.forEach(item => {
             const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
             const occ = currentLang === 'fr' ? item.grave.occupation_fr : item.grave.occupation_en;
             
-            item.card.querySelector('h4').innerText = name;
-            item.card.querySelector('p').innerText = occ || '...';
+            // On trouve le noeud texte pour le nom sans effacer le span .dist-badge s'il existe
+            const titleNode = item.card.querySelector('.grave-name');
+            if(titleNode) titleNode.innerText = name;
+            item.card.querySelector('p').innerText = formatOccupationList(occ, item.grave.gender) || '...';
             
             if(item.marker.getTooltip()) item.marker.setTooltipContent(name);
         });
@@ -253,15 +262,43 @@
         const searchVal = normalize(searchBar.value);
         const query = searchVal.split(' ').filter(w => w.length > 0);
         let visibleCount = 0;
+        
+        // 1. Calcul des distances si le GPS est actif
+        if (userLatLng) {
+            markersData.forEach(item => {
+                item.dist = map.distance(userLatLng, [item.grave.lat, item.grave.lng]);
+            });
+        }
 
+        // 2. Filtrage et affichage sans muter le tableau source
         markersData.forEach(item => {
             const text = normalize(`${item.grave.name_fr} ${item.grave.name_en} ${item.grave.occupation_fr} ${item.grave.occupation_en}`);
             
             const matchesSearch = query.length === 0 || query.every(w => text.includes(w));
             const matchesFilter = !showOnlySaved || savedIDs.has(item.grave.id);
-            const isMatch = matchesSearch && matchesFilter;
+            const matchesRadar = !showOnlyNearby || (item.dist !== undefined && item.dist < 100);
+            
+            const isMatch = matchesSearch && matchesFilter && matchesRadar;
 
             item.card.style.display = isMatch ? 'flex' : 'none';
+            
+            // --- LA MAGIE EST ICI ---
+            // Si on est en mode Radar, on donne un "poids" visuel égal à la distance
+            if (showOnlyNearby && userLatLng && item.dist !== undefined) {
+                item.card.style.order = Math.round(item.dist); 
+            } else {
+                // Sinon, on supprime la règle : le navigateur reprend l'ordre naturel du DOM
+                item.card.style.order = ""; 
+            }
+            // ------------------------
+            
+            const badge = item.card.querySelector('.dist-badge');
+            if (userLatLng && item.dist !== undefined) {
+                badge.style.display = 'inline-block';
+                badge.innerText = `${Math.round(item.dist)}m`;
+            } else {
+                badge.style.display = 'none';
+            }
 
             if (isMatch) {
                 if (!map.hasLayer(item.marker)) item.marker.addTo(map);
@@ -269,9 +306,27 @@
                 const isStarred = savedIDs.has(item.grave.id);
                 
                 if ((visibleCount < 15 || isStarred) && isMapView) {
+                    // On récupère le genre depuis les données (à condition qu'il existe dans votre JSON)
+                    const gender = item.grave.gender; // Doit être 'M' ou 'F'
+
                     const name = currentLang === 'fr' ? item.grave.name_fr : item.grave.name_en;
-                    item.marker.bindTooltip(name, {permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10]}).openTooltip();
-                } else {
+                    const rawOcc = currentLang === 'fr' ? item.grave.occupation_fr : item.grave.occupation_en;
+
+                    // On utilise notre nouvelle fonction
+                    const cleanOcc = formatOccupation(rawOcc, query, gender);
+
+                    // On affiche le métier proprement sous le nom
+                    const tooltipHtml = cleanOcc 
+                        ? `${name}<br><span style="font-weight:normal; color:#666; text-transform:capitalize;">${cleanOcc}</span>` 
+                        : name;
+
+                    item.marker.bindTooltip(tooltipHtml, {
+                        permanent: true, 
+                        direction: 'top', 
+                        className: 'marker-label', 
+                        offset: [0, -10]
+                    }).openTooltip();
+               } else {
                     item.marker.unbindTooltip();
                 }
                 
@@ -286,12 +341,51 @@
         });
     }
 
+    function resolveGender(occ, gender) {
+        // Nettoyer "Masculin ou Féminin" : sépare la chaîne si elle contient
+        // " ou " (mot entier) ou un slash "/" (avec ou sans espaces).
+        // Nécessite des espaces autour de "ou" pour ne pas matcher des mots
+        // qui contiennent "ou" (ex: "journaliste").
+        const genderParts = occ.split(/\s+ou\s+|\s*\/\s*/i);
+
+        if (genderParts.length >= 2 && gender) {
+            // En français, l'usage place généralement le masculin en premier (ex: Acteur / Actrice)
+            return gender === 'F' ? genderParts[1] : genderParts[0];
+        }
+
+        // Fallback si la chaîne est simple ou si le genre n'est pas défini
+        return occ;
+    }
+
+    function formatOccupation(occString, queryWords, gender) {
+        if (!occString) return "";
+
+        // 1. CIBLAGE : Séparer les métiers multiples (ex: "Peintre, Écrivain")
+        const occupations = occString.split(',').map(o => o.trim());
+        let targetOcc = occupations[0]; // Par défaut, on prend le métier principal
+
+        // Si une recherche est en cours, on cherche le métier spécifique qui matche
+        if (queryWords && queryWords.length > 0) {
+            const match = occupations.find(occ =>
+                queryWords.some(w => normalize(occ).includes(w))
+            );
+            if (match) targetOcc = match;
+        }
+
+        return resolveGender(targetOcc, gender);
+    }
+
+    // Comme formatOccupation, mais garde tous les métiers (utilisé dans la liste)
+    function formatOccupationList(occString, gender) {
+        if (!occString) return "";
+        return occString.split(',').map(o => resolveGender(o.trim(), gender)).join(', ');
+    }
+
     fetch('graves.json')
         .then(r => r.json())
         .then(data => {
             data.forEach(grave => {
                 const isSaved = savedIDs.has(grave.id);
-                // Tombes normales en gris (#999 dans le CSS), et étoiles en or
                 const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved) });
                 marker.on('click', () => fetchWiki(grave));
 
@@ -299,7 +393,8 @@
                 card.className = 'list-card';
                 card.innerHTML = `
                     <div class="list-card-info">
-                        <h4></h4><p></p>
+                        <h4><span class="grave-name"></span> <span class="dist-badge" style="display:none;"></span></h4>
+                        <p></p>
                     </div>
                     <button class="star-btn ${isSaved ? 'saved' : ''}">★</button>
                 `;
@@ -347,39 +442,66 @@
         updateView(); 
     };
 
-    // --- LOGIQUE GEOLOCALISATION ---
+// --- LOGIQUE GEOLOCALISATION ET RADAR ---
+    let isTracking = false; // Permet de savoir si le GPS tourne en fond
+
     btnLocate.onclick = () => {
-        btnLocate.classList.add('locating');
-        // Demande la position, centre la carte, et gère le zoom
-        map.locate({ setView: true, maxZoom: 18, enableHighAccuracy: true });
+        if (!isTracking) {
+            btnLocate.classList.add('locating');
+            // watch: true demande au GPS d'envoyer votre position en continu à chaque pas
+            // On enlève setView: true ici pour gérer le centrage manuellement
+            map.locate({ watch: true, enableHighAccuracy: true });
+            isTracking = true;
+        } else {
+            // Un deuxième clic coupe le GPS pour économiser la batterie
+            map.stopLocate();
+            btnLocate.classList.remove('locating');
+            isTracking = false;
+        }
     };
 
-    // Quand la position est trouvée
     map.on('locationfound', (e) => {
-        btnLocate.classList.remove('locating');
+        // Si c'est la toute première fois qu'on trouve la position, on centre la carte
+        if (!userLatLng) {
+            map.setView(e.latlng, 18);
+        }
+        
+        userLatLng = e.latlng; // Mise à jour des coordonnées
         
         if (!userMarker) {
-            // Création du point bleu
             userMarker = L.marker(e.latlng, {
-                icon: L.divIcon({
-                    className: 'user-dot-wrapper',
-                    html: '<div class="user-dot"></div>',
-                    iconSize: [24, 24],
-                    iconAnchor: [12, 12]
-                }),
-                zIndexOffset: 2000 // Toujours au-dessus de tout
+                icon: L.divIcon({ className: 'user-dot-wrapper', html: '<div class="user-dot"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }),
+                zIndexOffset: 2000
             }).addTo(map);
         } else {
-            // Met à jour la position
+            // Le point bleu se déplace tout seul sur la carte
             userMarker.setLatLng(e.latlng);
         }
+        
+        // LA MAGIE EST ICI : À chaque pas détecté par le GPS, on relance le calcul !
+        // Les compteurs "mètres" changeront en direct, et les tombes entreront/sortiront du radar.
+        updateView(); 
     });
 
-    // En cas d'erreur de GPS (refus des droits, etc.)
     map.on('locationerror', (e) => {
         btnLocate.classList.remove('locating');
+        btnNearby.classList.remove('active');
+        showOnlyNearby = false;
+        isTracking = false;
         alert(i18n[currentLang].locError);
     });
+
+    btnNearby.onclick = () => {
+        showOnlyNearby = !showOnlyNearby;
+        btnNearby.classList.toggle('active', showOnlyNearby);
+        
+        if (showOnlyNearby && !userLatLng) {
+            btnLocate.click(); 
+        } else {
+            if (showOnlyNearby) map.setView(userLatLng, 18); // Recentrage sur l'utilisateur si on active le radar
+            updateView();
+        }
+    };
 
     // --- AUTRES ECOUTEURS ---
     searchBar.oninput = updateView;

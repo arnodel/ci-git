@@ -22,6 +22,7 @@ type Grave struct {
 	Lng          float64 `json:"lng"`
 	WikiFr       string  `json:"wiki_fr"`
 	WikiEn       string  `json:"wiki_en"`
+	Gender       string  `json:"gender"` // <-- NOUVEAU CHAMP
 }
 
 type WikidataResponse struct {
@@ -40,6 +41,7 @@ const sparqlQuery = `
 SELECT ?person ?nameFr ?nameEn 
        (GROUP_CONCAT(DISTINCT ?occFr_; separator=", ") AS ?occFr) 
        (GROUP_CONCAT(DISTINCT ?occEn_; separator=", ") AS ?occEn) 
+       (SAMPLE(?genderLabel_) AS ?genderLabel) # <-- NOUVELLE EXTRACTION
        ?lat ?lng ?score ?wikiFr ?wikiEn WHERE {
   
   {
@@ -67,6 +69,12 @@ SELECT ?person ?nameFr ?nameEn
   OPTIONAL {
     ?person wdt:P106 ?occ .
     ?occ rdfs:label ?occEn_ . FILTER(LANG(?occEn_) = "en")
+  }
+
+  # <-- RECHERCHE DU GENRE (P21)
+  OPTIONAL {
+    ?person wdt:P21 ?genderEntity .
+    ?genderEntity rdfs:label ?genderLabel_ . FILTER(LANG(?genderLabel_) = "fr")
   }
   
   OPTIONAL {
@@ -124,19 +132,23 @@ func main() {
 		lng, _ := strconv.ParseFloat(getVal("lng"), 64)
 
 		// 1. Spatial Filter: Père Lachaise Bounding Box
-		// Roughly Lat: 48.85 to 48.87 | Lng: 2.38 to 2.40
-		// This instantly drops Chopin's heart in Warsaw.
 		if lat < 48.85 || lat > 48.87 || lng < 2.38 || lng > 2.40 {
 			continue
 		}
 
 		// 2. Deduplication Filter
-		// If we've already saved a valid Paris coordinate for this ID, skip the rest.
 		if _, exists := seenIDs[id]; exists {
 			continue
 		}
 
 		score, _ := strconv.Atoi(getVal("score"))
+
+		// <-- PARSAGE DU GENRE
+		rawGender := getVal("genderLabel")
+		gender := "M" // Par défaut
+		if rawGender == "féminin" {
+			gender = "F"
+		}
 
 		grave := Grave{
 			ID:           id,
@@ -149,6 +161,7 @@ func main() {
 			Score:        score,
 			WikiFr:       getVal("wikiFr"),
 			WikiEn:       getVal("wikiEn"),
+			Gender:       gender, // Assignation
 		}
 
 		if overrideData, exists := overrides[id]; exists {
@@ -173,7 +186,6 @@ func main() {
 			grave.NameEn = id
 		}
 
-		// Mark this ID as processed and append it to our final list
 		seenIDs[id] = true
 		finalGraves = append(finalGraves, grave)
 	}
