@@ -70,6 +70,20 @@
         .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; padding: 5px; transition: color 0.2s; }
         .star-btn.saved { color: #f5b041; }
 
+        .directions-btn {
+            background: #eef6ff; color: #4a90e2; border: none; border-radius: 14px;
+            padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 4px;
+        }
+        .directions-btn:hover { background: #dcecff; }
+
+        #btn-route-all {
+            position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; background: #4a90e2; color: white; border: none;
+            padding: 10px 22px; border-radius: 24px; font-size: 14px; font-weight: 600;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: none;
+        }
+        #btn-route-all.cancel { background: #e74c3c; }
+
         /* Bottom Sheet */
         #bottom-sheet {
             position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2000;
@@ -121,7 +135,8 @@
     <div id="map"></div>
 
     <button id="view-toggle"></button>
-    
+    <button id="btn-route-all"></button>
+
     <button id="btn-locate" aria-label="Locate me">
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
     </button>
@@ -130,6 +145,7 @@
         <div class="sheet-header">
             <div class="sheet-title-group">
                 <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button></h3>
+                <button id="sheet-directions" class="directions-btn"></button>
             </div>
             <button id="close-sheet">✕</button>
         </div>
@@ -167,8 +183,10 @@
     }, 100);
 
     const i18n = {
-        fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement...", locError: "Impossible d'obtenir votre position." },
-        en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading...", locError: "Unable to retrieve your location." }
+        fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement...", locError: "Impossible d'obtenir votre position.",
+              directions: "🧭 Itinéraire", routeAll: "Itinéraire favoris", cancelRoute: "✕ Annuler l'itinéraire", noStarred: "Aucune tombe en favoris.", noRoute: "Itinéraire introuvable.", loadingNetwork: "Chargement du réseau de chemins..." },
+        en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading...", locError: "Unable to retrieve your location.",
+              directions: "🧭 Directions", routeAll: "Route to starred", cancelRoute: "✕ Cancel route", noStarred: "No starred graves yet.", noRoute: "No route found.", loadingNetwork: "Loading path network..." }
     };
 
     let markersData = [];
@@ -181,6 +199,15 @@
     
     let userLatLng = null; // Stocke la position GPS actuelle
     let userMarker = null;
+
+    // --- Réseau de chemins & itinéraire ---
+    let pathNetwork = null;
+    let nodeCoords = {};
+    let adjacency = {};
+    let routeActive = false;
+    let routeWaypoints = []; // points du trajet restant à parcourir
+    let routeLayer = null;
+    let pendingRouteFn = null; // action différée jusqu'à la 1ère position GPS
 
     const listView = document.getElementById('list-view');
     const sheet = document.getElementById('bottom-sheet');
@@ -236,6 +263,7 @@
         const t = i18n[currentLang];
         searchBar.placeholder = t.search;
         btnLang.innerText = currentLang.toUpperCase();
+        document.getElementById('sheet-directions').innerText = t.directions;
 
         const toggleIcon = isMapView 
             ? `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`
@@ -381,6 +409,255 @@
         return occString.split(',').map(o => resolveGender(o.trim(), gender)).join(', ');
     }
 
+    // --- RÉSEAU DE CHEMINS & CALCUL D'ITINÉRAIRE ---
+    const NETWORK_REF_LAT = 48.861; // pour la projection plane locale (petite zone -> approximation suffisante)
+
+    function toLocalXY(lat, lng) {
+        const R = 6371000;
+        const x = (lng * Math.PI / 180) * Math.cos(NETWORK_REF_LAT * Math.PI / 180) * R;
+        const y = (lat * Math.PI / 180) * R;
+        return [x, y];
+    }
+
+    function closestPointOnSegment(p, a, b) {
+        const P = toLocalXY(p[0], p[1]);
+        const A = toLocalXY(a[0], a[1]);
+        const B = toLocalXY(b[0], b[1]);
+        const abx = B[0] - A[0], aby = B[1] - A[1];
+        const lenSq = abx * abx + aby * aby;
+        let t = lenSq === 0 ? 0 : ((P[0] - A[0]) * abx + (P[1] - A[1]) * aby) / lenSq;
+        t = Math.max(0, Math.min(1, t));
+        const point = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        const proj = toLocalXY(point[0], point[1]);
+        return { t, point, dist: Math.hypot(P[0] - proj[0], P[1] - proj[1]) };
+    }
+
+    // Projette un point (tombe ou position GPS) sur le segment de chemin le plus proche
+    function snapToNetwork(latlng) {
+        let best = null;
+        for (const edge of pathNetwork.edges) {
+            const a = nodeCoords[edge.from], b = nodeCoords[edge.to];
+            if (!a || !b) continue;
+            const res = closestPointOnSegment(latlng, a, b);
+            if (!best || res.dist < best.dist) best = { edge, t: res.t, point: res.point, dist: res.dist };
+        }
+        return best;
+    }
+
+    class MinHeap {
+        constructor() { this.items = []; }
+        get size() { return this.items.length; }
+        push(item) {
+            this.items.push(item);
+            let i = this.items.length - 1;
+            while (i > 0) {
+                const p = (i - 1) >> 1;
+                if (this.items[p].dist <= this.items[i].dist) break;
+                [this.items[p], this.items[i]] = [this.items[i], this.items[p]];
+                i = p;
+            }
+        }
+        pop() {
+            const top = this.items[0];
+            const last = this.items.pop();
+            if (this.items.length) {
+                this.items[0] = last;
+                let i = 0;
+                const n = this.items.length;
+                while (true) {
+                    let smallest = i, l = 2 * i + 1, r = 2 * i + 2;
+                    if (l < n && this.items[l].dist < this.items[smallest].dist) smallest = l;
+                    if (r < n && this.items[r].dist < this.items[smallest].dist) smallest = r;
+                    if (smallest === i) break;
+                    [this.items[smallest], this.items[i]] = [this.items[i], this.items[smallest]];
+                    i = smallest;
+                }
+            }
+            return top;
+        }
+    }
+
+    function dijkstra(graph, sourceId) {
+        const dist = { [sourceId]: 0 };
+        const prev = {};
+        const visited = new Set();
+        const heap = new MinHeap();
+        heap.push({ id: sourceId, dist: 0 });
+
+        while (heap.size) {
+            const { id, dist: d } = heap.pop();
+            if (visited.has(id)) continue;
+            visited.add(id);
+            for (const { to, dist: w } of (graph[id] || [])) {
+                const nd = d + w;
+                if (dist[to] === undefined || nd < dist[to]) {
+                    dist[to] = nd;
+                    prev[to] = id;
+                    heap.push({ id: to, dist: nd });
+                }
+            }
+        }
+        return { dist, prev };
+    }
+
+    function reconstructPath(prev, sourceId, targetId) {
+        const path = [targetId];
+        let cur = targetId;
+        while (cur !== sourceId) {
+            cur = prev[cur];
+            if (cur === undefined) return null;
+            path.push(cur);
+        }
+        path.reverse();
+        return path;
+    }
+
+    function cloneAdjacency() {
+        const copy = {};
+        for (const id in adjacency) copy[id] = adjacency[id].slice();
+        return copy;
+    }
+
+    // Insère un nœud virtuel (position GPS ou tombe) sur le segment où il a été projeté
+    function addVirtualNode(graph, id, snap) {
+        nodeCoords[id] = snap.point;
+        const dFrom = snap.t * snap.edge.dist;
+        const dTo = (1 - snap.t) * snap.edge.dist;
+        graph[id] = [{ to: snap.edge.from, dist: dFrom }, { to: snap.edge.to, dist: dTo }];
+        graph[snap.edge.from] = (graph[snap.edge.from] || []).concat({ to: id, dist: dFrom });
+        graph[snap.edge.to] = (graph[snap.edge.to] || []).concat({ to: id, dist: dTo });
+    }
+
+    // Trajet du point de départ vers toutes les destinations, ordonnées par plus proche voisin
+    function computeRoute(startLatLng, destinations) {
+        const startSnap = snapToNetwork(startLatLng);
+        if (!startSnap) return null;
+
+        const graph = cloneAdjacency();
+        addVirtualNode(graph, 'start', startSnap);
+
+        const destIds = [];
+        destinations.forEach(d => {
+            const snap = snapToNetwork(d.latlng);
+            if (snap) {
+                const vid = 'dest_' + d.id;
+                addVirtualNode(graph, vid, snap);
+                destIds.push(vid);
+            }
+        });
+
+        let current = 'start';
+        const remaining = new Set(destIds);
+        const legs = [];
+
+        while (remaining.size > 0) {
+            const { dist, prev } = dijkstra(graph, current);
+            let bestId = null, bestDist = Infinity;
+            remaining.forEach(vid => {
+                if (dist[vid] !== undefined && dist[vid] < bestDist) { bestDist = dist[vid]; bestId = vid; }
+            });
+            if (bestId === null) break; // destinations restantes inaccessibles depuis le réseau
+            const nodePath = reconstructPath(prev, current, bestId);
+            legs.push({ coords: nodePath.map(id => nodeCoords[id]), dist: bestDist });
+            remaining.delete(bestId);
+            current = bestId;
+        }
+
+        return legs.length ? legs : null;
+    }
+
+    function switchToMapView() {
+        if (!isMapView) {
+            isMapView = true;
+            listView.classList.remove('active');
+            updateText();
+            updateView();
+        }
+    }
+
+    const MAX_CONNECTOR_DIST = 300; // au-delà, on ne relie pas la position réelle au réseau (ex: GPS très loin du cimetière)
+
+    function drawRoute() {
+        if (routeLayer) map.removeLayer(routeLayer);
+        if (!routeActive || !userLatLng || routeWaypoints.length === 0) return;
+        const nearNetwork = map.distance(userLatLng, routeWaypoints[0]) <= MAX_CONNECTOR_DIST;
+        const coords = nearNetwork ? [[userLatLng.lat, userLatLng.lng], ...routeWaypoints] : routeWaypoints;
+        routeLayer = L.polyline(coords, { color: '#4a90e2', weight: 5, opacity: 0.85 }).addTo(map);
+    }
+
+    function clearRoute() {
+        routeActive = false;
+        routeWaypoints = [];
+        if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+        updateRouteButton();
+    }
+
+    function activateRoute(legs) {
+        routeWaypoints = legs.flatMap(l => l.coords);
+        routeActive = true;
+        switchToMapView();
+        drawRoute();
+        // Recentre sur le trajet lui-même : la position GPS réelle peut être très loin
+        // (hors zone), auquel cas le centrage automatique sur "ma position" n'a pas de sens.
+        if (routeLayer) map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+        updateRouteButton();
+    }
+
+    function startRouteTo(grave) {
+        if (!pathNetwork) { alert(i18n[currentLang].loadingNetwork); return; }
+        if (!userLatLng) {
+            pendingRouteFn = () => startRouteTo(grave);
+            if (!isTracking) btnLocate.click();
+            return;
+        }
+        const legs = computeRoute([userLatLng.lat, userLatLng.lng], [{ id: grave.id, latlng: [grave.lat, grave.lng] }]);
+        if (!legs) { alert(i18n[currentLang].noRoute); return; }
+        activateRoute(legs);
+    }
+
+    function startRouteToStarred() {
+        if (!pathNetwork) { alert(i18n[currentLang].loadingNetwork); return; }
+        if (savedIDs.size === 0) { alert(i18n[currentLang].noStarred); return; }
+        if (!userLatLng) {
+            pendingRouteFn = startRouteToStarred;
+            if (!isTracking) btnLocate.click();
+            return;
+        }
+        const destinations = markersData
+            .filter(m => savedIDs.has(m.grave.id))
+            .map(m => ({ id: m.grave.id, latlng: [m.grave.lat, m.grave.lng] }));
+        const legs = computeRoute([userLatLng.lat, userLatLng.lng], destinations);
+        if (!legs) { alert(i18n[currentLang].noRoute); return; }
+        activateRoute(legs);
+    }
+
+    function updateRouteButton() {
+        const btn = document.getElementById('btn-route-all');
+        if (routeActive) {
+            btn.style.display = 'flex';
+            btn.classList.add('cancel');
+            btn.innerText = i18n[currentLang].cancelRoute;
+        } else if (!isMapView && showOnlySaved && savedIDs.size > 0) {
+            btn.style.display = 'flex';
+            btn.classList.remove('cancel');
+            btn.innerText = `${i18n[currentLang].routeAll} (${savedIDs.size})`;
+        } else {
+            btn.style.display = 'none';
+        }
+    }
+
+    fetch('network.json')
+        .then(r => r.json())
+        .then(net => {
+            pathNetwork = net;
+            net.nodes.forEach(n => { nodeCoords[n.id] = [n.lat, n.lng]; adjacency[n.id] = []; });
+            net.edges.forEach(e => {
+                adjacency[e.from].push({ to: e.to, dist: e.dist });
+                adjacency[e.to].push({ to: e.from, dist: e.dist });
+            });
+        })
+        .catch(err => console.error("Network load error:", err));
+
     fetch('graves.json')
         .then(r => r.json())
         .then(data => {
@@ -410,8 +687,9 @@
                     localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
                     e.target.classList.toggle('saved', nowSaved);
                     marker.setIcon(getMarkerIcon(nowSaved));
-                    
-                    if (showOnlySaved || nowSaved) updateView(); 
+
+                    if (showOnlySaved || nowSaved) updateView();
+                    updateRouteButton();
                 };
 
                 listView.appendChild(card);
@@ -420,26 +698,38 @@
 
             updateText();
             updateView();
+            updateRouteButton();
         })
         .catch(err => console.error("Data load error:", err));
+
+    document.getElementById('sheet-directions').onclick = (e) => {
+        e.stopPropagation();
+        if (currentGrave) startRouteTo(currentGrave);
+    };
+
+    document.getElementById('btn-route-all').onclick = () => {
+        if (routeActive) clearRoute();
+        else startRouteToStarred();
+    };
 
     sheetStar.onclick = () => {
         if (!currentGrave) return;
         const id = currentGrave.id;
         const nowSaved = !savedIDs.has(id);
-        
+
         if (nowSaved) savedIDs.add(id);
         else savedIDs.delete(id);
-        
+
         localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
         sheetStar.classList.toggle('saved', nowSaved);
-        
+
         const item = markersData.find(m => m.grave.id === id);
         if (item) {
             item.card.querySelector('.star-btn').classList.toggle('saved', nowSaved);
             item.marker.setIcon(getMarkerIcon(nowSaved));
         }
-        updateView(); 
+        updateView();
+        updateRouteButton();
     };
 
 // --- LOGIQUE GEOLOCALISATION ET RADAR ---
@@ -480,7 +770,22 @@
         
         // LA MAGIE EST ICI : À chaque pas détecté par le GPS, on relance le calcul !
         // Les compteurs "mètres" changeront en direct, et les tombes entreront/sortiront du radar.
-        updateView(); 
+        updateView();
+
+        // Itinéraire en cours : on retire les points déjà atteints et on redessine le reste
+        if (routeActive) {
+            while (routeWaypoints.length > 0 && map.distance(e.latlng, routeWaypoints[0]) < 15) {
+                routeWaypoints.shift();
+            }
+            if (routeWaypoints.length === 0) clearRoute();
+            else drawRoute();
+        }
+
+        if (pendingRouteFn) {
+            const fn = pendingRouteFn;
+            pendingRouteFn = null;
+            fn();
+        }
     });
 
     map.on('locationerror', (e) => {
@@ -510,6 +815,7 @@
         showOnlySaved = !showOnlySaved;
         btnSaved.classList.toggle('active', showOnlySaved);
         updateView();
+        updateRouteButton();
     };
 
     btnLang.onclick = () => {
@@ -523,7 +829,8 @@
         listView.classList.toggle('active', !isMapView);
         sheet.classList.remove('open');
         updateText();
-        updateView(); 
+        updateView();
+        updateRouteButton();
     };
 
     document.getElementById('close-sheet').onclick = () => sheet.classList.remove('open');

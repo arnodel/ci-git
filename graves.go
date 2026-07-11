@@ -38,12 +38,12 @@ var overrides = map[string]map[string]string{
 }
 
 const sparqlQuery = `
-SELECT ?person ?nameFr ?nameEn 
-       (GROUP_CONCAT(DISTINCT ?occFr_; separator=", ") AS ?occFr) 
-       (GROUP_CONCAT(DISTINCT ?occEn_; separator=", ") AS ?occEn) 
+SELECT ?person ?nameFr ?nameEn
+       (GROUP_CONCAT(DISTINCT ?occFr_; separator=", ") AS ?occFr)
+       (GROUP_CONCAT(DISTINCT ?occEn_; separator=", ") AS ?occEn)
        (SAMPLE(?genderLabel_) AS ?genderLabel) # <-- NOUVELLE EXTRACTION
        ?lat ?lng ?score ?wikiFr ?wikiEn WHERE {
-  
+
   {
     SELECT DISTINCT ?person ?lat ?lng ?score WHERE {
       ?person wdt:P31 wd:Q5; wdt:P119 wd:Q311; wikibase:sitelinks ?score.
@@ -51,17 +51,17 @@ SELECT ?person ?nameFr ?nameEn
       { ?person p:P119 ?statement. ?statement ps:P119 wd:Q311; pq:P625 ?coords. }
       UNION
       { ?person wdt:P119 ?grave. FILTER(?grave != wd:Q311). ?grave wdt:P625 ?coords. }
-      
+
       BIND(geof:latitude(?coords) AS ?lat)
       BIND(geof:longitude(?coords) AS ?lng)
     }
     ORDER BY DESC(?score)
     LIMIT 1000
   }
-  
+
   OPTIONAL { ?person rdfs:label ?nameFr . FILTER(LANG(?nameFr) = "fr") }
   OPTIONAL { ?person rdfs:label ?nameEn . FILTER(LANG(?nameEn) = "en") }
-  
+
   OPTIONAL {
     ?person wdt:P106 ?occ .
     ?occ rdfs:label ?occFr_ . FILTER(LANG(?occFr_) = "fr")
@@ -76,7 +76,7 @@ SELECT ?person ?nameFr ?nameEn
     ?person wdt:P21 ?genderEntity .
     ?genderEntity rdfs:label ?genderLabel_ . FILTER(LANG(?genderLabel_) = "fr")
   }
-  
+
   OPTIONAL {
     ?articleFr schema:about ?person ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?wikiFr .
   }
@@ -88,7 +88,7 @@ GROUP BY ?person ?nameFr ?nameEn ?lat ?lng ?score ?wikiFr ?wikiEn
 ORDER BY DESC(?score)
 `
 
-func main() {
+func generateGraves() {
 	log.Println("Requête en cours sur l'endpoint SPARQL de Wikidata...")
 
 	endpointURL := "https://query.wikidata.org/sparql?query=" + url.QueryEscape(sparqlQuery)
