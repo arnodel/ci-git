@@ -106,6 +106,11 @@ function updateGraveStatus(id) {
     }
 }
 
+// Ignores the ids of graves that have since been removed from the map.
+function savedGraves() {
+    return items.map(({ grave }) => grave).filter(grave => saved.has(grave.id));
+}
+
 function toggleSaved(id) {
     saved.toggle(id);
     updateGraveStatus(id);
@@ -156,7 +161,7 @@ function updateVisibleGraves() {
         item.card.style.display = item.matches ? 'flex' : 'none';
         item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
     }
-    $('no-starred').hidden = !onlySaved || saved.size > 0;
+    $('no-starred').hidden = !onlySaved || savedGraves().length > 0;
     updateMarkers();
 }
 
@@ -413,10 +418,11 @@ function updateStopCard() {
 function updateRouteButton() {
     const button = $('btn-route-all');
     const isActive = itinerary !== null || preview !== null;
-    button.style.display = isActive || saved.size > 0 ? 'flex' : 'none';
+    const savedCount = savedGraves().length;
+    button.style.display = isActive || savedCount > 0 ? 'flex' : 'none';
     button.classList.toggle('cancel', isActive);
     if (isActive) button.textContent = t(preview ? 'walkStop' : 'cancelRoute');
-    else button.textContent = `${t('routeAll')} ★ ${saved.size}`;
+    else button.textContent = `${t('routeAll')} ★ ${savedCount}`;
 }
 
 // Plays the itinerary with an imaginary walker. Nothing is recorded as visited.
@@ -651,7 +657,7 @@ $('btn-route-all').onclick = () => {
     closeStarTip();
     if (preview) stopWalk();
     else if (itinerary) stopItinerary();
-    else if (canRoute()) previewRoute(items.filter(i => saved.has(i.grave.id)).map(i => i.grave));
+    else if (canRoute()) previewRoute(savedGraves());
 };
 
 $('route-preview-close').onclick = closePreview;

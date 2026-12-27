@@ -35,13 +35,14 @@ type overpassGeomPoint struct {
 }
 
 type overpassElement struct {
-	Type  string              `json:"type"`
-	ID    int64               `json:"id"`
-	Lat   float64             `json:"lat"`
-	Lon   float64             `json:"lon"`
-	Nodes []int64             `json:"nodes"`
-	Tags  map[string]string   `json:"tags"`
-	Geom  []overpassGeomPoint `json:"geometry"`
+	Type   string              `json:"type"`
+	ID     int64               `json:"id"`
+	Lat    float64             `json:"lat"`
+	Lon    float64             `json:"lon"`
+	Center *overpassGeomPoint  `json:"center"` // of ways and relations, on request
+	Nodes  []int64             `json:"nodes"`
+	Tags   map[string]string   `json:"tags"`
+	Geom   []overpassGeomPoint `json:"geometry"`
 }
 
 type overpassResponse struct {
@@ -50,7 +51,7 @@ type overpassResponse struct {
 	Remark string `json:"remark"`
 }
 
-// Same Wikidata entity (Q311) used in graves.go to filter graves by burial place.
+// Same Wikidata entity (Q311) as in graves.go.
 const boundaryQuery = `
 [out:json][timeout:60];
 way["wikidata"="Q311"]["landuse"="cemetery"];

@@ -5,7 +5,6 @@ export class StoredSet {
         this.ids = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
     }
 
-    get size() { return this.ids.size; }
     has(id) { return this.ids.has(id); }
 
     set(id, present) {

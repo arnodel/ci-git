@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -16,23 +17,101 @@ func bindings(t *testing.T, data string) []wikidataBinding {
 	return result
 }
 
-func TestParseGraves(t *testing.T) {
-	graves := parseGraves(bindings(t, `[
-		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "nameFr": {"value": "Une"}, "lat": {"value": "48.861"}, "lng": {"value": "2.395"}, "score": {"value": "12"}, "gender": {"value": "http://www.wikidata.org/entity/Q6581072"}},
-		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "nameFr": {"value": "Duplicate"}, "lat": {"value": "48.862"}, "lng": {"value": "2.395"}, "score": {"value": "12"}},
-		{"person": {"value": "http://www.wikidata.org/entity/Q2"}, "nameFr": {"value": "Elsewhere"}, "lat": {"value": "43.3"}, "lng": {"value": "5.4"}, "score": {"value": "12"}},
-		{"person": {"value": "http://www.wikidata.org/entity/Q3"}, "nameFr": {"value": "Nowhere"}, "score": {"value": "12"}},
-		{"person": {"value": "http://www.wikidata.org/entity/Q4"}, "nameFr": {"value": "Unknown"}, "lat": {"value": "48.861"}, "lng": {"value": "2.395"}, "score": {"value": "11"}}
+func TestParseBurials(t *testing.T) {
+	places := parsePlaces(bindings(t, `[
+		{"place": {"value": "http://www.wikidata.org/entity/Q311"}},
+		{"place": {"value": "http://www.wikidata.org/entity/Q10"}, "coords": {"value": "Point(2.396 48.861)"}}
 	]`))
-
-	if len(graves) != 2 {
-		t.Fatalf("got %d graves, want 2: %+v", len(graves), graves)
+	people := parseBurials(bindings(t, `[
+		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q311"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "coords": {"value": "Point(2.395 48.861)"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q10"}, "rank": {"value": "http://wikiba.se/ontology#PreferredRank"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q2"}, "score": {"value": "13"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q311"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "coords": {"value": "Point(2.395 48.861)"}, "end": {"value": "1888-01-01"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q3"}, "score": {"value": "14"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q311"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "coords": {"value": "Point(2.395 48.861)"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q3"}, "score": {"value": "14"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q30"}, "rank": {"value": "http://wikiba.se/ontology#PreferredRank"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q4"}, "score": {"value": "15"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q311"}, "rank": {"value": "http://wikiba.se/ontology#DeprecatedRank"}}
+	]`), places)
+	if len(people) != 4 {
+		t.Fatalf("got %d people, want 4", len(people))
 	}
-	if g := graves[0]; g.ID != "Q1" || g.NameFr != "Une" || g.NameEn != "Q1" || g.Gender != "F" || g.Score != 12 {
+	if p := people[0]; !p.buried || p.moved || p.score != 12 || p.position == nil || p.tomb == nil || len(p.places) != 2 {
+		t.Errorf("a preferred tomb in the cemetery should not hide the other record: %+v", p)
+	}
+	if people[1].buried {
+		t.Error("a burial with an end date is over")
+	}
+	if !people[2].moved {
+		t.Error("a preferred burial place elsewhere wins")
+	}
+	if people[3].buried {
+		t.Error("deprecated records should be ignored")
+	}
+}
+
+func TestParsePoint(t *testing.T) {
+	if p := parsePoint("Point(2.395 48.861)"); p == nil || *p != (Position{48.861, 2.395}) {
+		t.Errorf("got %v", p)
+	}
+	for _, s := range []string{"", "Point(5.4 43.3)", "Point(2.394166666 48.861111111)"} {
+		if p := parsePoint(s); p != nil {
+			t.Errorf("%q is not the position of a grave, got %v", s, p)
+		}
+	}
+}
+
+func TestLocateGraves(t *testing.T) {
+	tombs := tombPositions([]overpassElement{
+		{Type: "node", Lat: 1, Lon: 1, Tags: map[string]string{"buried:wikidata": "Q1; Q2"}},
+		{Type: "way", Center: &overpassGeomPoint{Lat: 2, Lon: 2}, Tags: map[string]string{"wikidata": "Q30"}},
+	})
+	position := &Position{9, 9}
+	graves, unlocated := locateGraves([]*person{
+		{id: "Q1", buried: true, position: position},
+		{id: "Q2", buried: true, moved: true},
+		{id: "Q3", buried: true, places: []string{"Q311", "Q30"}},
+		{id: "Q4", buried: true, position: position, tomb: &Position{8, 8}},
+		{id: "Q5", buried: true},
+		{id: "Q6", position: position},
+		{id: "Q44481", buried: true, position: position},
+		{id: "Q156268", buried: true},
+	}, tombs)
+
+	want := []Grave{
+		{ID: "Q1", Lat: 1, Lng: 1},
+		{ID: "Q3", Lat: 2, Lng: 2},
+		{ID: "Q4", Lat: 9, Lng: 9},
+		{ID: "Q156268", Lat: positions["Q156268"].Lat, Lng: positions["Q156268"].Lng},
+	}
+	if !slices.Equal(graves, want) || unlocated != 1 {
+		t.Errorf("got %+v and %d unlocated, want %+v and 1", graves, unlocated, want)
+	}
+}
+
+func TestAddDetails(t *testing.T) {
+	details := bindings(t, `[
+		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "nameFr": {"value": "Une"}, "gender": {"value": "http://www.wikidata.org/entity/Q6581072"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q2"}, "nameMul": {"value": "Same"}}
+	]`)
+	graves := []Grave{{ID: "Q1"}, {ID: "Q2"}}
+	if err := addDetails(graves, details); err != nil {
+		t.Fatal(err)
+	}
+	if g := graves[0]; g.NameFr != "Une" || g.NameEn != "Une" || g.Gender != "F" {
 		t.Errorf("unexpected first grave: %+v", g)
 	}
-	if g := graves[1]; g.ID != "Q4" || g.Gender != "" {
-		t.Errorf("an unknown gender should stay empty: %+v", g)
+	if g := graves[1]; g.NameFr != "Same" || g.NameEn != "Same" || g.Gender != "" {
+		t.Errorf("unexpected second grave: %+v", g)
+	}
+	if err := addDetails([]Grave{{ID: "Q3"}}, details); err == nil {
+		t.Error("a missing person should be an error")
+	}
+}
+
+func TestMergeGraves(t *testing.T) {
+	existing := []Grave{{ID: "Q44481", Score: 50}, {ID: "Q1", Score: 10, OccupationFr: "a, b", OccupationEn: "a"}, {ID: "Q2", Score: 30}}
+	found := []Grave{{ID: "Q1", Score: 20, OccupationFr: "b, a", OccupationEn: "a, c"}, {ID: "Q3", Score: 40}}
+	want := []Grave{{ID: "Q3", Score: 40}, {ID: "Q2", Score: 30}, {ID: "Q1", Score: 20, OccupationFr: "a, b", OccupationEn: "a, c"}}
+	if merged := mergeGraves(existing, found, nil); !slices.Equal(merged, want) {
+		t.Errorf("got %+v, want %+v", merged, want)
 	}
 }
 

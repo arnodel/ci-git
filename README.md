@@ -45,16 +45,20 @@ Leaflet 1.9.4 is bundled in `vendor/`.
 
 ## Refreshing the data
 
-    go run . graves   # graves.json, from Wikidata
+    go run . graves   # graves.json, from Wikidata and OpenStreetMap
     go run . paths    # network.json, from OpenStreetMap
 
 A file is left unchanged if the request fails, returns nothing, or returns less than 80% of the existing
-entries (`-force` overrides the last check). Smaller losses are not detected, so review `git diff` before
-committing: people can disappear when their Wikidata entry changes. Add new
-people to `js/labels.js`, or their label will show the first occupation Wikidata happens to list.
+entries (`-force` overrides the last check).
+
+Graves are added and updated, and the changes are listed. People who are no longer found stay on the map
+("Kept" in the output), because Wikidata is not always right: check whether they were moved. To remove
+someone, or to correct a name or a position, edit `corrections.go`. Check the new people too, as Wikidata
+does not always know that remains were moved, and add them to `js/labels.js`: a test fails until
+everyone has a label.
 
 ## Sources
 
 - Graves: [Wikidata](https://www.wikidata.org) (CC0)
-- Paths and map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
+- Positions of most graves, paths and map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Biographies: [Wikipedia](https://www.wikipedia.org) (CC BY-SA)

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { labels } from '../js/labels.js';
 import { allOccupations, labelOccupation, normalize, resolveGender } from '../js/text.js';
@@ -45,6 +46,11 @@ test('the hand-written labels are short, in both languages', () => {
         assert.ok(fr && fr.length <= 20, `${id}: ${fr}`);
         assert.ok(en && en.length <= 20, `${id}: ${en}`);
     }
+});
+
+test('everyone on the map has a hand-written label, and the other way round', () => {
+    const graves = JSON.parse(readFileSync(new URL('../graves.json', import.meta.url)));
+    assert.deepEqual(Object.keys(labels).sort(), graves.map(grave => grave.id).sort());
 });
 
 test('allOccupations resolves every occupation', () => {

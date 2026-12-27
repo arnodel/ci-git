@@ -55,7 +55,7 @@ for (const [name, error] of [
     });
 }
 
-for (const name of ['Miguel Ángel Asturias', 'Jacques-Louis David', 'Camille Pissarro']) {
+for (const name of ['Jacques Rueff', 'Jacques-Louis David', 'Camille Pissarro']) {
     test(`a detour via ${name} does not break the itinerary`, () => {
         const itinerary = new Itinerary(network, plan());
         const order = itinerary.legs.map(leg => STOPS.find(stop => stop.id === leg.id));
