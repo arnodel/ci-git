@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Père Lachaise Map</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23f5b041' stroke='%23222' stroke-width='3'/></svg>">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
         * { box-sizing: border-box; }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; background: #f4f4f9; }
         
-        #app-wrapper { position: relative; width: 100vw; height: 100vh; }
+        #app-wrapper { position: relative; width: 100vw; height: 100vh; height: 100dvh; }
         #map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
         
         /* Navigation Bar */
@@ -65,10 +66,15 @@
         }
         .list-card-info { flex-grow: 1; }
         .list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; display: flex; align-items: center; gap: 8px; }
-        .list-card-info p { margin: 0; font-size: 13px; color: #666; text-transform: capitalize; }
+        .list-card-info p { margin: 0; font-size: 13px; color: #666; }
+        .list-card-info p::first-letter, .label-occ::first-letter { text-transform: uppercase; }
+        .label-occ { display: inline-block; font-weight: normal; color: #666; }
         .dist-badge { background: #f0f7ff; color: #4a90e2; font-size: 11px; padding: 2px 6px; border-radius: 6px; font-weight: bold; }
+        .visited-badge { color: #2ecc71; font-size: 15px; font-weight: bold; }
         .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #ddd; padding: 5px; transition: color 0.2s; }
         .star-btn.saved { color: #f5b041; }
+        .visited-btn { color: #ccc; }
+        .visited-btn.visited { color: #2ecc71; }
 
         .directions-btn {
             background: #eef6ff; color: #4a90e2; border: none; border-radius: 14px;
@@ -84,6 +90,45 @@
         }
         #btn-route-all.cancel { background: #e74c3c; }
 
+        /* Carte "prochaine étape" pendant un itinéraire */
+        #current-stop-card {
+            position: absolute; top: 75px; left: 50%; transform: translateX(-50%);
+            z-index: 1000; width: 95%; max-width: 500px; background: white; border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12); padding: 12px 16px; display: none;
+            align-items: center; justify-content: space-between; gap: 10px;
+        }
+        #current-stop-card.active { display: flex; }
+        #current-stop-card .stop-info { flex-grow: 1; overflow: hidden; }
+        #current-stop-card .stop-label { display: block; font-size: 11px; color: #4a90e2; font-weight: 700; text-transform: uppercase; }
+        #current-stop-card .stop-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #current-stop-card .stop-dist { font-size: 12px; color: #888; }
+        .stop-actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .stop-actions button { border: none; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        #stop-visited-btn { background: #e8f8ee; color: #2ecc71; }
+        #stop-skip-btn { background: #f4f4f9; color: #888; }
+
+        /* Aperçu de l'itinéraire (favoris) avant de démarrer */
+        #route-preview {
+            position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2500;
+            border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 75vh; display: flex; flex-direction: column;
+        }
+        #route-preview.open { transform: translateY(0); }
+        .route-preview-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+        .route-preview-header h3 { margin: 0; font-size: 20px; }
+        #route-preview-close { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
+        .route-preview-list { padding: 5px 20px; overflow-y: auto; flex-grow: 1; }
+        .preview-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f4f4f9; }
+        .preview-index { width: 22px; height: 22px; border-radius: 50%; background: #f0f7ff; color: #4a90e2; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .preview-info { flex-grow: 1; }
+        .preview-info strong { display: block; font-size: 14px; }
+        .preview-info span { font-size: 12px; color: #888; }
+        .preview-remove { background: #f4f4f9; border: none; border-radius: 8px; width: 26px; height: 26px; font-size: 12px; cursor: pointer; color: #555; flex-shrink: 0; }
+        .route-preview-footer { padding: 16px 20px; border-top: 1px solid #eee; }
+        #route-preview-start { width: 100%; background: #4a90e2; color: white; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+        #route-preview-start:disabled { background: #ccc; cursor: default; }
+
         /* Bottom Sheet */
         #bottom-sheet {
             position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2000;
@@ -98,6 +143,7 @@
         .sheet-content { padding: 20px; overflow-y: auto; }
         #wiki-img { max-width: 130px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
         #wiki-bio { font-size: 15px; line-height: 1.6; color: #333; margin: 0; }
+        #wiki-link { display: none; margin-top: 10px; font-size: 12px; color: #4a90e2; }
         
         .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }
 
@@ -105,6 +151,7 @@
         .custom-marker-wrapper { background: transparent; border: none; }
         .marker-dot { width: 16px; height: 16px; border-radius: 50%; background: #999; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.4); transition: all 0.2s ease; }
         .marker-dot.starred { background: #f5b041; width: 20px; height: 20px; border-width: 3px; z-index: 1000; }
+        .marker-dot.visited { border-color: #2ecc71; }
 
         /* User GPS Dot */
         .user-dot-wrapper { background: transparent; border: none; pointer-events: none; }
@@ -141,10 +188,33 @@
         <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
     </button>
 
+    <div id="current-stop-card">
+        <div class="stop-info">
+            <span class="stop-label" id="stop-label"></span>
+            <strong id="stop-name"></strong>
+            <span class="stop-dist" id="stop-dist"></span>
+        </div>
+        <div class="stop-actions">
+            <button id="stop-visited-btn"></button>
+            <button id="stop-skip-btn"></button>
+        </div>
+    </div>
+
+    <div id="route-preview">
+        <div class="route-preview-header">
+            <h3 id="route-preview-title">Itinéraire</h3>
+            <button id="route-preview-close">✕</button>
+        </div>
+        <div id="route-preview-list" class="route-preview-list"></div>
+        <div class="route-preview-footer">
+            <button id="route-preview-start"></button>
+        </div>
+    </div>
+
     <div id="bottom-sheet">
         <div class="sheet-header">
             <div class="sheet-title-group">
-                <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button></h3>
+                <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
                 <button id="sheet-directions" class="directions-btn"></button>
             </div>
             <button id="close-sheet">✕</button>
@@ -152,6 +222,7 @@
         <div class="sheet-content">
             <img id="wiki-img" src="" alt="">
             <p id="wiki-bio"></p>
+            <a id="wiki-link" target="_blank" rel="noopener">Wikipedia (CC BY-SA)</a>
         </div>
     </div>
 </div>
@@ -173,7 +244,8 @@
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
         detectRetina: true, 
-        maxZoom: 19 
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -184,9 +256,11 @@
 
     const i18n = {
         fr: { search: "Rechercher...", list: "Liste", map: "Carte", noBio: "Pas de résumé disponible.", loading: "Chargement...", locError: "Impossible d'obtenir votre position.",
-              directions: "🧭 Itinéraire", routeAll: "Itinéraire favoris", cancelRoute: "✕ Annuler l'itinéraire", noStarred: "Aucune tombe en favoris.", noRoute: "Itinéraire introuvable.", loadingNetwork: "Chargement du réseau de chemins..." },
+              directions: "🧭 Itinéraire", routeAll: "Itinéraire favoris", cancelRoute: "✕ Annuler l'itinéraire", noStarred: "Aucune tombe en favoris.", noRoute: "Itinéraire introuvable.", loadingNetwork: "Chargement du réseau de chemins...",
+              routePreviewTitle: "Itinéraire", startItinerary: "Démarrer l'itinéraire", visitedBtn: "Visité ✓", skipBtn: "Passer ▸", nextStop: "Prochaine étape" },
         en: { search: "Search...", list: "List", map: "Map", noBio: "No summary available.", loading: "Loading...", locError: "Unable to retrieve your location.",
-              directions: "🧭 Directions", routeAll: "Route to starred", cancelRoute: "✕ Cancel route", noStarred: "No starred graves yet.", noRoute: "No route found.", loadingNetwork: "Loading path network..." }
+              directions: "🧭 Directions", routeAll: "Route to starred", cancelRoute: "✕ Cancel route", noStarred: "No starred graves yet.", noRoute: "No route found.", loadingNetwork: "Loading path network...",
+              routePreviewTitle: "Itinerary", startItinerary: "Start itinerary", visitedBtn: "Visited ✓", skipBtn: "Skip ▸", nextStop: "Next stop" }
     };
 
     let markersData = [];
@@ -196,7 +270,9 @@
     let showOnlyNearby = false; // Nouvel état pour le filtre radar
     let currentGrave = null;
     let savedIDs = new Set(JSON.parse(localStorage.getItem('itinerary') || '[]'));
-    
+    let visitedIDs = new Set(JSON.parse(localStorage.getItem('visited') || '[]'));
+    let graveById = {};
+
     let userLatLng = null; // Stocke la position GPS actuelle
     let userMarker = null;
 
@@ -205,9 +281,11 @@
     let nodeCoords = {};
     let adjacency = {};
     let routeActive = false;
-    let routeWaypoints = []; // points du trajet restant à parcourir
+    let routeLegs = []; // étapes restantes : [{ id, coords, dist }, ...] — coords de l'étape en cours se réduisent au fil de la marche
     let routeLayer = null;
     let pendingRouteFn = null; // action différée jusqu'à la 1ère position GPS
+    let previewStops = []; // tombes proposées pour l'itinéraire favoris, dans l'ordre calculé par l'appli
+    let previewLegsCache = [];
 
     const listView = document.getElementById('list-view');
     const sheet = document.getElementById('bottom-sheet');
@@ -221,13 +299,47 @@
 
     function normalize(str) { return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
-    function getMarkerIcon(isStarred) {
+    function getMarkerIcon(isStarred, isVisited) {
+        const classes = ['marker-dot'];
+        if (isStarred) classes.push('starred');
+        if (isVisited) classes.push('visited');
         return L.divIcon({
             className: 'custom-marker-wrapper',
-            html: `<div class="marker-dot ${isStarred ? 'starred' : ''}"></div>`,
+            html: `<div class="${classes.join(' ')}"></div>`,
             iconSize: isStarred ? [20, 20] : [16, 16],
             iconAnchor: isStarred ? [10, 10] : [8, 8]
         });
+    }
+
+    // --- Statut "visité" (persistant, indépendant des favoris) ---
+    function persistVisited() {
+        localStorage.setItem('visited', JSON.stringify([...visitedIDs]));
+    }
+
+    function refreshVisitedUI(id) {
+        const item = markersData.find(m => m.grave.id === id);
+        if (item) {
+            item.marker.setIcon(getMarkerIcon(savedIDs.has(id), visitedIDs.has(id)));
+            const badge = item.card.querySelector('.visited-badge');
+            if (badge) badge.style.display = visitedIDs.has(id) ? 'inline' : 'none';
+        }
+        if (currentGrave && currentGrave.id === id) {
+            document.getElementById('sheet-visited').classList.toggle('visited', visitedIDs.has(id));
+        }
+    }
+
+    function markVisited(id) {
+        if (visitedIDs.has(id)) return;
+        visitedIDs.add(id);
+        persistVisited();
+        refreshVisitedUI(id);
+    }
+
+    function toggleVisited(id) {
+        if (visitedIDs.has(id)) visitedIDs.delete(id);
+        else visitedIDs.add(id);
+        persistVisited();
+        refreshVisitedUI(id);
     }
 
     function fetchWiki(grave) {
@@ -237,26 +349,34 @@
         
         document.getElementById('sheet-name').innerText = currentLang === 'fr' ? grave.name_fr : grave.name_en;
         sheetStar.classList.toggle('saved', savedIDs.has(grave.id));
+        document.getElementById('sheet-visited').classList.toggle('visited', visitedIDs.has(grave.id));
         sheet.classList.add('open');
 
         const bioEl = document.getElementById('wiki-bio');
         const imgEl = document.getElementById('wiki-img');
+        const linkEl = document.getElementById('wiki-link');
         
         bioEl.innerText = t.loading;
         imgEl.style.display = 'none';
+        linkEl.style.display = 'none';
 
         if (!title) { bioEl.innerText = t.noBio; return; }
 
         fetch(`https://${currentLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`)
             .then(r => { if (!r.ok) throw new Error("Not found"); return r.json(); })
             .then(d => {
+                if (currentGrave !== grave) return; // une autre tombe a été ouverte entre-temps
                 bioEl.innerText = d.extract || t.noBio;
+                if (d.content_urls) {
+                    linkEl.href = d.content_urls.desktop.page;
+                    linkEl.style.display = 'inline-block';
+                }
                 if (d.thumbnail && d.thumbnail.source) {
                     imgEl.src = d.thumbnail.source;
                     imgEl.style.display = 'block';
                 }
             })
-            .catch(() => { bioEl.innerText = t.noBio; });
+            .catch(() => { if (currentGrave === grave) bioEl.innerText = t.noBio; });
     }
 
     function updateText() {
@@ -264,6 +384,9 @@
         searchBar.placeholder = t.search;
         btnLang.innerText = currentLang.toUpperCase();
         document.getElementById('sheet-directions').innerText = t.directions;
+        document.getElementById('route-preview-start').innerText = t.startItinerary;
+        document.getElementById('stop-visited-btn').innerText = t.visitedBtn;
+        document.getElementById('stop-skip-btn').innerText = t.skipBtn;
 
         const toggleIcon = isMapView 
             ? `<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`
@@ -283,6 +406,8 @@
             if(item.marker.getTooltip()) item.marker.setTooltipContent(name);
         });
 
+        updateRouteButton();
+        updateCurrentStopCard();
         if (sheet.classList.contains('open') && currentGrave) fetchWiki(currentGrave);
     }
 
@@ -290,6 +415,8 @@
         const searchVal = normalize(searchBar.value);
         const query = searchVal.split(' ').filter(w => w.length > 0);
         let visibleCount = 0;
+        // Pendant un itinéraire, seules les étapes sont étiquetées pour laisser le tracé visible
+        const routeStops = routeActive ? new Set(routeLegs.map(l => l.id)) : null;
         
         // 1. Calcul des distances si le GPS est actif
         if (userLatLng) {
@@ -333,7 +460,8 @@
                 
                 const isStarred = savedIDs.has(item.grave.id);
                 
-                if ((visibleCount < 15 || isStarred) && isMapView) {
+                const showLabel = routeStops ? routeStops.has(item.grave.id) : (visibleCount < 15 || isStarred);
+                if (showLabel && isMapView) {
                     // On récupère le genre depuis les données (à condition qu'il existe dans votre JSON)
                     const gender = item.grave.gender; // Doit être 'M' ou 'F'
 
@@ -345,7 +473,7 @@
 
                     // On affiche le métier proprement sous le nom
                     const tooltipHtml = cleanOcc 
-                        ? `${name}<br><span style="font-weight:normal; color:#666; text-transform:capitalize;">${cleanOcc}</span>` 
+                        ? `${name}<br><span class="label-occ">${cleanOcc}</span>` 
                         : name;
 
                     item.marker.bindTooltip(tooltipHtml, {
@@ -370,15 +498,16 @@
     }
 
     function resolveGender(occ, gender) {
-        // Nettoyer "Masculin ou Féminin" : sépare la chaîne si elle contient
-        // " ou " (mot entier) ou un slash "/" (avec ou sans espaces).
-        // Nécessite des espaces autour de "ou" pour ne pas matcher des mots
-        // qui contiennent "ou" (ex: "journaliste").
-        const genderParts = occ.split(/\s+ou\s+|\s*\/\s*/i);
-
-        if (genderParts.length >= 2 && gender) {
-            // En français, l'usage place généralement le masculin en premier (ex: Acteur / Actrice)
-            return gender === 'F' ? genderParts[1] : genderParts[0];
+        // "metteur ou metteuse en scène" -> "metteur en scène" / "metteuse en scène".
+        // Le complément ("en scène") n'est écrit qu'après la 2e forme : on le rattache à la 1re.
+        const m = gender && occ.match(/^(.+?)(?:\s+ou\s+|\s*\/\s*)(.+)$/i);
+        if (m) {
+            const [, first, second] = m;
+            const complement = second.split(' ').slice(first.split(' ').length).join(' ');
+            const firstForm = complement ? `${first} ${complement}` : first;
+            // Le masculin vient en premier, sauf exception ("infirmière ou infirmier")
+            const feminineFirst = /(ière|euse|trice|ienne)$/i.test(first);
+            return (gender === 'F') === feminineFirst ? firstForm : second;
         }
 
         // Fallback si la chaîne est simple ou si le genre n'est pas défini
@@ -417,6 +546,31 @@
         const x = (lng * Math.PI / 180) * Math.cos(NETWORK_REF_LAT * Math.PI / 180) * R;
         const y = (lat * Math.PI / 180) * R;
         return [x, y];
+    }
+
+    // Ne garde que la plus grande partie connexe du réseau : quelques allées isolées dans OSM
+    // rendraient sinon inaccessibles les tombes qui s'y rattachent.
+    function keepMainComponent(net) {
+        const neighbours = {};
+        net.edges.forEach(e => {
+            (neighbours[e.from] = neighbours[e.from] || []).push(e.to);
+            (neighbours[e.to] = neighbours[e.to] || []).push(e.from);
+        });
+        const seen = new Set();
+        let main = new Set();
+        net.nodes.forEach(n => {
+            if (seen.has(n.id)) return;
+            const component = new Set([n.id]);
+            const stack = [n.id];
+            while (stack.length) {
+                (neighbours[stack.pop()] || []).forEach(id => {
+                    if (!component.has(id)) { component.add(id); stack.push(id); }
+                });
+            }
+            component.forEach(id => seen.add(id));
+            if (component.size > main.size) main = component;
+        });
+        return { nodes: net.nodes.filter(n => main.has(n.id)), edges: net.edges.filter(e => main.has(e.from)) };
     }
 
     function closestPointOnSegment(p, a, b) {
@@ -558,7 +712,7 @@
             });
             if (bestId === null) break; // destinations restantes inaccessibles depuis le réseau
             const nodePath = reconstructPath(prev, current, bestId);
-            legs.push({ coords: nodePath.map(id => nodeCoords[id]), dist: bestDist });
+            legs.push({ id: bestId.slice('dest_'.length), coords: nodePath.map(id => nodeCoords[id]), dist: bestDist });
             remaining.delete(bestId);
             current = bestId;
         }
@@ -576,24 +730,44 @@
     }
 
     const MAX_CONNECTOR_DIST = 300; // au-delà, on ne relie pas la position réelle au réseau (ex: GPS très loin du cimetière)
+    const MAX_REROUTE_DIST = 1500; // au-delà (loin du cimetière), on garde le trajet initial
+    const ARRIVAL_DIST = 15; // mètres : distance en dessous de laquelle une étape est considérée atteinte
 
     function drawRoute() {
         if (routeLayer) map.removeLayer(routeLayer);
-        if (!routeActive || !userLatLng || routeWaypoints.length === 0) return;
-        const nearNetwork = map.distance(userLatLng, routeWaypoints[0]) <= MAX_CONNECTOR_DIST;
-        const coords = nearNetwork ? [[userLatLng.lat, userLatLng.lng], ...routeWaypoints] : routeWaypoints;
+        if (!routeActive || !userLatLng || routeLegs.length === 0) return;
+        const allCoords = routeLegs.flatMap(l => l.coords);
+        if (allCoords.length === 0) return;
+        const nearNetwork = map.distance(userLatLng, allCoords[0]) <= MAX_CONNECTOR_DIST;
+        const coords = nearNetwork ? [[userLatLng.lat, userLatLng.lng], ...allCoords] : allCoords;
         routeLayer = L.polyline(coords, { color: '#4a90e2', weight: 5, opacity: 0.85 }).addTo(map);
+    }
+
+    function updateCurrentStopCard() {
+        const card = document.getElementById('current-stop-card');
+        if (!routeActive || routeLegs.length === 0) { card.classList.remove('active'); return; }
+        const leg = routeLegs[0];
+        const grave = graveById[leg.id];
+        const name = grave ? (currentLang === 'fr' ? grave.name_fr : grave.name_en) : '';
+        let remaining = 0;
+        for (let i = 0; i < leg.coords.length - 1; i++) remaining += map.distance(leg.coords[i], leg.coords[i + 1]);
+        document.getElementById('stop-label').innerText = i18n[currentLang].nextStop;
+        document.getElementById('stop-name').innerText = name;
+        document.getElementById('stop-dist').innerText = `${Math.round(remaining)} m`;
+        card.classList.add('active');
     }
 
     function clearRoute() {
         routeActive = false;
-        routeWaypoints = [];
+        routeLegs = [];
         if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
         updateRouteButton();
+        updateCurrentStopCard();
+        updateView();
     }
 
     function activateRoute(legs) {
-        routeWaypoints = legs.flatMap(l => l.coords);
+        routeLegs = legs;
         routeActive = true;
         switchToMapView();
         drawRoute();
@@ -601,6 +775,47 @@
         // (hors zone), auquel cas le centrage automatique sur "ma position" n'a pas de sens.
         if (routeLayer) map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
         updateRouteButton();
+        updateCurrentStopCard();
+        updateView();
+    }
+
+    // Recalcule l'étape en cours depuis la position réelle : le tracé reste juste
+    // même si on s'écarte du chemin proposé ou si on passe une étape.
+    function rerouteCurrentLeg(latlng) {
+        const leg = routeLegs[0];
+        const grave = leg && graveById[leg.id];
+        if (!grave || map.distance(latlng, bounds.getCenter()) > MAX_REROUTE_DIST) return;
+        const legs = computeRoute([latlng.lat, latlng.lng], [{ id: leg.id, latlng: [grave.lat, grave.lng] }]);
+        if (legs) leg.coords = legs[0].coords;
+    }
+
+    // Avance à l'étape suivante sans la marquer visitée (bouton "Passer")
+    function advanceToNextLeg() {
+        if (routeLegs.length === 0) return;
+        routeLegs.shift();
+        if (routeLegs.length === 0) { clearRoute(); return; }
+        if (userLatLng) rerouteCurrentLeg(userLatLng);
+        drawRoute();
+        updateCurrentStopCard();
+        updateView();
+    }
+
+    // Appelé à chaque position GPS : recalcule l'étape en cours, et marque une tombe visitée
+    // dès qu'on est à moins de ARRIVAL_DIST mètres d'elle ou du bout du trajet qui y mène.
+    function trimRoute(latlng) {
+        while (routeLegs.length > 0) {
+            const leg = routeLegs[0];
+            const grave = graveById[leg.id];
+            const arrived = map.distance(latlng, leg.coords[leg.coords.length - 1]) < ARRIVAL_DIST
+                || (grave && map.distance(latlng, [grave.lat, grave.lng]) < ARRIVAL_DIST);
+            if (!arrived) break;
+            markVisited(leg.id);
+            routeLegs.shift();
+        }
+        if (routeLegs.length === 0) { clearRoute(); return; }
+        rerouteCurrentLeg(latlng);
+        drawRoute();
+        updateCurrentStopCard();
     }
 
     function startRouteTo(grave) {
@@ -623,12 +838,55 @@
             if (!isTracking) btnLocate.click();
             return;
         }
-        const destinations = markersData
-            .filter(m => savedIDs.has(m.grave.id))
-            .map(m => ({ id: m.grave.id, latlng: [m.grave.lat, m.grave.lng] }));
-        const legs = computeRoute([userLatLng.lat, userLatLng.lng], destinations);
-        if (!legs) { alert(i18n[currentLang].noRoute); return; }
-        activateRoute(legs);
+        openRoutePreview();
+    }
+
+    // --- Aperçu de l'itinéraire favoris avant de démarrer ---
+    // L'ordre est toujours calculé par l'appli (plus proche voisin) ; l'utilisateur
+    // ne peut que retirer des étapes, pas les réordonner manuellement.
+    function renderRoutePreview() {
+        const destinations = previewStops.map(g => ({ id: g.id, latlng: [g.lat, g.lng] }));
+        const legs = computeRoute([userLatLng.lat, userLatLng.lng], destinations) || [];
+        previewLegsCache = legs;
+        previewStops = legs.map(l => graveById[l.id]).filter(Boolean);
+
+        const list = document.getElementById('route-preview-list');
+        list.innerHTML = '';
+        previewStops.forEach((grave, idx) => {
+            const leg = previewLegsCache[idx];
+            const name = currentLang === 'fr' ? grave.name_fr : grave.name_en;
+            const row = document.createElement('div');
+            row.className = 'preview-row';
+            row.innerHTML = `
+                <span class="preview-index">${idx + 1}</span>
+                <div class="preview-info">
+                    <strong>${name}</strong>
+                    <span>${leg ? Math.round(leg.dist) + ' m' : ''}</span>
+                </div>
+                <button class="preview-remove">✕</button>
+            `;
+            row.querySelector('.preview-remove').onclick = () => removeStop(grave.id);
+            list.appendChild(row);
+        });
+
+        document.getElementById('route-preview-title').innerText = `${i18n[currentLang].routePreviewTitle} (${previewStops.length})`;
+        document.getElementById('route-preview-start').disabled = previewStops.length === 0;
+    }
+
+    function removeStop(id) {
+        previewStops = previewStops.filter(g => g.id !== id);
+        if (previewStops.length === 0) { closeRoutePreview(); return; }
+        renderRoutePreview();
+    }
+
+    function openRoutePreview() {
+        previewStops = markersData.filter(m => savedIDs.has(m.grave.id)).map(m => m.grave);
+        renderRoutePreview();
+        document.getElementById('route-preview').classList.add('open');
+    }
+
+    function closeRoutePreview() {
+        document.getElementById('route-preview').classList.remove('open');
     }
 
     function updateRouteButton() {
@@ -649,6 +907,7 @@
     fetch('network.json')
         .then(r => r.json())
         .then(net => {
+            net = keepMainComponent(net);
             pathNetwork = net;
             net.nodes.forEach(n => { nodeCoords[n.id] = [n.lat, n.lng]; adjacency[n.id] = []; });
             net.edges.forEach(e => {
@@ -662,15 +921,17 @@
         .then(r => r.json())
         .then(data => {
             data.forEach(grave => {
+                graveById[grave.id] = grave;
                 const isSaved = savedIDs.has(grave.id);
-                const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved) });
+                const isVisited = visitedIDs.has(grave.id);
+                const marker = L.marker([grave.lat, grave.lng], { icon: getMarkerIcon(isSaved, isVisited) });
                 marker.on('click', () => fetchWiki(grave));
 
                 const card = document.createElement('div');
                 card.className = 'list-card';
                 card.innerHTML = `
                     <div class="list-card-info">
-                        <h4><span class="grave-name"></span> <span class="dist-badge" style="display:none;"></span></h4>
+                        <h4><span class="grave-name"></span> <span class="visited-badge" style="display:${isVisited ? 'inline' : 'none'};">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
                         <p></p>
                     </div>
                     <button class="star-btn ${isSaved ? 'saved' : ''}">★</button>
@@ -679,14 +940,14 @@
                 card.onclick = () => fetchWiki(grave);
 
                 card.querySelector('.star-btn').onclick = (e) => {
-                    e.stopPropagation(); 
+                    e.stopPropagation();
                     const nowSaved = !savedIDs.has(grave.id);
                     if (nowSaved) savedIDs.add(grave.id);
                     else savedIDs.delete(grave.id);
-                    
+
                     localStorage.setItem('itinerary', JSON.stringify([...savedIDs]));
                     e.target.classList.toggle('saved', nowSaved);
-                    marker.setIcon(getMarkerIcon(nowSaved));
+                    marker.setIcon(getMarkerIcon(nowSaved, visitedIDs.has(grave.id)));
 
                     if (showOnlySaved || nowSaved) updateView();
                     updateRouteButton();
@@ -707,10 +968,31 @@
         if (currentGrave) startRouteTo(currentGrave);
     };
 
+    document.getElementById('sheet-visited').onclick = (e) => {
+        e.stopPropagation();
+        if (currentGrave) toggleVisited(currentGrave.id);
+    };
+
     document.getElementById('btn-route-all').onclick = () => {
         if (routeActive) clearRoute();
         else startRouteToStarred();
     };
+
+    document.getElementById('route-preview-close').onclick = closeRoutePreview;
+
+    document.getElementById('route-preview-start').onclick = () => {
+        if (!previewLegsCache || previewLegsCache.length === 0) return;
+        activateRoute(previewLegsCache);
+        closeRoutePreview();
+    };
+
+    document.getElementById('stop-visited-btn').onclick = () => {
+        if (routeLegs.length === 0) return;
+        markVisited(routeLegs[0].id);
+        advanceToNextLeg();
+    };
+
+    document.getElementById('stop-skip-btn').onclick = advanceToNextLeg;
 
     sheetStar.onclick = () => {
         if (!currentGrave) return;
@@ -726,7 +1008,7 @@
         const item = markersData.find(m => m.grave.id === id);
         if (item) {
             item.card.querySelector('.star-btn').classList.toggle('saved', nowSaved);
-            item.marker.setIcon(getMarkerIcon(nowSaved));
+            item.marker.setIcon(getMarkerIcon(nowSaved, visitedIDs.has(id)));
         }
         updateView();
         updateRouteButton();
@@ -773,13 +1055,7 @@
         updateView();
 
         // Itinéraire en cours : on retire les points déjà atteints et on redessine le reste
-        if (routeActive) {
-            while (routeWaypoints.length > 0 && map.distance(e.latlng, routeWaypoints[0]) < 15) {
-                routeWaypoints.shift();
-            }
-            if (routeWaypoints.length === 0) clearRoute();
-            else drawRoute();
-        }
+        if (routeActive) trimRoute(e.latlng);
 
         if (pendingRouteFn) {
             const fn = pendingRouteFn;
