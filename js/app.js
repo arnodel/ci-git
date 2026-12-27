@@ -3,10 +3,12 @@ import { strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { createMap, createUserMarker, graveIcon } from './map.js';
 import { PathNetwork, distance } from './routing.js';
+import { selectForMap } from './selection.js';
 import { StoredSet } from './storage.js';
 import { allOccupations, mainOccupation, normalize } from './text.js';
 
 const MAX_LABELS = 15;
+const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
@@ -19,7 +21,7 @@ const map = createMap('map');
 const saved = new StoredSet('itinerary');
 const visited = new StoredSet('visited');
 
-// One entry per grave, most famous first: { grave, marker, card, searchText, distance, labelKey }
+// One entry per grave, most famous first: { grave, marker, card, searchText, matches, distance, labelKey }
 const items = [];
 const itemsById = new Map();
 
@@ -69,7 +71,7 @@ function addGrave(grave) {
     $('list-view').appendChild(card);
 
     const searchText = normalize([grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en].join(' '));
-    const item = { grave, marker, card, searchText, distance: Infinity, labelKey: null };
+    const item = { grave, marker, card, searchText, matches: true, distance: Infinity, labelKey: null };
     items.push(item);
     itemsById.set(grave.id, item);
     updateGraveStatus(grave.id);
@@ -106,32 +108,50 @@ function markVisited(id) {
     updateGraveStatus(id);
 }
 
+function searchWords() {
+    return normalize($('search-bar').value).split(' ').filter(Boolean);
+}
+
 // Applies the search and the filters to the list and the map.
 function updateVisibleGraves() {
-    const words = normalize($('search-bar').value).split(' ').filter(Boolean);
-    // During an itinerary only its stops are labelled, to keep the route visible.
-    const stops = itinerary && itinerary.stopIds;
-    let visibleCount = 0;
-
+    const words = searchWords();
     for (const item of items) {
-        const { grave, marker, card } = item;
-        const isSaved = saved.has(grave.id);
-        const isVisible = words.every(word => item.searchText.includes(word))
-            && (!onlySaved || isSaved)
+        item.matches = words.every(word => item.searchText.includes(word))
+            && (!onlySaved || saved.has(item.grave.id))
             && (!onlyNearby || item.distance < NEARBY_DIST);
+        item.card.style.display = item.matches ? 'flex' : 'none';
+        item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
+    }
+    updateMarkers();
+}
 
-        card.style.display = isVisible ? 'flex' : 'none';
-        card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
+// Drawing every grave would be slow and cluttered: see selectForMap for the ones shown.
+function updateMarkers() {
+    const words = searchWords();
+    const stops = itinerary && itinerary.stopIds;
+    const isPinned = ({ grave }) => saved.has(grave.id) || (stops !== null && stops.has(grave.id));
+    const view = map.getBounds();
+    const { x: width, y: height } = map.getSize();
+    const selected = selectForMap(items.filter(item => item.matches), {
+        limit: Math.round(width * height / SCREEN_AREA_PER_DOT),
+        isPinned,
+        isInView: ({ grave }) => view.contains(positionOf(grave)),
+    });
 
-        if (isVisible) {
-            marker.addTo(map);
-            const isLabelled = stops ? stops.has(grave.id) : visibleCount < MAX_LABELS || isSaved;
-            setLabel(item, isLabelled ? mainOccupation(occupationsOf(grave), words, grave.gender) : null);
-            visibleCount++;
-        } else {
+    let labelCount = 0;
+    for (const item of items) {
+        const { grave, marker } = item;
+        if (!selected.has(item)) {
             setLabel(item, null);
             marker.remove();
+            continue;
         }
+        marker.addTo(map);
+        // During an itinerary only its stops stand out, to keep the route visible.
+        marker.setOpacity(stops && !stops.has(grave.id) ? 0.5 : 1);
+        const isLabelled = stops ? stops.has(grave.id) : labelCount < MAX_LABELS || isPinned(item);
+        setLabel(item, isLabelled ? mainOccupation(occupationsOf(grave), words, grave.gender) : null);
+        labelCount++;
     }
 }
 
@@ -489,6 +509,7 @@ $('sheet-directions').onclick = () => {
 $('close-sheet').onclick = closeSheet;
 
 map.on('click', closeSheet);
+map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 

@@ -26,6 +26,7 @@ only share the location with secure sites (and `localhost`).
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
 | `js/routing.js` | Shortest routes over the path network |
 | `js/map.js` | Leaflet map and markers |
+| `js/selection.js` | Which graves to draw on the map |
 | `js/text.js` | Search normalisation, French occupation labels |
 | `js/i18n.js` | Interface strings |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
