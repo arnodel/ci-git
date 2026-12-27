@@ -1,16 +1,16 @@
 package main
 
 import (
-	"encoding/json"
+	"errors"
 	"fmt"
-	"io"
 	"log"
 	"math"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 )
+
+const networkFile = "network.json"
 
 type NetworkNode struct {
 	ID  int64   `json:"id"`
@@ -46,6 +46,8 @@ type overpassElement struct {
 
 type overpassResponse struct {
 	Elements []overpassElement `json:"elements"`
+	// Set when the query failed part-way, even though the HTTP status is 200.
+	Remark string `json:"remark"`
 }
 
 // Same Wikidata entity (Q311) used in graves.go to filter graves by burial place.
@@ -72,97 +74,94 @@ func haversine(lat1, lng1, lat2, lng2 float64) float64 {
 	return earthRadius * 2 * math.Atan2(math.Sqrt(a), math.Sqrt(1-a))
 }
 
-func runOverpassQuery(query string) overpassResponse {
+func queryOverpass(query string) ([]overpassElement, error) {
 	form := url.Values{"data": {query}}
-	req, _ := http.NewRequest("POST", "https://overpass-api.de/api/interpreter", strings.NewReader(form.Encode()))
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	req.Header.Set("User-Agent", "PereLachaiseBot/2.0")
-
-	resp, err := http.DefaultClient.Do(req)
+	req, err := http.NewRequest(http.MethodPost, "https://overpass-api.de/api/interpreter", strings.NewReader(form.Encode()))
 	if err != nil {
-		log.Fatalf("Request failed: %v", err)
+		return nil, err
 	}
-	defer resp.Body.Close()
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		log.Fatalf("Overpass returned %d: %s", resp.StatusCode, string(body))
+	var resp overpassResponse
+	if err := fetchJSON(req, &resp); err != nil {
+		return nil, err
 	}
-
-	var result overpassResponse
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		log.Fatalf("JSON decode error: %v", err)
+	if resp.Remark != "" {
+		return nil, fmt.Errorf("incomplete response from Overpass: %s", resp.Remark)
 	}
-	return result
+	return resp.Elements, nil
 }
 
-func generatePaths() {
-	log.Println("Récupération du mur d'enceinte du cimetière...")
-	boundaryResp := runOverpassQuery(boundaryQuery)
-	if len(boundaryResp.Elements) == 0 {
-		log.Fatal("Boundary way not found")
+func generatePaths(force bool) error {
+	log.Println("Querying OpenStreetMap for the cemetery boundary...")
+	boundary, err := queryOverpass(boundaryQuery)
+	if err != nil {
+		return err
 	}
-	geom := boundaryResp.Elements[0].Geom
-	polyPoints := make([]string, len(geom))
-	for i, p := range geom {
-		polyPoints[i] = fmt.Sprintf("%g %g", p.Lat, p.Lon)
+	if len(boundary) == 0 {
+		return errors.New("cemetery boundary not found")
 	}
-	poly := strings.Join(polyPoints, " ")
+	var points []string
+	for _, p := range boundary[0].Geom {
+		points = append(points, fmt.Sprintf("%g %g", p.Lat, p.Lon))
+	}
 
-	log.Println("Requête en cours sur l'API Overpass pour les chemins...")
-	overpassResp := runOverpassQuery(fmt.Sprintf(pathsQueryTmpl, poly))
+	log.Println("Querying OpenStreetMap for the paths...")
+	elements, err := queryOverpass(fmt.Sprintf(pathsQueryTmpl, strings.Join(points, " ")))
+	if err != nil {
+		return err
+	}
+	network := buildNetwork(elements)
 
-	nodeCoords := make(map[int64][2]float64)
-	var ways []overpassElement
+	var existing Network
+	if err := loadExisting(networkFile, &existing); err != nil {
+		return err
+	}
+	if err := checkSize(networkFile, len(network.Edges), len(existing.Edges), force); err != nil {
+		return err
+	}
+	if err := saveJSON(networkFile, network); err != nil {
+		return err
+	}
+	log.Printf("Saved %d nodes and %d edges to %s.", len(network.Nodes), len(network.Edges), networkFile)
+	return nil
+}
 
-	for _, el := range overpassResp.Elements {
-		switch el.Type {
-		case "node":
-			nodeCoords[el.ID] = [2]float64{el.Lat, el.Lon}
-		case "way":
-			if access := el.Tags["access"]; access == "private" || access == "no" {
-				continue
-			}
-			ways = append(ways, el)
+// buildNetwork links the consecutive nodes of every publicly accessible way.
+func buildNetwork(elements []overpassElement) Network {
+	nodes := make(map[int64]NetworkNode)
+	for _, el := range elements {
+		if el.Type == "node" {
+			nodes[el.ID] = NetworkNode{ID: el.ID, Lat: el.Lat, Lng: el.Lon}
 		}
 	}
 
 	var network Network
 	seenNodes := make(map[int64]bool)
 	seenEdges := make(map[[2]int64]bool)
-
-	for _, way := range ways {
-		for i := 0; i < len(way.Nodes)-1; i++ {
-			a, b := way.Nodes[i], way.Nodes[i+1]
-			coordA, okA := nodeCoords[a]
-			coordB, okB := nodeCoords[b]
-			if !okA || !okB {
-				continue
-			}
-
-			key := [2]int64{a, b}
-			if a > b {
-				key = [2]int64{b, a}
-			}
-			if seenEdges[key] {
-				continue
-			}
-			seenEdges[key] = true
-
-			if !seenNodes[a] {
-				network.Nodes = append(network.Nodes, NetworkNode{ID: a, Lat: coordA[0], Lng: coordA[1]})
-				seenNodes[a] = true
-			}
-			if !seenNodes[b] {
-				network.Nodes = append(network.Nodes, NetworkNode{ID: b, Lat: coordB[0], Lng: coordB[1]})
-				seenNodes[b] = true
-			}
-
-			network.Edges = append(network.Edges, NetworkEdge{From: a, To: b, Dist: haversine(coordA[0], coordA[1], coordB[0], coordB[1])})
+	addNode := func(node NetworkNode) {
+		if !seenNodes[node.ID] {
+			seenNodes[node.ID] = true
+			network.Nodes = append(network.Nodes, node)
 		}
 	}
 
-	f, _ := json.MarshalIndent(network, "", "  ")
-	os.WriteFile("network.json", f, 0644)
-	log.Printf("Done. %d nodes, %d edges saved to network.json (from %d ways).", len(network.Nodes), len(network.Edges), len(ways))
+	for _, el := range elements {
+		if el.Type != "way" || el.Tags["access"] == "private" || el.Tags["access"] == "no" {
+			continue
+		}
+		for i := 1; i < len(el.Nodes); i++ {
+			a, okA := nodes[el.Nodes[i-1]]
+			b, okB := nodes[el.Nodes[i]]
+			key := [2]int64{min(a.ID, b.ID), max(a.ID, b.ID)}
+			if !okA || !okB || seenEdges[key] {
+				continue
+			}
+			seenEdges[key] = true
+			addNode(a)
+			addNode(b)
+			network.Edges = append(network.Edges, NetworkEdge{From: a.ID, To: b.ID, Dist: haversine(a.Lat, a.Lng, b.Lat, b.Lng)})
+		}
+	}
+	return network
 }

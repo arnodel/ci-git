@@ -1,23 +1,32 @@
+// Command perlac regenerates the app's data files from public sources.
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"os"
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: go run . <graves|paths>")
-		os.Exit(1)
+	force := flag.Bool("force", false, "save the result even if it is much smaller than the existing file")
+	flag.Usage = func() {
+		fmt.Fprintln(os.Stderr, "Usage: go run . [-force] <graves|paths>")
+		flag.PrintDefaults()
 	}
+	flag.Parse()
 
-	switch os.Args[1] {
+	var err error
+	switch flag.Arg(0) {
 	case "graves":
-		generateGraves()
+		err = generateGraves(*force)
 	case "paths":
-		generatePaths()
+		err = generatePaths(*force)
 	default:
-		log.Fatalf("Unknown command %q (expected graves or paths)", os.Args[1])
+		flag.Usage()
+		os.Exit(2)
+	}
+	if err != nil {
+		log.Fatal(err)
 	}
 }

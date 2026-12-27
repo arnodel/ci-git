@@ -1,15 +1,14 @@
 package main
 
 import (
-	"encoding/json"
-	"io"
 	"log"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 )
+
+const gravesFile = "graves.json"
 
 type Grave struct {
 	ID           string  `json:"id"`
@@ -22,26 +21,45 @@ type Grave struct {
 	Lng          float64 `json:"lng"`
 	WikiFr       string  `json:"wiki_fr"`
 	WikiEn       string  `json:"wiki_en"`
-	Gender       string  `json:"gender"` // <-- NOUVEAU CHAMP
+	Gender       string  `json:"gender"` // "M", "F", or empty if unknown
 }
 
-type WikidataResponse struct {
+type wikidataResponse struct {
 	Results struct {
-		Bindings []map[string]struct {
-			Value string `json:"value"`
-		} `json:"bindings"`
+		Bindings []wikidataBinding `json:"bindings"`
 	} `json:"results"`
 }
 
-var overrides = map[string]map[string]string{
-	"Q191305": {"nameFr": "Gérard de Nerval", "nameEn": "Gérard de Nerval", "wikiFr": "Gérard de Nerval"},
+type wikidataBinding map[string]struct {
+	Value string `json:"value"`
 }
 
+const entityPrefix = "http://www.wikidata.org/entity/"
+
+var genders = map[string]string{
+	"Q6581097": "M", // male
+	"Q2449503": "M", // trans man
+	"Q6581072": "F", // female
+	"Q1052281": "F", // trans woman
+}
+
+// Corrections to the labels found in Wikidata.
+var overrides = map[string]func(*Grave){
+	"Q191305": func(g *Grave) {
+		g.NameFr = "Gérard de Nerval"
+		g.NameEn = "Gérard de Nerval"
+		g.WikiFr = "Gérard de Nerval"
+	},
+}
+
+// Q5: human, P119: place of burial, Q311: Père Lachaise, P625: coordinates,
+// P106: occupation, P21: gender. The score is the number of Wikipedia editions
+// (and sister projects) covering the person.
 const sparqlQuery = `
 SELECT ?person ?nameFr ?nameEn
        (GROUP_CONCAT(DISTINCT ?occFr_; separator=", ") AS ?occFr)
        (GROUP_CONCAT(DISTINCT ?occEn_; separator=", ") AS ?occEn)
-       (SAMPLE(?genderLabel_) AS ?genderLabel) # <-- NOUVELLE EXTRACTION
+       (SAMPLE(?gender_) AS ?gender)
        ?lat ?lng ?score ?wikiFr ?wikiEn WHERE {
 
   {
@@ -71,11 +89,7 @@ SELECT ?person ?nameFr ?nameEn
     ?occ rdfs:label ?occEn_ . FILTER(LANG(?occEn_) = "en")
   }
 
-  # <-- RECHERCHE DU GENRE (P21)
-  OPTIONAL {
-    ?person wdt:P21 ?genderEntity .
-    ?genderEntity rdfs:label ?genderLabel_ . FILTER(LANG(?genderLabel_) = "fr")
-  }
+  OPTIONAL { ?person wdt:P21 ?gender_ . }
 
   OPTIONAL {
     ?articleFr schema:about ?person ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?wikiFr .
@@ -88,109 +102,86 @@ GROUP BY ?person ?nameFr ?nameEn ?lat ?lng ?score ?wikiFr ?wikiEn
 ORDER BY DESC(?score)
 `
 
-func generateGraves() {
-	log.Println("Requête en cours sur l'endpoint SPARQL de Wikidata...")
-
-	endpointURL := "https://query.wikidata.org/sparql?query=" + url.QueryEscape(sparqlQuery)
-	req, _ := http.NewRequest("GET", endpointURL, nil)
-	req.Header.Set("Accept", "application/sparql-results+json")
-	req.Header.Set("User-Agent", "PereLachaiseBot/2.0")
-
-	resp, err := http.DefaultClient.Do(req)
+func generateGraves(force bool) error {
+	log.Println("Querying Wikidata for graves...")
+	req, err := http.NewRequest(http.MethodGet, "https://query.wikidata.org/sparql?query="+url.QueryEscape(sparqlQuery), nil)
 	if err != nil {
-		log.Fatalf("Request failed: %v", err)
+		return err
 	}
-	defer resp.Body.Close()
+	req.Header.Set("Accept", "application/sparql-results+json")
 
-	if resp.StatusCode != http.StatusOK {
-		body, _ := io.ReadAll(resp.Body)
-		log.Fatalf("Wikidata returned %d: %s", resp.StatusCode, string(body))
+	var resp wikidataResponse
+	if err := fetchJSON(req, &resp); err != nil {
+		return err
 	}
+	graves := parseGraves(resp.Results.Bindings)
 
-	var wikiResp WikidataResponse
-	if err := json.NewDecoder(resp.Body).Decode(&wikiResp); err != nil {
-		log.Fatalf("JSON decode error: %v", err)
+	var existing []Grave
+	if err := loadExisting(gravesFile, &existing); err != nil {
+		return err
 	}
+	if err := checkSize(gravesFile, len(graves), len(existing), force); err != nil {
+		return err
+	}
+	if err := saveJSON(gravesFile, graves); err != nil {
+		return err
+	}
+	log.Printf("Saved %d graves to %s.", len(graves), gravesFile)
+	return nil
+}
 
-	var finalGraves []Grave
+// parseGraves keeps one grave per person, within the cemetery's surroundings.
+func parseGraves(bindings []wikidataBinding) []Grave {
+	var graves []Grave
+	seen := make(map[string]bool)
 
-	// Track seen IDs to prevent duplicates (like the 3 Chopins)
-	seenIDs := make(map[string]bool)
+	for _, b := range bindings {
+		id := strings.TrimPrefix(b["person"].Value, entityPrefix)
 
-	for _, b := range wikiResp.Results.Bindings {
-		getVal := func(key string) string {
-			if val, ok := b[key]; ok {
-				return val.Value
-			}
-			return ""
+		lat, latErr := strconv.ParseFloat(b["lat"].Value, 64)
+		lng, lngErr := strconv.ParseFloat(b["lng"].Value, 64)
+		if latErr != nil || lngErr != nil {
+			log.Printf("Skipping %s: invalid coordinates", id)
+			continue
 		}
-
-		rawID := getVal("person")
-		id := strings.TrimPrefix(rawID, "http://www.wikidata.org/entity/")
-
-		lat, _ := strconv.ParseFloat(getVal("lat"), 64)
-		lng, _ := strconv.ParseFloat(getVal("lng"), 64)
-
-		// 1. Spatial Filter: Père Lachaise Bounding Box
 		if lat < 48.85 || lat > 48.87 || lng < 2.38 || lng > 2.40 {
 			continue
 		}
 
-		// 2. Deduplication Filter
-		if _, exists := seenIDs[id]; exists {
+		// People with several recorded grave positions appear several times.
+		if seen[id] {
 			continue
 		}
+		seen[id] = true
 
-		score, _ := strconv.Atoi(getVal("score"))
-
-		// <-- PARSAGE DU GENRE
-		rawGender := getVal("genderLabel")
-		gender := "M" // Par défaut
-		if rawGender == "féminin" {
-			gender = "F"
+		score, err := strconv.Atoi(b["score"].Value)
+		if err != nil {
+			log.Printf("%s has an invalid score: %v", id, err)
 		}
 
 		grave := Grave{
 			ID:           id,
-			NameFr:       getVal("nameFr"),
-			NameEn:       getVal("nameEn"),
-			OccupationFr: getVal("occFr"),
-			OccupationEn: getVal("occEn"),
+			NameFr:       b["nameFr"].Value,
+			NameEn:       b["nameEn"].Value,
+			OccupationFr: b["occFr"].Value,
+			OccupationEn: b["occEn"].Value,
+			Score:        score,
 			Lat:          lat,
 			Lng:          lng,
-			Score:        score,
-			WikiFr:       getVal("wikiFr"),
-			WikiEn:       getVal("wikiEn"),
-			Gender:       gender, // Assignation
+			WikiFr:       b["wikiFr"].Value,
+			WikiEn:       b["wikiEn"].Value,
+			Gender:       genders[strings.TrimPrefix(b["gender"].Value, entityPrefix)],
 		}
-
-		if overrideData, exists := overrides[id]; exists {
-			if val, ok := overrideData["nameFr"]; ok {
-				grave.NameFr = val
-			}
-			if val, ok := overrideData["nameEn"]; ok {
-				grave.NameEn = val
-			}
-			if val, ok := overrideData["wikiFr"]; ok {
-				grave.WikiFr = val
-			}
-			if val, ok := overrideData["wikiEn"]; ok {
-				grave.WikiEn = val
-			}
+		if override, ok := overrides[id]; ok {
+			override(&grave)
 		}
-
-		if grave.NameFr == "" || strings.HasPrefix(grave.NameFr, "http") {
+		if grave.NameFr == "" {
 			grave.NameFr = id
 		}
-		if grave.NameEn == "" || strings.HasPrefix(grave.NameEn, "http") {
+		if grave.NameEn == "" {
 			grave.NameEn = id
 		}
-
-		seenIDs[id] = true
-		finalGraves = append(finalGraves, grave)
+		graves = append(graves, grave)
 	}
-
-	f, _ := json.MarshalIndent(finalGraves, "", "  ")
-	os.WriteFile("graves.json", f, 0644)
-	log.Printf("Done. %d unique graves strictly within Père Lachaise saved.", len(finalGraves))
+	return graves
 }
