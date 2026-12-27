@@ -31,6 +31,13 @@ export function labelOccupation(bestKnownFor, occupations, queryWords, gender) {
     return match || candidates[0] || '';
 }
 
-export function allOccupations(occupations, gender) {
-    return splitOccupations(occupations).map(o => resolveGender(o, gender)).join(', ');
+// Wikidata's wording for some of the occupations we name differently.
+const SYNONYMS = { 'peintre': 'artiste peintre', 'homme politique': 'personnalité politique' };
+
+// Every occupation, starting with what the person is best known for.
+export function allOccupations(bestKnownFor, occupations, gender) {
+    const others = splitOccupations(occupations)
+        .map(o => resolveGender(o, gender))
+        .filter(o => o !== bestKnownFor && o !== SYNONYMS[bestKnownFor]);
+    return (bestKnownFor ? [bestKnownFor, ...others] : others).join(', ');
 }

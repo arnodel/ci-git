@@ -48,6 +48,11 @@ test('the hand-written labels are short, in both languages', () => {
 });
 
 test('allOccupations resolves every occupation', () => {
-    assert.equal(allOccupations('poète ou poétesse, acteur ou actrice', 'M'), 'poète, acteur');
-    assert.equal(allOccupations('', 'M'), '');
+    assert.equal(allOccupations(undefined, 'poète ou poétesse, acteur ou actrice', 'M'), 'poète, acteur');
+    assert.equal(allOccupations(undefined, '', 'M'), '');
+});
+
+test('allOccupations starts with the best known one, without repeating it', () => {
+    assert.equal(allOccupations('acteur', 'poète ou poétesse, acteur ou actrice', 'M'), 'acteur, poète');
+    assert.equal(allOccupations('peintre', 'graveur, artiste peintre', 'M'), 'peintre, graveur');
 });

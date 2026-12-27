@@ -19,6 +19,18 @@ export function pathLength(coords) {
     return total;
 }
 
+// The point reached after walking the given distance along coords.
+export function pointAlong(coords, walked) {
+    let left = walked;
+    for (let i = 1; i < coords.length; i++) {
+        const [a, b] = [coords[i - 1], coords[i]];
+        const length = distance(a, b);
+        if (left < length) return [a[0] + (b[0] - a[0]) * left / length, a[1] + (b[1] - a[1]) * left / length];
+        left -= length;
+    }
+    return coords[coords.length - 1];
+}
+
 function toLocalXY([lat, lng]) {
     return [toRad(lng) * Math.cos(toRad(REF_LAT)) * EARTH_RADIUS, toRad(lat) * EARTH_RADIUS];
 }

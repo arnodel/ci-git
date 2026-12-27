@@ -1,8 +1,6 @@
 import { distance, pathLength } from './routing.js';
 
 export const ARRIVAL_DIST = 15; // a stop counts as reached within this distance, in metres
-const CEMETERY_CENTER = [48.86, 2.395];
-const MAX_REROUTE_DIST = 1500; // further away than this, keep the planned route
 
 // An itinerary in progress. The first leg is the current one: it is recomputed from the
 // walker's actual position, so the route stays right when they leave the suggested path.
@@ -26,7 +24,8 @@ export class Itinerary {
         return reached;
     }
 
-    // Moves on to the next stop, whether or not the current one was reached.
+    // Moves on to the next stop, whether or not the current one was reached. Without a
+    // position, the next leg starts from the previous stop, as planned.
     advance(position) {
         this.legs.shift();
         if (position) this.#reroute(position);
@@ -40,7 +39,7 @@ export class Itinerary {
     }
 
     #reroute(position) {
-        if (this.finished || distance(position, CEMETERY_CENTER) > MAX_REROUTE_DIST) return;
+        if (this.finished) return;
         const [leg] = this.network.route(position, [this.legs[0]]);
         if (leg) this.legs[0] = leg;
     }

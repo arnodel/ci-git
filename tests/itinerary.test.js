@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { MAIN_ENTRANCE, isNearCemetery } from '../js/cemetery.js';
 import { Itinerary } from '../js/itinerary.js';
 import { PathNetwork, distance } from '../js/routing.js';
+import { Walk } from '../js/walk.js';
 
 const readJSON = name => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url)));
 const network = new PathNetwork(readJSON('network.json'));
 const graves = readJSON('graves.json');
 
-const ENTRANCE = [48.8606, 2.3907];
+const ENTRANCE = [48.8606, 2.3907]; // just inside
 const stopFor = name => {
     const { id, lat, lng } = graves.find(g => g.name_fr === name);
     return { id, position: [lat, lng] };
@@ -75,9 +77,33 @@ test('advance skips the current stop and reroutes from the current position', ()
     assert.ok(distance(itinerary.coords[0], ENTRANCE) < 30);
 });
 
-test('a position far from the cemetery keeps the planned route', () => {
+test('advance without a position keeps the planned route', () => {
     const itinerary = new Itinerary(network, plan());
-    const before = itinerary.coords;
-    assert.deepEqual(itinerary.moveTo([48.80, 2.30]), []);
-    assert.deepEqual(itinerary.coords, before);
+    const [, second] = plan();
+    itinerary.advance(null);
+    assert.deepEqual(itinerary.coords.slice(0, second.coords.length), second.coords);
+});
+
+test('an imaginary walk reaches every stop, then ends', () => {
+    const legs = plan();
+    const walk = new Walk(legs);
+    const itinerary = new Itinerary(network, legs);
+    const reached = [];
+    let seconds = 0;
+    while (!walk.finished && seconds < 120) {
+        walk.tick(100);
+        seconds += 0.1;
+        if (!itinerary.finished) reached.push(...itinerary.moveTo(walk.position));
+    }
+    assert.ok(walk.finished && seconds < 60, `took ${seconds} s`);
+    assert.deepEqual(reached, legs.map(leg => leg.id));
+    assert.deepEqual(walk.position, legs.at(-1).coords.at(-1));
+});
+
+test('only positions around the cemetery are used', () => {
+    assert.ok(isNearCemetery(MAIN_ENTRANCE));
+    assert.ok(network.snap(MAIN_ENTRANCE).dist < 10);
+    assert.ok(!isNearCemetery([51.5, -0.12]));
+    assert.ok(!isNearCemetery([48.8867, 2.3431], 100)); // Montmartre
+    assert.ok(isNearCemetery([48.8867, 2.3431], 5000)); // could be anywhere in Paris
 });

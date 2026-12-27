@@ -31,9 +31,9 @@ export function graveIcon(isSaved, isVisited) {
     });
 }
 
-export function createUserMarker(position) {
+export function createUserMarker(position, extraClass = '') {
     return L.marker(position, {
-        icon: L.divIcon({ className: 'user-dot-wrapper', html: '<div class="user-dot"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }),
+        icon: L.divIcon({ className: 'user-dot-wrapper', html: `<div class="user-dot ${extraClass}"></div>`, iconSize: [24, 24], iconAnchor: [12, 12] }),
         zIndexOffset: 2000,
     });
 }

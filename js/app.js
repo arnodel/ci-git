@@ -1,4 +1,5 @@
 /* global L */
+import { MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
 import { strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
@@ -7,12 +8,15 @@ import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
 import { allOccupations, labelOccupation, normalize } from './text.js';
+import { Walk } from './walk.js';
 
 const MAX_LABELS = 15;
 const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
+
+const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
 
 const LIST_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const MAP_ICON = '<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>';
@@ -34,15 +38,16 @@ let onlyNearby = false;
 let openGrave = null; // the grave last shown in the bottom sheet
 
 let isTracking = false;
-let userPosition = null; // [lat, lng]
+let isLocationOptional = false; // when true, don't bother the user if it is unavailable
+let userPosition = null; // [lat, lng], only ever set near the cemetery
 let userMarker = null;
-let afterFirstPosition = null; // action waiting for the first GPS position
 
 let network = null;
 let networkFailed = false;
 let previewLegs = [];
 let itinerary = null;
 let routeLine = null;
+let preview = null; // imaginary walk in progress: { walk, marker, reached, frame }
 
 const t = key => strings[lang][key];
 const nameOf = grave => grave[`name_${lang}`];
@@ -86,7 +91,8 @@ function addGrave(grave) {
 // Reflects the starred and visited status of a grave everywhere it appears.
 function updateGraveStatus(id) {
     const { marker, card } = itemsById.get(id);
-    const isSaved = saved.has(id), isVisited = visited.has(id);
+    const isSaved = saved.has(id);
+    const isVisited = visited.has(id) || (preview !== null && preview.reached.has(id));
     marker.setIcon(graveIcon(isSaved, isVisited));
     marker.setZIndexOffset(isSaved ? 1000 : 0);
     card.querySelector('.star-btn').classList.toggle('saved', isSaved);
@@ -278,21 +284,17 @@ function closeSheet() {
 
 // --- Itineraries ---
 
-// Runs the action once the path network and the user's position are available.
-function whenRoutable(action) {
-    if (!network) {
-        alert(t(networkFailed ? 'networkError' : 'loadingNetwork'));
-    } else if (!userPosition) {
-        afterFirstPosition = action;
-        startTracking();
-    } else {
-        action();
-    }
+function canRoute() {
+    if (!network) alert(t(networkFailed ? 'networkError' : 'loadingNetwork'));
+    return network !== null;
 }
 
+// Routes start from the user, or from the main entrance when they are not at the cemetery.
 function routeTo(graves) {
-    return network.route(userPosition, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
+    return network.route(userPosition || MAIN_ENTRANCE, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
 }
+
+const gravesOf = legs => legs.map(leg => itemsById.get(leg.id).grave);
 
 function startRouteTo(grave) {
     const legs = routeTo([grave]);
@@ -308,7 +310,9 @@ function previewRoute(graves) {
 }
 
 function renderPreview() {
+    const total = previewLegs.reduce((sum, leg) => sum + leg.dist, 0);
     $('route-preview-title').textContent = `${t('routePreviewTitle')} (${previewLegs.length})`;
+    $('route-preview-from').textContent = `${t(userPosition ? 'fromPosition' : 'fromEntrance')} · ${Math.round(total)} m`;
     $('route-preview-list').replaceChildren(...previewLegs.map((leg, index) => {
         const row = document.createElement('div');
         row.className = 'preview-row';
@@ -319,7 +323,7 @@ function renderPreview() {
         `;
         row.querySelector('strong').textContent = nameOf(itemsById.get(leg.id).grave);
         row.querySelector('.preview-remove').onclick = () => {
-            previewRoute(previewLegs.filter(other => other !== leg).map(other => itemsById.get(other.id).grave));
+            previewRoute(gravesOf(previewLegs.filter(other => other !== leg)));
         };
         return row;
     }));
@@ -333,8 +337,8 @@ function startItinerary(legs) {
     itinerary = new Itinerary(network, legs);
     setMapView(true);
     onItineraryChange();
-    // Centre on the route rather than on the user, who may be far from the cemetery.
-    map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+    showOnMap(itinerary.coords);
+    startTracking({ optional: true });
 }
 
 function stopItinerary() {
@@ -345,6 +349,8 @@ function stopItinerary() {
 function advanceItinerary() {
     itinerary.advance(userPosition);
     onItineraryChange();
+    // Without a GPS position to follow, show the way to the next stop instead.
+    if (itinerary && !userPosition) showOnMap(itinerary.legs[0].coords);
 }
 
 // Call when stops have been added or removed.
@@ -353,7 +359,12 @@ function onItineraryChange() {
     drawRoute();
     updateStopCard();
     updateRouteButton();
-    updateVisibleGraves();
+    updateMarkers();
+}
+
+// Fits the path between the next-stop card and the buttons at the bottom.
+function showOnMap(coords) {
+    map.fitBounds(coords, { paddingTopLeft: [40, 170], paddingBottomRight: [40, 150], maxZoom: 18 });
 }
 
 function drawRoute() {
@@ -361,30 +372,93 @@ function drawRoute() {
     routeLine = null;
     if (!itinerary) return;
     const { coords } = itinerary;
-    if (distance(userPosition, coords[0]) <= MAX_CONNECTOR_DIST) coords.unshift(userPosition);
+    const position = preview ? preview.walk.position : userPosition;
+    if (position && distance(position, coords[0]) <= MAX_CONNECTOR_DIST) coords.unshift(position);
     routeLine = L.polyline(coords, { color: '#4a90e2', weight: 5, opacity: 0.85 }).addTo(map);
 }
 
 function updateStopCard() {
     $('current-stop-card').classList.toggle('active', itinerary !== null);
     if (!itinerary) return;
-    $('stop-label').textContent = t('nextStop');
+    $('stop-label').textContent = t(preview ? 'walkNextStop' : 'nextStop');
     $('stop-name').textContent = nameOf(itemsById.get(itinerary.currentStopId).grave);
     $('stop-dist').textContent = `${Math.round(itinerary.remainingDistance)} m`;
+    $('stop-actions').hidden = preview !== null;
 }
 
 // The same button starts the itinerary through starred graves and cancels the current one.
 function updateRouteButton() {
     const button = $('btn-route-all');
+    const isActive = itinerary !== null || preview !== null;
     const canStart = !isMapView && onlySaved && saved.size > 0;
-    button.style.display = itinerary || canStart ? 'flex' : 'none';
-    button.classList.toggle('cancel', itinerary !== null);
-    button.textContent = itinerary ? t('cancelRoute') : `${t('routeAll')} (${saved.size})`;
+    button.style.display = isActive || canStart ? 'flex' : 'none';
+    button.classList.toggle('cancel', isActive);
+    if (isActive) button.textContent = t(preview ? 'walkStop' : 'cancelRoute');
+    else button.textContent = `${t('routeAll')} (${saved.size})`;
+}
+
+// Plays the itinerary with an imaginary walker. Nothing is recorded as visited.
+function startWalk(legs) {
+    const walk = new Walk(legs);
+    preview = { walk, marker: createUserMarker(walk.position, 'imaginary').addTo(map), reached: new Set(), frame: null };
+    itinerary = new Itinerary(network, legs);
+    setMapView(true);
+    onItineraryChange();
+    showOnMap(legs[0].coords);
+
+    let lastFrame = performance.now();
+    let sinceUpdate = 0;
+    const animate = now => {
+        const elapsed = Math.min(Math.max(now - lastFrame, 0), 100); // don't jump ahead after a stall
+        lastFrame = now;
+        sinceUpdate += elapsed;
+
+        const { legIndex } = walk;
+        walk.tick(elapsed);
+        preview.marker.setLatLng(walk.position);
+        if (itinerary && (sinceUpdate >= WALK_UPDATE_INTERVAL || walk.legIndex !== legIndex)) {
+            sinceUpdate = 0;
+            moveAlongItinerary(walk.position, id => {
+                preview.reached.add(id);
+                updateGraveStatus(id);
+            });
+        }
+        if (walk.legIndex !== legIndex && walk.legIndex < legs.length) showOnMap(legs[walk.legIndex].coords);
+
+        if (walk.finished) stopWalk();
+        else preview.frame = requestAnimationFrame(animate);
+    };
+    preview.frame = requestAnimationFrame(animate);
+}
+
+// Ends the imaginary walk and goes back to the itinerary it was previewing.
+function stopWalk() {
+    const { marker, reached, frame } = preview;
+    cancelAnimationFrame(frame);
+    marker.remove();
+    preview = null;
+    reached.forEach(updateGraveStatus);
+    stopItinerary();
+    previewRoute(gravesOf(previewLegs));
+}
+
+// Updates the itinerary for a new position, real or imaginary.
+function moveAlongItinerary(position, onReached) {
+    const reached = itinerary.moveTo(position);
+    reached.forEach(onReached);
+    if (reached.length > 0) {
+        onItineraryChange();
+    } else {
+        drawRoute();
+        updateStopCard();
+    }
 }
 
 // --- Geolocation ---
 
-function startTracking() {
+// When the location is optional, the user is not told if it is unavailable.
+function startTracking({ optional = false } = {}) {
+    isLocationOptional = isTracking ? isLocationOptional && optional : optional;
     if (isTracking) return;
     isTracking = true;
     $('btn-locate').classList.add('locating');
@@ -397,34 +471,37 @@ function stopTracking() {
     map.stopLocate();
 }
 
-function onPosition({ latlng }) {
+function onPosition({ latlng, accuracy }) {
+    const position = [latlng.lat, latlng.lng];
+    if (!isNearCemetery(position)) {
+        // A vague first position may still turn out to be at the cemetery: wait for the next one.
+        if (!userPosition && !isNearCemetery(position, accuracy)) giveUpLocation('farAway');
+        return;
+    }
+
     const isFirst = !userPosition;
-    userPosition = [latlng.lat, latlng.lng];
+    userPosition = position;
+    updateDistances();
+    if (onlyNearby) updateVisibleGraves();
     if (isFirst) {
-        map.setView(userPosition, 18);
         userMarker = createUserMarker(userPosition).addTo(map);
+        onFirstPosition();
     } else {
         userMarker.setLatLng(userPosition);
     }
+    if (itinerary && !preview) moveAlongItinerary(userPosition, markVisited);
+}
 
-    updateDistances();
-    if (onlyNearby) updateVisibleGraves();
-
+// Anything planned from the main entrance is planned again from where the user is.
+function onFirstPosition() {
+    if (preview) return; // stopping the imaginary walk plans the route again
+    if ($('route-preview').classList.contains('open')) previewRoute(gravesOf(previewLegs));
     if (itinerary) {
-        const reached = itinerary.moveTo(userPosition);
-        reached.forEach(markVisited);
-        if (reached.length > 0) {
-            onItineraryChange();
-        } else {
-            drawRoute();
-            updateStopCard();
-        }
-    }
-
-    if (afterFirstPosition) {
-        const action = afterFirstPosition;
-        afterFirstPosition = null;
-        action();
+        itinerary = new Itinerary(network, routeTo(gravesOf(itinerary.legs)));
+        onItineraryChange();
+        showOnMap([userPosition, ...itinerary.coords]);
+    } else {
+        map.setView(userPosition, 18);
     }
 }
 
@@ -432,13 +509,17 @@ function onPositionError({ code }) {
     // Once a position is known, a lost signal is usually temporary: keep listening.
     const PERMISSION_DENIED = 1;
     if (userPosition && code !== PERMISSION_DENIED) return;
+    giveUpLocation('locError');
+}
 
+function giveUpLocation(reason) {
     stopTracking();
-    afterFirstPosition = null;
-    onlyNearby = false;
-    $('btn-nearby').classList.remove('active');
-    updateVisibleGraves();
-    alert(t('locError'));
+    if (onlyNearby) {
+        onlyNearby = false;
+        $('btn-nearby').classList.remove('active');
+        updateVisibleGraves();
+    }
+    if (!isLocationOptional) alert(t(reason));
 }
 
 // --- Views and language ---
@@ -462,11 +543,12 @@ function updateLanguage() {
     $('load-error').textContent = t('loadError');
     $('sheet-directions').textContent = t('directions');
     $('route-preview-start').textContent = t('startItinerary');
+    $('route-preview-walk').textContent = t('walkStart');
     $('stop-visited-btn').textContent = t('visitedBtn');
     $('stop-skip-btn').textContent = t('skipBtn');
     for (const { grave, card } of items) {
         card.querySelector('.grave-name').textContent = nameOf(grave);
-        card.querySelector('p').textContent = allOccupations(occupationsOf(grave), grave.gender) || '...';
+        card.querySelector('p').textContent = allOccupations(bestKnownFor(grave), occupationsOf(grave), grave.gender) || '...';
     }
     updateViewToggle();
     updateRouteButton();
@@ -538,14 +620,19 @@ $('view-toggle').onclick = () => {
 $('btn-locate').onclick = () => (isTracking ? stopTracking() : startTracking());
 
 $('btn-route-all').onclick = () => {
-    if (itinerary) stopItinerary();
-    else whenRoutable(() => previewRoute(items.filter(i => saved.has(i.grave.id)).map(i => i.grave)));
+    if (preview) stopWalk();
+    else if (itinerary) stopItinerary();
+    else if (canRoute()) previewRoute(items.filter(i => saved.has(i.grave.id)).map(i => i.grave));
 };
 
 $('route-preview-close').onclick = closePreview;
 $('route-preview-start').onclick = () => {
     closePreview();
     startItinerary(previewLegs);
+};
+$('route-preview-walk').onclick = () => {
+    closePreview();
+    startWalk(previewLegs);
 };
 
 $('stop-visited-btn').onclick = () => {
@@ -557,8 +644,9 @@ $('stop-skip-btn').onclick = advanceItinerary;
 $('sheet-star').onclick = () => toggleSaved(openGrave.id);
 $('sheet-visited').onclick = () => toggleVisited(openGrave.id);
 $('sheet-directions').onclick = () => {
-    const grave = openGrave;
-    whenRoutable(() => startRouteTo(grave));
+    if (preview) stopWalk();
+    closePreview();
+    if (canRoute()) startRouteTo(openGrave);
 };
 $('close-sheet').onclick = closeSheet;
 

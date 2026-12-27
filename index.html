@@ -44,7 +44,7 @@
             <strong id="stop-name"></strong>
             <span class="stop-dist" id="stop-dist"></span>
         </div>
-        <div class="stop-actions">
+        <div id="stop-actions" class="stop-actions">
             <button id="stop-visited-btn"></button>
             <button id="stop-skip-btn"></button>
         </div>
@@ -52,11 +52,15 @@
 
     <div id="route-preview">
         <div class="route-preview-header">
-            <h3 id="route-preview-title">Itinéraire</h3>
+            <div>
+                <h3 id="route-preview-title">Itinéraire</h3>
+                <span id="route-preview-from"></span>
+            </div>
             <button id="route-preview-close">✕</button>
         </div>
         <div id="route-preview-list" class="route-preview-list"></div>
         <div class="route-preview-footer">
+            <button id="route-preview-walk"></button>
             <button id="route-preview-start"></button>
         </div>
     </div>
