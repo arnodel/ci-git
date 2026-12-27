@@ -1,0 +1,495 @@
+/* global L */
+import { strings } from './i18n.js';
+import { Itinerary } from './itinerary.js';
+import { createMap, createUserMarker, graveIcon } from './map.js';
+import { PathNetwork, distance } from './routing.js';
+import { StoredSet } from './storage.js';
+import { allOccupations, mainOccupation, normalize } from './text.js';
+
+const MAX_LABELS = 15;
+const NEARBY_DIST = 100; // metres
+const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
+
+const LIST_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const MAP_ICON = '<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>';
+
+const $ = id => document.getElementById(id);
+
+const map = createMap('map');
+const saved = new StoredSet('itinerary');
+const visited = new StoredSet('visited');
+
+// One entry per grave, most famous first: { grave, marker, card, searchText, distance, labelKey }
+const items = [];
+const itemsById = new Map();
+
+let lang = 'fr';
+let isMapView = true;
+let onlySaved = false;
+let onlyNearby = false;
+let openGrave = null; // the grave last shown in the bottom sheet
+
+let isTracking = false;
+let userPosition = null; // [lat, lng]
+let userMarker = null;
+let afterFirstPosition = null; // action waiting for the first GPS position
+
+let network = null;
+let networkFailed = false;
+let previewLegs = [];
+let itinerary = null;
+let routeLine = null;
+
+const t = key => strings[lang][key];
+const nameOf = grave => grave[`name_${lang}`];
+const occupationsOf = grave => grave[`occupation_${lang}`];
+const wikiTitleOf = grave => grave[`wiki_${lang}`];
+const positionOf = grave => [grave.lat, grave.lng];
+
+// --- Graves: cards, markers and labels ---
+
+function addGrave(grave) {
+    const marker = L.marker(positionOf(grave));
+    marker.on('click', () => showGrave(grave));
+
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+        <div class="list-card-info">
+            <h4><span class="grave-name"></span> <span class="visited-badge">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
+            <p></p>
+        </div>
+        <button class="star-btn">★</button>
+    `;
+    card.onclick = () => showGrave(grave);
+    card.querySelector('.star-btn').onclick = e => {
+        e.stopPropagation();
+        toggleSaved(grave.id);
+    };
+    $('list-view').appendChild(card);
+
+    const searchText = normalize([grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en].join(' '));
+    const item = { grave, marker, card, searchText, distance: Infinity, labelKey: null };
+    items.push(item);
+    itemsById.set(grave.id, item);
+    updateGraveStatus(grave.id);
+}
+
+// Reflects the starred and visited status of a grave everywhere it appears.
+function updateGraveStatus(id) {
+    const { marker, card } = itemsById.get(id);
+    const isSaved = saved.has(id), isVisited = visited.has(id);
+    marker.setIcon(graveIcon(isSaved, isVisited));
+    marker.setZIndexOffset(isSaved ? 1000 : 0);
+    card.querySelector('.star-btn').classList.toggle('saved', isSaved);
+    card.querySelector('.visited-badge').style.display = isVisited ? 'inline' : 'none';
+    if (openGrave && openGrave.id === id) {
+        $('sheet-star').classList.toggle('saved', isSaved);
+        $('sheet-visited').classList.toggle('visited', isVisited);
+    }
+}
+
+function toggleSaved(id) {
+    saved.toggle(id);
+    updateGraveStatus(id);
+    updateVisibleGraves();
+    updateRouteButton();
+}
+
+function toggleVisited(id) {
+    visited.toggle(id);
+    updateGraveStatus(id);
+}
+
+function markVisited(id) {
+    visited.set(id, true);
+    updateGraveStatus(id);
+}
+
+// Applies the search and the filters to the list and the map.
+function updateVisibleGraves() {
+    const words = normalize($('search-bar').value).split(' ').filter(Boolean);
+    // During an itinerary only its stops are labelled, to keep the route visible.
+    const stops = itinerary && itinerary.stopIds;
+    let visibleCount = 0;
+
+    for (const item of items) {
+        const { grave, marker, card } = item;
+        const isSaved = saved.has(grave.id);
+        const isVisible = words.every(word => item.searchText.includes(word))
+            && (!onlySaved || isSaved)
+            && (!onlyNearby || item.distance < NEARBY_DIST);
+
+        card.style.display = isVisible ? 'flex' : 'none';
+        card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
+
+        if (isVisible) {
+            marker.addTo(map);
+            const isLabelled = stops ? stops.has(grave.id) : visibleCount < MAX_LABELS || isSaved;
+            setLabel(item, isLabelled ? mainOccupation(occupationsOf(grave), words, grave.gender) : null);
+            visibleCount++;
+        } else {
+            setLabel(item, null);
+            marker.remove();
+        }
+    }
+}
+
+// Shows a grave's name and the given occupation next to its marker; null removes the label.
+function setLabel(item, occupation) {
+    const key = occupation === null ? null : `${nameOf(item.grave)}\n${occupation}`;
+    if (key === item.labelKey) return;
+    item.labelKey = key;
+    item.marker.unbindTooltip();
+    if (key === null) return;
+
+    const label = document.createElement('div');
+    label.append(nameOf(item.grave));
+    if (occupation) {
+        const span = document.createElement('span');
+        span.className = 'label-occ';
+        span.textContent = occupation;
+        label.append(document.createElement('br'), span);
+    }
+    item.marker.bindTooltip(label, { permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10] });
+}
+
+function updateDistances() {
+    for (const item of items) {
+        item.distance = distance(userPosition, positionOf(item.grave));
+        const badge = item.card.querySelector('.dist-badge');
+        badge.textContent = `${Math.round(item.distance)}m`;
+        badge.style.display = 'inline-block';
+    }
+}
+
+// --- Bottom sheet ---
+
+async function showGrave(grave) {
+    openGrave = grave;
+    updateGraveStatus(grave.id);
+    $('sheet-name').textContent = nameOf(grave);
+    $('wiki-bio').textContent = t('loading');
+    $('wiki-img').style.display = 'none';
+    $('wiki-link').style.display = 'none';
+    $('bottom-sheet').classList.add('open');
+
+    const requestedLang = lang;
+    const summary = await fetchWikiSummary(wikiTitleOf(grave), lang);
+    if (openGrave !== grave || lang !== requestedLang) return; // something else was opened meanwhile
+
+    $('wiki-bio').textContent = (summary && summary.extract) || t('noBio');
+    if (summary && summary.thumbnail) {
+        $('wiki-img').src = summary.thumbnail.source;
+        $('wiki-img').style.display = 'block';
+    }
+    if (summary && summary.content_urls) {
+        $('wiki-link').href = summary.content_urls.desktop.page;
+        $('wiki-link').style.display = 'inline-block';
+    }
+}
+
+async function fetchWikiSummary(title, wikiLang) {
+    if (!title) return null;
+    try {
+        return await fetchJSON(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
+    } catch {
+        return null;
+    }
+}
+
+function closeSheet() {
+    $('bottom-sheet').classList.remove('open');
+}
+
+// --- Itineraries ---
+
+// Runs the action once the path network and the user's position are available.
+function whenRoutable(action) {
+    if (!network) {
+        alert(t(networkFailed ? 'networkError' : 'loadingNetwork'));
+    } else if (!userPosition) {
+        afterFirstPosition = action;
+        startTracking();
+    } else {
+        action();
+    }
+}
+
+function routeTo(graves) {
+    return network.route(userPosition, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
+}
+
+function startRouteTo(grave) {
+    const legs = routeTo([grave]);
+    if (legs.length === 0) alert(t('noRoute'));
+    else startItinerary(legs);
+}
+
+// The app picks the order of the stops; the user can only remove some.
+function previewRoute(graves) {
+    previewLegs = routeTo(graves);
+    $('route-preview').classList.toggle('open', previewLegs.length > 0);
+    renderPreview();
+}
+
+function renderPreview() {
+    $('route-preview-title').textContent = `${t('routePreviewTitle')} (${previewLegs.length})`;
+    $('route-preview-list').replaceChildren(...previewLegs.map((leg, index) => {
+        const row = document.createElement('div');
+        row.className = 'preview-row';
+        row.innerHTML = `
+            <span class="preview-index">${index + 1}</span>
+            <div class="preview-info"><strong></strong><span>${Math.round(leg.dist)} m</span></div>
+            <button class="preview-remove">✕</button>
+        `;
+        row.querySelector('strong').textContent = nameOf(itemsById.get(leg.id).grave);
+        row.querySelector('.preview-remove').onclick = () => {
+            previewRoute(previewLegs.filter(other => other !== leg).map(other => itemsById.get(other.id).grave));
+        };
+        return row;
+    }));
+}
+
+function closePreview() {
+    $('route-preview').classList.remove('open');
+}
+
+function startItinerary(legs) {
+    itinerary = new Itinerary(network, legs);
+    setMapView(true);
+    onItineraryChange();
+    // Centre on the route rather than on the user, who may be far from the cemetery.
+    map.fitBounds(routeLine.getBounds(), { padding: [40, 40] });
+}
+
+function stopItinerary() {
+    itinerary = null;
+    onItineraryChange();
+}
+
+function advanceItinerary() {
+    itinerary.advance(userPosition);
+    onItineraryChange();
+}
+
+// Call when stops have been added or removed.
+function onItineraryChange() {
+    if (itinerary && itinerary.finished) itinerary = null;
+    drawRoute();
+    updateStopCard();
+    updateRouteButton();
+    updateVisibleGraves();
+}
+
+function drawRoute() {
+    if (routeLine) routeLine.remove();
+    routeLine = null;
+    if (!itinerary) return;
+    const { coords } = itinerary;
+    if (distance(userPosition, coords[0]) <= MAX_CONNECTOR_DIST) coords.unshift(userPosition);
+    routeLine = L.polyline(coords, { color: '#4a90e2', weight: 5, opacity: 0.85 }).addTo(map);
+}
+
+function updateStopCard() {
+    $('current-stop-card').classList.toggle('active', itinerary !== null);
+    if (!itinerary) return;
+    $('stop-label').textContent = t('nextStop');
+    $('stop-name').textContent = nameOf(itemsById.get(itinerary.currentStopId).grave);
+    $('stop-dist').textContent = `${Math.round(itinerary.remainingDistance)} m`;
+}
+
+// The same button starts the itinerary through starred graves and cancels the current one.
+function updateRouteButton() {
+    const button = $('btn-route-all');
+    const canStart = !isMapView && onlySaved && saved.size > 0;
+    button.style.display = itinerary || canStart ? 'flex' : 'none';
+    button.classList.toggle('cancel', itinerary !== null);
+    button.textContent = itinerary ? t('cancelRoute') : `${t('routeAll')} (${saved.size})`;
+}
+
+// --- Geolocation ---
+
+function startTracking() {
+    if (isTracking) return;
+    isTracking = true;
+    $('btn-locate').classList.add('locating');
+    map.locate({ watch: true, enableHighAccuracy: true });
+}
+
+function stopTracking() {
+    isTracking = false;
+    $('btn-locate').classList.remove('locating');
+    map.stopLocate();
+}
+
+function onPosition({ latlng }) {
+    const isFirst = !userPosition;
+    userPosition = [latlng.lat, latlng.lng];
+    if (isFirst) {
+        map.setView(userPosition, 18);
+        userMarker = createUserMarker(userPosition).addTo(map);
+    } else {
+        userMarker.setLatLng(userPosition);
+    }
+
+    updateDistances();
+    if (onlyNearby) updateVisibleGraves();
+
+    if (itinerary) {
+        const reached = itinerary.moveTo(userPosition);
+        reached.forEach(markVisited);
+        if (reached.length > 0) {
+            onItineraryChange();
+        } else {
+            drawRoute();
+            updateStopCard();
+        }
+    }
+
+    if (afterFirstPosition) {
+        const action = afterFirstPosition;
+        afterFirstPosition = null;
+        action();
+    }
+}
+
+function onPositionError({ code }) {
+    // Once a position is known, a lost signal is usually temporary: keep listening.
+    const PERMISSION_DENIED = 1;
+    if (userPosition && code !== PERMISSION_DENIED) return;
+
+    stopTracking();
+    afterFirstPosition = null;
+    onlyNearby = false;
+    $('btn-nearby').classList.remove('active');
+    updateVisibleGraves();
+    alert(t('locError'));
+}
+
+// --- Views and language ---
+
+function setMapView(showMap) {
+    isMapView = showMap;
+    $('list-view').classList.toggle('active', !isMapView);
+    updateViewToggle();
+    updateRouteButton();
+}
+
+function updateViewToggle() {
+    $('view-toggle').innerHTML = `${isMapView ? LIST_ICON : MAP_ICON} <span>${isMapView ? t('list') : t('map')}</span>`;
+}
+
+function updateLanguage() {
+    $('search-bar').placeholder = t('search');
+    $('btn-lang').textContent = lang.toUpperCase();
+    $('load-error').textContent = t('loadError');
+    $('sheet-directions').textContent = t('directions');
+    $('route-preview-start').textContent = t('startItinerary');
+    $('stop-visited-btn').textContent = t('visitedBtn');
+    $('stop-skip-btn').textContent = t('skipBtn');
+    for (const { grave, card } of items) {
+        card.querySelector('.grave-name').textContent = nameOf(grave);
+        card.querySelector('p').textContent = allOccupations(occupationsOf(grave), grave.gender) || '...';
+    }
+    updateViewToggle();
+    updateRouteButton();
+    updateStopCard();
+    updateVisibleGraves();
+    renderPreview();
+    if ($('bottom-sheet').classList.contains('open')) showGrave(openGrave);
+}
+
+// --- Data ---
+
+async function fetchJSON(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    return response.json();
+}
+
+async function loadGraves() {
+    try {
+        (await fetchJSON('graves.json')).forEach(addGrave);
+        updateLanguage();
+    } catch (err) {
+        console.error('Unable to load the graves:', err);
+        $('load-error').hidden = false;
+    }
+}
+
+async function loadNetwork() {
+    try {
+        network = new PathNetwork(await fetchJSON('network.json'));
+    } catch (err) {
+        console.error('Unable to load the path network:', err);
+        networkFailed = true;
+    }
+}
+
+// --- Events ---
+
+$('search-bar').oninput = updateVisibleGraves;
+
+$('btn-nearby').onclick = () => {
+    onlyNearby = !onlyNearby;
+    $('btn-nearby').classList.toggle('active', onlyNearby);
+    if (onlyNearby && !userPosition) {
+        startTracking(); // the filter applies once the position is known
+        return;
+    }
+    if (onlyNearby) map.setView(userPosition, 18);
+    updateVisibleGraves();
+};
+
+$('btn-saved').onclick = () => {
+    onlySaved = !onlySaved;
+    $('btn-saved').classList.toggle('active', onlySaved);
+    updateVisibleGraves();
+    updateRouteButton();
+};
+
+$('btn-lang').onclick = () => {
+    lang = lang === 'fr' ? 'en' : 'fr';
+    updateLanguage();
+};
+
+$('view-toggle').onclick = () => {
+    closeSheet();
+    setMapView(!isMapView);
+};
+
+$('btn-locate').onclick = () => (isTracking ? stopTracking() : startTracking());
+
+$('btn-route-all').onclick = () => {
+    if (itinerary) stopItinerary();
+    else whenRoutable(() => previewRoute(items.filter(i => saved.has(i.grave.id)).map(i => i.grave)));
+};
+
+$('route-preview-close').onclick = closePreview;
+$('route-preview-start').onclick = () => {
+    closePreview();
+    startItinerary(previewLegs);
+};
+
+$('stop-visited-btn').onclick = () => {
+    markVisited(itinerary.currentStopId);
+    advanceItinerary();
+};
+$('stop-skip-btn').onclick = advanceItinerary;
+
+$('sheet-star').onclick = () => toggleSaved(openGrave.id);
+$('sheet-visited').onclick = () => toggleVisited(openGrave.id);
+$('sheet-directions').onclick = () => {
+    const grave = openGrave;
+    whenRoutable(() => startRouteTo(grave));
+};
+$('close-sheet').onclick = closeSheet;
+
+map.on('click', closeSheet);
+map.on('locationfound', onPosition);
+map.on('locationerror', onPositionError);
+
+updateLanguage();
+loadGraves();
+loadNetwork();
