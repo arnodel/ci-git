@@ -171,7 +171,14 @@ function setLabel(item, occupation) {
         span.textContent = occupation;
         label.append(document.createElement('br'), span);
     }
-    item.marker.bindTooltip(label, { permanent: true, direction: 'top', className: 'marker-label', offset: [0, -10] });
+    item.marker.bindTooltip(label, {
+        permanent: true,
+        direction: 'top',
+        className: 'marker-label',
+        offset: [0, -10],
+        interactive: true, // tapping the label acts like tapping the marker...
+        bubblingMouseEvents: false, // ...and not like tapping the map, which closes the sheet
+    });
 }
 
 function updateDistances() {
