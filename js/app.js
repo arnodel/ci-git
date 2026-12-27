@@ -387,7 +387,7 @@ function onItineraryChange() {
 
 // Fits the path between the next-stop card and the buttons at the bottom.
 function showOnMap(coords) {
-    map.fitBounds(coords, { paddingTopLeft: [40, 170], paddingBottomRight: [40, 150], maxZoom: 18 });
+    map.fitBounds(coords, { paddingTopLeft: [40, 170], paddingBottomRight: [40, 100], maxZoom: 18 });
 }
 
 function drawRoute() {
@@ -416,7 +416,7 @@ function updateRouteButton() {
     button.style.display = isActive || saved.size > 0 ? 'flex' : 'none';
     button.classList.toggle('cancel', isActive);
     if (isActive) button.textContent = t(preview ? 'walkStop' : 'cancelRoute');
-    else button.textContent = `${t('routeAll')} (${saved.size})`;
+    else button.textContent = `${t('routeAll')} ★ ${saved.size}`;
 }
 
 // Plays the itinerary with an imaginary walker. Nothing is recorded as visited.
