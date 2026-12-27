@@ -23,13 +23,25 @@
                 <circle cx="12" cy="12" r="4" fill="currentColor"/>
             </svg>
         </button>
-        <button id="btn-saved" class="icon-btn">★</button>
+        <button id="btn-saved" class="icon-btn" aria-label="Favoris">★</button>
         <button id="btn-lang" class="icon-btn">FR</button>
     </div>
 
     <div id="list-view"></div>
     <div id="map"></div>
     <div id="load-error" role="alert" hidden></div>
+
+    <div id="no-starred" hidden>
+        <strong id="no-starred-title"></strong>
+        <p id="no-starred-text"></p>
+        <button id="no-starred-show-all"></button>
+    </div>
+
+    <div id="star-tip" role="status" hidden>
+        <strong id="star-tip-title"></strong>
+        <p id="star-tip-text"></p>
+        <button id="star-tip-close"></button>
+    </div>
 
     <button id="view-toggle"></button>
     <button id="btn-route-all"></button>
@@ -69,8 +81,11 @@
         <div class="sheet-header">
             <div class="sheet-title-group">
                 <span id="sheet-intro"></span>
-                <h3><span id="sheet-name">Name</span> <button id="sheet-star" class="star-btn">★</button> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
-                <button id="sheet-directions" class="directions-btn"></button>
+                <h3><span id="sheet-name">Name</span> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
+                <div class="sheet-actions">
+                    <button id="sheet-star"></button>
+                    <button id="sheet-directions"></button>
+                </div>
             </div>
             <button id="close-sheet">✕</button>
         </div>

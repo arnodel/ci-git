@@ -16,6 +16,8 @@ const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
+const STAR_TIP_SEEN = 'starTipSeen'; // localStorage key
+
 const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
 
 const LIST_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
@@ -99,6 +101,7 @@ function updateGraveStatus(id) {
     card.querySelector('.visited-badge').style.display = isVisited ? 'inline' : 'none';
     if (openGrave && openGrave.id === id) {
         $('sheet-star').classList.toggle('saved', isSaved);
+        $('sheet-star').textContent = t(isSaved ? 'removeStar' : 'addStar');
         $('sheet-visited').classList.toggle('visited', isVisited);
     }
 }
@@ -108,6 +111,25 @@ function toggleSaved(id) {
     updateGraveStatus(id);
     updateVisibleGraves();
     updateRouteButton();
+    if (saved.has(id)) showStarTip();
+}
+
+// Explains what stars are for the first time one is used, when it is most useful.
+function showStarTip() {
+    if (itinerary || localStorage.getItem(STAR_TIP_SEEN)) return;
+    $('star-tip').hidden = false;
+}
+
+function closeStarTip() {
+    if ($('star-tip').hidden) return;
+    $('star-tip').hidden = true;
+    localStorage.setItem(STAR_TIP_SEEN, 'true');
+}
+
+function setOnlySaved(value) {
+    onlySaved = value;
+    $('btn-saved').classList.toggle('active', onlySaved);
+    updateVisibleGraves();
 }
 
 function toggleVisited(id) {
@@ -134,6 +156,7 @@ function updateVisibleGraves() {
         item.card.style.display = item.matches ? 'flex' : 'none';
         item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
     }
+    $('no-starred').hidden = !onlySaved || saved.size > 0;
     updateMarkers();
 }
 
@@ -390,8 +413,7 @@ function updateStopCard() {
 function updateRouteButton() {
     const button = $('btn-route-all');
     const isActive = itinerary !== null || preview !== null;
-    const canStart = !isMapView && onlySaved && saved.size > 0;
-    button.style.display = isActive || canStart ? 'flex' : 'none';
+    button.style.display = isActive || saved.size > 0 ? 'flex' : 'none';
     button.classList.toggle('cancel', isActive);
     if (isActive) button.textContent = t(preview ? 'walkStop' : 'cancelRoute');
     else button.textContent = `${t('routeAll')} (${saved.size})`;
@@ -528,7 +550,6 @@ function setMapView(showMap) {
     isMapView = showMap;
     $('list-view').classList.toggle('active', !isMapView);
     updateViewToggle();
-    updateRouteButton();
 }
 
 function updateViewToggle() {
@@ -542,6 +563,13 @@ function updateLanguage() {
     $('btn-lang').textContent = lang.toUpperCase();
     $('load-error').textContent = t('loadError');
     $('sheet-directions').textContent = t('directions');
+    $('btn-saved').setAttribute('aria-label', t('saved'));
+    $('no-starred-title').textContent = t('noStarred');
+    $('no-starred-text').textContent = t('noStarredHelp');
+    $('no-starred-show-all').textContent = t('showAll');
+    $('star-tip-title').textContent = t('starTipTitle');
+    $('star-tip-text').textContent = t('starTip');
+    $('star-tip-close').textContent = t('starTipClose');
     $('route-preview-start').textContent = t('startItinerary');
     $('route-preview-walk').textContent = t('walkStart');
     $('stop-visited-btn').textContent = t('visitedBtn');
@@ -601,11 +629,11 @@ $('btn-nearby').onclick = () => {
 };
 
 $('btn-saved').onclick = () => {
-    onlySaved = !onlySaved;
-    $('btn-saved').classList.toggle('active', onlySaved);
-    updateVisibleGraves();
-    updateRouteButton();
+    closeStarTip();
+    setOnlySaved(!onlySaved);
 };
+$('no-starred-show-all').onclick = () => setOnlySaved(false);
+$('star-tip-close').onclick = closeStarTip;
 
 $('btn-lang').onclick = () => {
     lang = lang === 'fr' ? 'en' : 'fr';
@@ -620,6 +648,7 @@ $('view-toggle').onclick = () => {
 $('btn-locate').onclick = () => (isTracking ? stopTracking() : startTracking());
 
 $('btn-route-all').onclick = () => {
+    closeStarTip();
     if (preview) stopWalk();
     else if (itinerary) stopItinerary();
     else if (canRoute()) previewRoute(items.filter(i => saved.has(i.grave.id)).map(i => i.grave));

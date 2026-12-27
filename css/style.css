@@ -47,7 +47,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #list-view {
     position: absolute; top: 0; left: 0; width: 100%; height: 100dvh;
     background: #f4f4f9; z-index: 500; overflow-y: auto; display: none;
-    padding: 80px 15px 100px 15px;
+    padding: 80px 15px 140px 15px;
 }
 #list-view.active { display: flex; flex-direction: column; }
 .list-card {
@@ -66,11 +66,12 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 .visited-btn { color: #ccc; }
 .visited-btn.visited { color: #2ecc71; }
 
-.directions-btn {
-    background: #eef6ff; color: #4a90e2; border: none; border-radius: 14px;
-    padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; margin-left: 4px;
-}
-.directions-btn:hover { background: #dcecff; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sheet-actions button { border: none; border-radius: 16px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+#sheet-star { background: #f4f4f9; color: #555; }
+#sheet-star.saved { background: #fef3df; color: #9a6200; }
+#sheet-directions { background: #eef6ff; color: #4a90e2; }
+#sheet-directions:hover { background: #dcecff; }
 
 #btn-route-all {
     position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
@@ -79,6 +80,30 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: none;
 }
 #btn-route-all.cancel { background: #e74c3c; }
+
+/* Shown instead of the graves when only the starred ones are wanted and there are none */
+#no-starred {
+    position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); z-index: 600;
+    width: 85%; max-width: 360px; padding: 24px; border-radius: 16px; text-align: center;
+    background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+#no-starred strong { font-size: 17px; }
+#no-starred p { margin: 10px 0 18px; font-size: 14px; line-height: 1.5; color: #555; }
+#no-starred button { border: none; border-radius: 14px; padding: 12px 18px; font-size: 14px; font-weight: 600; cursor: pointer; background: #222; color: white; }
+
+/* Shown once, above the bottom sheet, with an arrow to the button for starred graves */
+#star-tip {
+    position: absolute; top: 75px; left: 50%; transform: translateX(-50%); z-index: 2100;
+    width: 95%; max-width: 500px; padding: 14px 16px; border-radius: 16px; text-align: right;
+    background: #222; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+#star-tip::before {
+    content: ''; position: absolute; top: -7px; right: 73px; width: 14px; height: 14px;
+    background: inherit; transform: rotate(45deg);
+}
+#star-tip strong { display: block; text-align: left; font-size: 15px; color: #f5b041; }
+#star-tip p { margin: 6px 0 10px; text-align: left; font-size: 14px; line-height: 1.45; }
+#star-tip button { border: none; border-radius: 12px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; background: white; color: #222; }
 
 /* Next-stop card, shown while an itinerary is active */
 #current-stop-card {
