@@ -1,5 +1,5 @@
 {
-  "name": "perlac",
+  "name": "ci-git",
   "private": true,
   "type": "module",
   "scripts": {

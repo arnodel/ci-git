@@ -1,4 +1,4 @@
-// Command perlac regenerates the app's data files from public sources.
+// Command ci-git regenerates the app's data files from public sources.
 package main
 
 import (

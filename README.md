@@ -1,6 +1,8 @@
-# Père Lachaise Map
+# Ci-gît
 
 A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in Paris, in French and English.
+
+*Ci-gît* ("here lies") is the traditional opening of a French epitaph. It has nothing to do with CI, or with git.
 
 - Search graves by name or occupation, on a map or in a list
 - Read a short Wikipedia biography of each person

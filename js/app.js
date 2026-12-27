@@ -381,6 +381,8 @@ function updateViewToggle() {
 }
 
 function updateLanguage() {
+    document.title = t('title');
+    $('sheet-intro').textContent = t('hereLies');
     $('search-bar').placeholder = t('search');
     $('btn-lang').textContent = lang.toUpperCase();
     $('load-error').textContent = t('loadError');

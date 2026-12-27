@@ -1,5 +1,7 @@
 export const strings = {
     fr: {
+        title: 'Ci-gît · Les tombes célèbres du Père-Lachaise',
+        hereLies: 'Ci-gît',
         search: 'Rechercher...',
         list: 'Liste',
         map: 'Carte',
@@ -21,6 +23,8 @@ export const strings = {
         nextStop: 'Prochaine étape',
     },
     en: {
+        title: 'Ci-gît · The famous graves of Père Lachaise',
+        hereLies: 'Here lies',
         search: 'Search...',
         list: 'List',
         map: 'Map',

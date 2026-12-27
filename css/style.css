@@ -129,6 +129,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #bottom-sheet.open { transform: translateY(0); }
 .sheet-header { padding: 20px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #eee; }
 .sheet-title-group h3 { margin: 0 0 5px 0; font-size: 22px; display: flex; align-items: center; gap: 10px;}
+#sheet-intro { font-size: 13px; font-style: italic; color: #888; }
 #close-sheet { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
 .sheet-content { padding: 20px; overflow-y: auto; }
 #wiki-img { max-width: 130px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
