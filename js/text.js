@@ -22,12 +22,13 @@ function splitOccupations(occupations) {
     return occupations ? occupations.split(',').map(o => o.trim()) : [];
 }
 
-// The occupation matching the current search, or else the main one.
-export function mainOccupation(occupations, queryWords, gender) {
-    const all = splitOccupations(occupations);
-    if (all.length === 0) return '';
-    const match = all.find(o => queryWords.some(word => normalize(o).includes(word)));
-    return resolveGender(match || all[0], gender);
+// What to show under a name on the map: what the person is best known for, unless the
+// current search matches another of their occupations.
+export function labelOccupation(bestKnownFor, occupations, queryWords, gender) {
+    const all = splitOccupations(occupations).map(o => resolveGender(o, gender));
+    const candidates = bestKnownFor ? [bestKnownFor, ...all] : all;
+    const match = candidates.find(o => queryWords.some(word => normalize(o).includes(word)));
+    return match || candidates[0] || '';
 }
 
 export function allOccupations(occupations, gender) {

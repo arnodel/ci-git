@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allOccupations, mainOccupation, normalize, resolveGender } from '../js/text.js';
+import { labels } from '../js/labels.js';
+import { allOccupations, labelOccupation, normalize, resolveGender } from '../js/text.js';
 
 test('normalize strips accents and case', () => {
     assert.equal(normalize('Molière'), 'moliere');
@@ -26,11 +27,24 @@ test('resolveGender keeps both forms when the gender is unknown', () => {
     assert.equal(resolveGender('acteur ou actrice', ''), 'acteur ou actrice');
 });
 
-test('mainOccupation prefers the one being searched for', () => {
+test('labelOccupation shows what the person is known for, or what is being searched', () => {
     const occupations = 'poète ou poétesse, acteur ou actrice de théâtre';
-    assert.equal(mainOccupation(occupations, [], 'F'), 'poétesse');
-    assert.equal(mainOccupation(occupations, ['theatre'], 'F'), 'actrice de théâtre');
-    assert.equal(mainOccupation('', ['theatre'], 'F'), '');
+    assert.equal(labelOccupation('chanteuse', occupations, [], 'F'), 'chanteuse');
+    assert.equal(labelOccupation('chanteuse', occupations, ['theatre'], 'F'), 'actrice de théâtre');
+    assert.equal(labelOccupation('actrice', occupations, ['actrice'], 'F'), 'actrice');
+    assert.equal(labelOccupation('chanteuse', occupations, ['dupont'], 'F'), 'chanteuse');
+});
+
+test('labelOccupation falls back to the first Wikidata occupation', () => {
+    assert.equal(labelOccupation(undefined, 'poète ou poétesse, peintre', [], 'F'), 'poétesse');
+    assert.equal(labelOccupation(undefined, '', [], 'F'), '');
+});
+
+test('the hand-written labels are short, in both languages', () => {
+    for (const [id, { fr, en }] of Object.entries(labels)) {
+        assert.ok(fr && fr.length <= 20, `${id}: ${fr}`);
+        assert.ok(en && en.length <= 20, `${id}: ${en}`);
+    }
 });
 
 test('allOccupations resolves every occupation', () => {

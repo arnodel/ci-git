@@ -13,3 +13,19 @@ export function selectForMap(items, { limit, isPinned, isInView }) {
     }
     return selected;
 }
+
+function overlap(a, b) {
+    return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
+// Picks which labels to show, given the box each one would occupy on the screen:
+// { item, box: { left, top, right, bottom } }, most important first. A label that would
+// overlap a more important one is dropped.
+export function selectLabels(candidates, limit) {
+    const placed = [];
+    for (const candidate of candidates) {
+        if (placed.length >= limit) break;
+        if (!placed.some(other => overlap(candidate.box, other.box))) placed.push(candidate);
+    }
+    return new Set(placed.map(candidate => candidate.item));
+}

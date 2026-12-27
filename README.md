@@ -26,7 +26,8 @@ only share the location with secure sites (and `localhost`).
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
 | `js/routing.js` | Shortest routes over the path network |
 | `js/map.js` | Leaflet map and markers |
-| `js/selection.js` | Which graves to draw on the map |
+| `js/selection.js` | Which graves and labels to show on the map |
+| `js/labels.js` | What each person is best known for, edited by hand |
 | `js/text.js` | Search normalisation, French occupation labels |
 | `js/i18n.js` | Interface strings |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
@@ -46,7 +47,8 @@ Leaflet 1.9.4 is bundled in `vendor/`.
 
 A file is left unchanged if the request fails, returns nothing, or returns less than 80% of the existing
 entries (`-force` overrides the last check). Smaller losses are not detected, so review `git diff` before
-committing: people can disappear when their Wikidata entry changes.
+committing: people can disappear when their Wikidata entry changes. Add new
+people to `js/labels.js`, or their label will show the first occupation Wikidata happens to list.
 
 ## Sources
 

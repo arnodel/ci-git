@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { selectForMap } from '../js/selection.js';
+import { selectForMap, selectLabels } from '../js/selection.js';
 
 const items = [1, 2, 3, 4, 5, 6, 7, 8]; // most famous first
 const select = options => [...selectForMap(items, { limit: 3, isPinned: () => false, isInView: () => true, ...options })].sort();
@@ -21,4 +21,20 @@ test('pinned graves are always selected, and count towards the limit when in vie
 
 test('pinned graves out of view do not take room from those in view', () => {
     assert.deepEqual(select({ isPinned: i => i === 8, isInView: i => i < 8 }), [1, 2, 3, 8]);
+});
+
+const label = (item, left, top) => ({ item, box: { left, top, right: left + 100, bottom: top + 30 } });
+
+test('a label overlapping a more important one is dropped', () => {
+    const labels = [label('first', 0, 0), label('covered', 50, 10), label('clear', 0, 40)];
+    assert.deepEqual([...selectLabels(labels, 10)], ['first', 'clear']);
+});
+
+test('a dropped label does not hide others', () => {
+    const labels = [label('first', 0, 0), label('covered', 90, 0), label('clear', 110, 0)];
+    assert.deepEqual([...selectLabels(labels, 10)], ['first', 'clear']);
+});
+
+test('labels stop at the limit', () => {
+    assert.equal(selectLabels([label('a', 0, 0), label('b', 0, 40), label('c', 0, 80)], 2).size, 2);
 });

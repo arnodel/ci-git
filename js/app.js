@@ -1,13 +1,15 @@
 /* global L */
 import { strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
+import { labels } from './labels.js';
 import { createMap, createUserMarker, graveIcon } from './map.js';
 import { PathNetwork, distance } from './routing.js';
-import { selectForMap } from './selection.js';
+import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
-import { allOccupations, mainOccupation, normalize } from './text.js';
+import { allOccupations, labelOccupation, normalize } from './text.js';
 
 const MAX_LABELS = 15;
+const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
@@ -45,6 +47,7 @@ let routeLine = null;
 const t = key => strings[lang][key];
 const nameOf = grave => grave[`name_${lang}`];
 const occupationsOf = grave => grave[`occupation_${lang}`];
+const bestKnownFor = grave => labels[grave.id] && labels[grave.id][lang];
 const wikiTitleOf = grave => grave[`wiki_${lang}`];
 const positionOf = grave => [grave.lat, grave.lng];
 
@@ -70,7 +73,10 @@ function addGrave(grave) {
     };
     $('list-view').appendChild(card);
 
-    const searchText = normalize([grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en].join(' '));
+    const searchText = normalize([
+        grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en,
+        ...Object.values(labels[grave.id] || {}),
+    ].join(' '));
     const item = { grave, marker, card, searchText, matches: true, distance: Infinity, labelKey: null };
     items.push(item);
     itemsById.set(grave.id, item);
@@ -138,44 +144,85 @@ function updateMarkers() {
         isInView: ({ grave }) => view.contains(positionOf(grave)),
     });
 
-    let labelCount = 0;
     for (const item of items) {
         const { grave, marker } = item;
-        if (!selected.has(item)) {
+        if (selected.has(item)) {
+            marker.addTo(map);
+            // During an itinerary only its stops stand out, to keep the route visible.
+            marker.setOpacity(stops && !stops.has(grave.id) ? 0.5 : 1);
+        } else {
             setLabel(item, null);
             marker.remove();
-            continue;
         }
-        marker.addTo(map);
-        // During an itinerary only its stops stand out, to keep the route visible.
-        marker.setOpacity(stops && !stops.has(grave.id) ? 0.5 : 1);
-        const isLabelled = stops ? stops.has(grave.id) : labelCount < MAX_LABELS || isPinned(item);
-        setLabel(item, isLabelled ? mainOccupation(occupationsOf(grave), words, grave.gender) : null);
-        labelCount++;
+    }
+
+    // Pinned graves get their label first, then the most famous ones.
+    const candidates = [...selected]
+        .filter(item => !stops || stops.has(item.grave.id))
+        .map(item => {
+            const content = labelContent(item.grave, words);
+            return { item, content, box: labelBox(item, content) };
+        });
+    const labelled = selectLabels(candidates, MAX_LABELS);
+    for (const item of selected) {
+        if (!labelled.has(item)) setLabel(item, null);
+    }
+    for (const { item, content } of candidates) {
+        if (labelled.has(item)) setLabel(item, content);
     }
 }
 
-// Shows a grave's name and the given occupation next to its marker; null removes the label.
-function setLabel(item, occupation) {
-    const key = occupation === null ? null : `${nameOf(item.grave)}\n${occupation}`;
-    if (key === item.labelKey) return;
-    item.labelKey = key;
-    item.marker.unbindTooltip();
-    if (key === null) return;
+function labelContent(grave, words) {
+    const occupation = labelOccupation(bestKnownFor(grave), occupationsOf(grave), words, grave.gender);
+    return { name: nameOf(grave), occupation, key: `${nameOf(grave)}\n${occupation}` };
+}
 
-    const label = document.createElement('div');
-    label.append(nameOf(item.grave));
+function labelElement({ name, occupation }) {
+    const element = document.createElement('div');
+    element.append(name);
     if (occupation) {
         const span = document.createElement('span');
         span.className = 'label-occ';
         span.textContent = occupation;
-        label.append(document.createElement('br'), span);
+        element.append(document.createElement('br'), span);
     }
-    item.marker.bindTooltip(label, {
+    return element;
+}
+
+const labelSizes = new Map(); // measuring is slow, so each label is only measured once
+
+function labelSize(content) {
+    if (!labelSizes.has(content.key)) {
+        const element = labelElement(content);
+        element.className = 'leaflet-tooltip marker-label';
+        map.getContainer().append(element);
+        labelSizes.set(content.key, { width: element.offsetWidth, height: element.offsetHeight });
+        element.remove();
+    }
+    return labelSizes.get(content.key);
+}
+
+// The area of the map that a grave's label would cover.
+function labelBox({ grave }, content) {
+    const { x, y } = map.latLngToContainerPoint(positionOf(grave));
+    const { width, height } = labelSize(content);
+    const bottom = y - LABEL_GAP;
+    return { left: x - width / 2, right: x + width / 2, top: bottom - height, bottom };
+}
+
+// Shows a label next to a grave's marker; null removes it.
+function setLabel(item, content) {
+    const key = content && content.key;
+    if (key === item.labelKey) return;
+    item.labelKey = key;
+    item.marker.unbindTooltip();
+    if (!content) return;
+
+    item.marker.bindTooltip(labelElement(content), {
         permanent: true,
         direction: 'top',
         className: 'marker-label',
-        offset: [0, -10],
+        offset: [0, -10], // Leaflet adds 6 pixels for the arrow, hence LABEL_GAP
         interactive: true, // tapping the label acts like tapping the marker...
         bubblingMouseEvents: false, // ...and not like tapping the map, which closes the sheet
     });
