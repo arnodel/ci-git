@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { listFiles, stamp } from '../scripts/stamp.js';
+
+const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('sw.js is up to date (if not, run "npm run stamp")', () => {
+    assert.ok(stamp(read('sw.js')) === read('sw.js'));
+});
+
+test('everything the page and the scripts load is available offline', () => {
+    const files = listFiles();
+    const page = read('index.html');
+    const loaded = [...page.matchAll(/<(?:script|link)[^>]* (?:src|href)="([^":]+)"/g)].map(match => match[1]);
+    const manifest = JSON.parse(read('manifest.webmanifest'));
+    loaded.push(...manifest.icons.map(({ src }) => src));
+    for (const path of Object.keys(files).filter(name => name.startsWith('js/'))) {
+        loaded.push(...[...read(path).matchAll(/from '\.\/([\w-]+\.js)'/g)].map(match => `js/${match[1]}`));
+        loaded.push(...[...read(path).matchAll(/'([\w-]+\.json)'/g)].map(match => match[1]));
+    }
+    assert.ok(loaded.length > 10);
+    for (const path of loaded) assert.ok(files[path], path);
+});
+
+test('every person has a biography in both languages, if there is an article', () => {
+    for (const lang of ['fr', 'en']) {
+        const bios = JSON.parse(read(`bios-${lang}.json`));
+        const missing = JSON.parse(read('graves.json')).filter(grave => grave[`wiki_${lang}`] && !bios[grave.id]);
+        assert.deepEqual(missing.map(grave => grave[`wiki_${lang}`]), []);
+    }
+});

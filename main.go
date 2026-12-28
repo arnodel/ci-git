@@ -11,7 +11,7 @@ import (
 func main() {
 	force := flag.Bool("force", false, "save the result even if it is much smaller than the existing file")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: go run . [-force] <graves|paths|map>")
+		fmt.Fprintln(os.Stderr, "Usage: go run . [-force] <graves|paths|map|bios>")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -24,6 +24,8 @@ func main() {
 		err = generatePaths(*force)
 	case "map":
 		err = generateMap(*force)
+	case "bios":
+		err = generateBios(*force)
 	default:
 		flag.Usage()
 		os.Exit(2)

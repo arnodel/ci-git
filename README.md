@@ -12,6 +12,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 - Star the graves you want to see, and get a walking route through them
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
 - Get help, and switch language, behind the "?" button; it opens by itself on the first visit
+- Install it on a phone, and use it without a connection
 - Plan and preview a visit from anywhere, starting at the main entrance
 
 ## Running it
@@ -40,11 +41,25 @@ only share the location with secure sites (and `localhost`).
 | `js/labels.js` | What each person is best known for, edited by hand |
 | `js/text.js` | Search normalisation, French occupation labels |
 | `js/i18n.js` | Interface strings, and which language to use |
+| `js/offline.js` | Installation, offline use and new versions |
+| `sw.js` | Service worker: keeps the app's files, and the photos seen, on the device |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
 | `*.go` | Scripts generating the data files |
 | `corrections.json` | What the scripts should use instead of what the sources say, person by person |
 
 Leaflet 1.9.4 is bundled in `vendor/`.
+
+## Releasing
+
+    npm run stamp
+
+This lists the app's files in `sw.js`, with their fingerprints. Run it after changing any of them, as the last
+step before a commit: it is how the people who already have the app get the new version. A test fails if it
+was forgotten. They are told that there is a new version, and only download the files that changed.
+
+On `localhost` the app is not kept offline, so that changes show up at once, except on port 8191:
+
+    python3 -m http.server 8191
 
 ## Tests
 
@@ -56,6 +71,7 @@ Leaflet 1.9.4 is bundled in `vendor/`.
     go run . graves   # graves.json, from Wikidata and OpenStreetMap
     go run . paths    # network.json, from OpenStreetMap
     go run . map      # map.json, from OpenStreetMap
+    go run . bios     # bios-fr.json and bios-en.json, from Wikipedia; run it after graves
 
 A file is left unchanged if the request fails, returns nothing, or returns less than 80% of the existing
 entries (`-force` overrides the last check).

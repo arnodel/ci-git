@@ -608,6 +608,6 @@ export function createDrawnLayer(style) {
     return new DrawnLayer(style, {
         maxZoom: MAX_ZOOM,
         keepBuffer: 3,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        attribution: '© OpenStreetMap', // must stay visible; the link to the licence is in the help screen
     });
 }

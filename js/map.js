@@ -12,6 +12,7 @@ export function createMap(elementId) {
         minZoom: 14,
     }).setView([48.861, 2.395], 16);
 
+    map.attributionControl.setPrefix(false); // no link to Leaflet, easily tapped by mistake
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     return map;
 }

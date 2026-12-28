@@ -4,6 +4,7 @@ import { pickLanguage, strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
 import { Background, columbariumIcon, createMap, createUserMarker, graveIcon } from './map.js';
+import { canInstallByHand, keepOffline, watchInstallation } from './offline.js';
 import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
@@ -32,6 +33,8 @@ const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a
 
 const LIST_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const MAP_ICON = '<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>';
+
+const BIOS = { fr: 'bios-fr.json', en: 'bios-en.json' };
 
 const $ = id => document.getElementById(id);
 
@@ -188,7 +191,10 @@ function toggleSaved(id) {
     updateGraveStatus(id);
     updateVisibleGraves();
     updateRouteButton();
-    if (saved.has(id)) showStarTip();
+    if (saved.has(id)) {
+        showStarTip();
+        keepPhotos();
+    }
 }
 
 // Explains what stars are for the first time one is used, when it is most useful.
@@ -470,20 +476,18 @@ async function showGrave(grave) {
     $('sheet-place').hidden = !grave.columbarium;
     $('wiki-bio').textContent = t('loading');
     $('wiki-img').style.display = 'none';
+    $('wiki-img').removeAttribute('src');
     $('wiki-link').style.display = 'none';
     $('bottom-sheet').classList.add('open');
 
     const requestedLang = lang;
-    const summary = await fetchWikiSummary(wikiTitleOf(grave), lang);
+    const bio = (await loadBios(lang))[grave.id];
     if (openGrave !== grave || lang !== requestedLang) return; // something else was opened meanwhile
 
-    $('wiki-bio').textContent = (summary && summary.extract) || t('noBio');
-    if (summary && summary.thumbnail) {
-        $('wiki-img').src = summary.thumbnail.source;
-        $('wiki-img').style.display = 'block';
-    }
-    if (summary && summary.content_urls) {
-        $('wiki-link').href = summary.content_urls.desktop.page;
+    $('wiki-bio').textContent = bio ? bio.text : t('noBio');
+    if (bio && bio.image) $('wiki-img').src = bio.image; // shown once loaded
+    if (wikiTitleOf(grave)) {
+        $('wiki-link').href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(wikiTitleOf(grave).replace(/ /g, '_'))}`;
         $('wiki-link').style.display = 'inline-block';
     }
 }
@@ -501,12 +505,26 @@ function renderAlsoHere(grave) {
     }));
 }
 
-async function fetchWikiSummary(title, wikiLang) {
-    if (!title) return null;
-    try {
-        return await fetchJSON(`https://${wikiLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`);
-    } catch {
-        return null;
+const bios = {}; // promises, by language
+
+function loadBios(biosLang) {
+    bios[biosLang] ||= fetchJSON(BIOS[biosLang]).catch(err => {
+        console.error('Unable to load the biographies:', err);
+        delete bios[biosLang]; // try again next time
+        return {};
+    });
+    return bios[biosLang];
+}
+
+// Loads the photos of the starred graves, for sw.js to keep them for later.
+async function keepPhotos() {
+    if (!navigator.serviceWorker?.controller || !navigator.onLine) return;
+    const starred = savedGraves();
+    if (starred.length === 0) return;
+    const people = await loadBios(lang);
+    for (const { id } of starred) {
+        const image = people[id]?.image;
+        if (image) await fetch(image).catch(() => {}); // without it, the biography is still there
     }
 }
 
@@ -649,6 +667,7 @@ function onItineraryChange() {
     drawRoute();
     updateStopCard();
     updateRouteButton();
+    updateUpdateNotice();
     updateVisibleGraves(); // the timeline does not apply during an itinerary
 }
 
@@ -859,6 +878,9 @@ function updateLanguage() {
     $('no-starred-show-all').textContent = t('showAll');
     $('columbarium-help').textContent = t('columbariumHelp');
     $('columbarium-show-all').textContent = t('showEveryone');
+    $('update-text').textContent = t('updateText');
+    $('update-now').textContent = t('updateNow');
+    $('update-later').setAttribute('aria-label', t('close'));
     $('star-tip-title').textContent = t('starTipTitle');
     $('star-tip-text').textContent = t('starTip');
     $('star-tip-close').textContent = t('starTipClose');
@@ -901,6 +923,15 @@ function setMapStyle(chosen) {
     for (const button of document.querySelectorAll('#help [data-style]')) button.setAttribute('aria-pressed', button.dataset.style === style);
 }
 
+// --- Offline use and new versions ---
+
+let startUpdate = null; // when there is a new version
+
+// Updating reloads the page, which would lose the itinerary.
+function updateUpdateNotice() {
+    $('update').hidden = !startUpdate || Boolean(itinerary);
+}
+
 // --- Data ---
 
 async function fetchJSON(url) {
@@ -914,6 +945,7 @@ async function loadGraves() {
         (await fetchJSON('graves.json')).forEach(addGrave);
         setUpTimeline();
         updateLanguage();
+        keepPhotos();
     } catch (err) {
         console.error('Unable to load the graves:', err);
         $('load-error').hidden = false;
@@ -983,6 +1015,14 @@ $('btn-saved').onclick = () => {
 };
 $('no-starred-show-all').onclick = () => setOnlySaved(false);
 $('star-tip-close').onclick = closeStarTip;
+
+$('wiki-img').onload = () => { $('wiki-img').style.display = 'block'; };
+
+$('update-now').onclick = () => startUpdate();
+$('update-later').onclick = () => {
+    startUpdate = null; // it will be offered again the next time the app is opened
+    updateUpdateNotice();
+};
 
 $('btn-help').onclick = openHelp;
 for (const button of document.querySelectorAll('#help [data-style]')) button.onclick = () => setMapStyle(button.dataset.style);
@@ -1060,3 +1100,20 @@ if (!localStorage.getItem(HELP_SEEN)) openHelp();
 loadGraves();
 loadMap();
 loadNetwork();
+
+$('help-install-ios').hidden = !canInstallByHand();
+watchInstallation(install => {
+    $('help-install-button').hidden = !install;
+    $('help-install-button').onclick = install;
+});
+// The page first, then the copies for later
+window.addEventListener('load', () => keepOffline({
+    onReady: () => {
+        $('help-offline-ready').hidden = false;
+        keepPhotos();
+    },
+    onUpdate: start => {
+        startUpdate = start;
+        updateUpdateNotice();
+    },
+}));

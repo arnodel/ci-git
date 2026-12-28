@@ -4,7 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Ci-gît · Les tombes célèbres du Père-Lachaise</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%23f5b041' stroke='%23222' stroke-width='3'/></svg>">
+    <meta name="theme-color" content="#e9dcc0">
+    <meta name="apple-mobile-web-app-title" content="Ci-gît">
+    <link rel="icon" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="css/style.css" />
     <script src="vendor/leaflet/leaflet.js"></script>
@@ -69,6 +73,12 @@
         <strong id="star-tip-title"></strong>
         <p id="star-tip-text"></p>
         <button id="star-tip-close"></button>
+    </div>
+
+    <div id="update" role="status" hidden>
+        <span id="update-text"></span>
+        <button id="update-now"></button>
+        <button id="update-later">✕</button>
     </div>
 
     <div id="bottom-bar">
@@ -137,7 +147,7 @@
             <button id="close-sheet" class="close-sheet">✕</button>
         </div>
         <div class="sheet-content">
-            <img id="wiki-img" src="" alt="">
+            <img id="wiki-img" crossorigin="anonymous" alt="">
             <p id="wiki-bio"></p>
             <a id="wiki-link" target="_blank" rel="noopener">Wikipedia (CC BY-SA)</a>
         </div>
@@ -167,6 +177,16 @@
         <section>
             <svg class="help-hourglass" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
             <div><h3 data-text="helpTimeTitle"></h3><p data-text="helpTime"></p></div>
+        </section>
+        <section id="help-install">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11.500l3 3 3-3M11 18.500h2"/></svg>
+            <div>
+                <h3 data-text="offlineTitle"></h3>
+                <p data-text="offline"></p>
+                <p id="help-install-ios" data-text="installIOS" hidden></p>
+                <p id="help-offline-ready" data-text="offlineReady" hidden></p>
+                <button id="help-install-button" data-text="install" hidden></button>
+            </div>
         </section>
         <h3 class="help-styles-title" data-text="mapStyle"></h3>
         <div class="help-styles">

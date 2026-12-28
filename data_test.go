@@ -289,6 +289,49 @@ func TestJoinLines(t *testing.T) {
 	}
 }
 
+func TestBiosByTitle(t *testing.T) {
+	var response wikipediaResponse
+	response.Query.Normalized = []wikipediaRename{{"a_b", "A b"}}
+	response.Query.Redirects = []wikipediaRename{{"A b", "C"}}
+	page := wikipediaPage{Title: "C", Extract: "\nFirst paragraph.\nSecond."}
+	page.Thumbnail.Source = "https://example.org/a%3Fb.jpg?utm_source=x"
+	response.Query.Pages = []wikipediaPage{page, {Title: "Missing"}}
+
+	got := response.biosByTitle([]string{"a_b", "Missing"})
+	if want := (Bio{"First paragraph.", "https://example.org/a%3Fb.jpg"}); len(got) != 1 || got["a_b"] != want {
+		t.Errorf("got %+v", got)
+	}
+}
+
+func TestSummaryOf(t *testing.T) {
+	for extract, want := range map[string]string{
+		"First.\u200b\nSecond.":          "First.",
+		"\n\nIt was a\nlong one.\nNext.": "It was a long one.",
+		"No full stop":                   "No full stop",
+		"":                               "",
+	} {
+		if got := summaryOf(extract); got != want {
+			t.Errorf("%q: got %q, want %q", extract, got, want)
+		}
+	}
+}
+
+func TestRemoveParentheses(t *testing.T) {
+	for text, want := range map[string]string{
+		"A (born B; 1 March 1810 – 1849) was":           "A was",
+		"né à Melbourne (Floride) et mort":              "né à Melbourne (Floride) et mort",
+		"né à Wola (duché de Varsovie), est":            "né à Wola, est",
+		"B ( BAL-zak; French: [d(ə) balzak]) wrote":     "B wrote",
+		"Gilbert Bécaud (), est un chanteur":            "Gilbert Bécaud, est un chanteur",
+		"an unclosed ( parenthesis":                     "an unclosed ( parenthesis",
+		"a closed one) before (another\u00a0one) after": "a closed one) before after",
+	} {
+		if got := removeParentheses(text); got != want {
+			t.Errorf("%q: got %q, want %q", text, got, want)
+		}
+	}
+}
+
 func TestCheckSize(t *testing.T) {
 	for _, c := range []struct {
 		count, existing int
