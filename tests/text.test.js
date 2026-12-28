@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { COLUMBARIUM } from '../js/cemetery.js';
 import { labels } from '../js/labels.js';
 import { allOccupations, labelOccupation, normalize, resolveGender } from '../js/text.js';
 
@@ -51,6 +52,16 @@ test('the hand-written labels are short, in both languages', () => {
 test('everyone on the map has a hand-written label, and the other way round', () => {
     const graves = JSON.parse(readFileSync(new URL('../graves.json', import.meta.url)));
     assert.deepEqual(Object.keys(labels).sort(), graves.map(grave => grave.id).sort());
+});
+
+test('people without a better position are at the columbarium', () => {
+    const graves = JSON.parse(readFileSync(new URL('../graves.json', import.meta.url)));
+    const approximate = graves.filter(grave => grave.approximate);
+    assert.ok(approximate.length > 0);
+    for (const { id, columbarium, lat, lng } of approximate) {
+        assert.ok(columbarium, id);
+        assert.deepEqual([lat, lng], COLUMBARIUM, id);
+    }
 });
 
 test('allOccupations resolves every occupation', () => {

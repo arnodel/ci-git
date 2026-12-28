@@ -18,6 +18,15 @@ var excluded = map[string]string{
 	"Q120417":  "moved to the Panthéon in 1949",            // Victor Schoelcher
 	"Q123485":  "moved to the ossuary in 1956",             // Charles Sturm
 
+	// Their niche in the columbarium was emptied when the concession expired.
+	"Q597230":  "niche emptied",         // Marcel Camus
+	"Q559693":  "niche emptied in 2021", // Greg
+	"Q2628355": "niche emptied",         // Victor Considerant
+	"Q742018":  "niche emptied",         // Prosper-Olivier Lissagaray
+	"Q3482965": "niche emptied",         // Sibyl Sanderson
+	"Q960277":  "niche emptied",         // Octave Uzanne
+	"Q381627":  "niche emptied",         // Lucien Gamblin
+
 	// Wikidata records them as buried here, but they are not, or not in a grave of their own.
 	"Q95068":   "cremated here, but the urn is in Guernsey",       // Olivia de Havilland
 	"Q153172":  "cremated here, but the ashes went to the family", // Vangelis
@@ -50,6 +59,30 @@ var positions = map[string]Position{
 	"Q262106":  {48.860302, 2.390469}, // Marie-Anne Lenormand: node 13818209601
 	"Q1343185": {48.859651, 2.389369}, // Alexandre Darracq: node 13820541801
 	"Q201941":  {48.863276, 2.391314}, // Jean-Pierre Barillet-Deschamps: node 12090619070
+}
+
+// People in the columbarium whose niche Wikidata does not give, or not in the usual field. From their
+// Wikipedia articles and https://fr.wikipedia.org/wiki/Liste_de_personnalités_au_columbarium_du_Père-Lachaise
+var niches = map[string]string{
+	"Q483512":   "6796",  // Isadora Duncan
+	"Q157303":   "382",   // Georges Perec
+	"Q213581":   "15994", // Anatole Litvak
+	"Q15970956": "2894",  // Philippe Honoré
+	"Q275011":   "24023", // Émile Cohl
+	"Q553952":   "21058", // Wols
+	"Q663862":   "6404",  // Georges Lefebvre
+	"Q920421":   "22339", // Marcel Granet
+	"Q708473":   "24193", // Isidore Isou
+	"Q25318":    "723",   // Charles-Ange Laisant
+	"Q729065":   "21145", // Jean-Luc Lagarce
+	"Q965545":   "7971",  // Roger Apéry
+	"Q337152":   "",      // René Féret: number unknown
+	"Q1344113":  "11929", // Manuel Rosenthal
+	"Q3087687":  "3971",  // Pierre Monatte
+	"Q1893889":  "6964",  // Marcus Klingberg
+	"Q725491":   "5540",  // Désiré-Magloire Bourneville
+	"Q3270709":  "15686", // Léon Bary
+	"Q5715746":  "14323", // Henri Villat
 }
 
 // Names to use instead of Wikidata's, which are sometimes wrong, or too long for the map.

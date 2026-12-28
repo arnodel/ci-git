@@ -26,9 +26,25 @@ type Grave struct {
 	WikiFr       string  `json:"wiki_fr"`
 	WikiEn       string  `json:"wiki_en"`
 	Gender       string  `json:"gender"` // "M", "F", or empty if unknown
+
+	// Whether their ashes are in the columbarium, and the number of their niche there if known.
+	Columbarium bool   `json:"columbarium,omitempty"`
+	Niche       string `json:"niche,omitempty"`
+	// Whether the position is that of the columbarium, for lack of a better one.
+	Approximate bool `json:"approximate,omitempty"`
 }
 
 type Position struct{ Lat, Lng float64 }
+
+// The columbarium is made of galleries around the crematorium, and of others underground.
+// Its position is also in js/cemetery.js.
+const columbariumID = "Q3006253"
+
+var columbarium = Position{48.8624, 2.39601}
+
+// The galleries are further than this from the centre, in metres. Positions closer to it only
+// stand for the building.
+const columbariumCourtyard = 28
 
 type wikidataResponse struct {
 	Results struct {
@@ -76,7 +92,7 @@ SELECT DISTINCT ?place ?coords WHERE {
 // Every burial record of the people who have at least one at the cemetery. The score is the number
 // of Wikipedia editions (and sister projects) covering the person.
 const burialsQuery = `
-SELECT DISTINCT ?person ?score ?burialPlace ?rank ?end ?coords WHERE {
+SELECT DISTINCT ?person ?score ?burialPlace ?rank ?end ?coords ?number WHERE {
   hint:Query hint:optimizer "None" .
   {
     SELECT DISTINCT ?person ?score WHERE {
@@ -89,6 +105,7 @@ SELECT DISTINCT ?person ?score ?burialPlace ?rank ?end ?coords WHERE {
   ?statement ps:P119 ?burialPlace ; wikibase:rank ?rank .
   OPTIONAL { ?statement pq:P582 ?end . }
   OPTIONAL { ?statement pq:P625 ?coords . }
+  OPTIONAL { ?statement pq:P528 ?number . }
 }
 `
 
@@ -216,6 +233,12 @@ type person struct {
 	position *Position // of the grave, according to the burial record
 	tomb     *Position // of the tomb that the burial record points to
 	places   []string  // the cemetery, or tombs in it
+	niche    string    // number in the columbarium
+}
+
+func (p *person) inColumbarium() bool {
+	_, isCorrected := niches[p.id]
+	return isCorrected || slices.Contains(p.places, columbariumID)
 }
 
 // parsePlaces maps the places in the cemetery to their position, or to nil if they are not a tomb
@@ -264,6 +287,9 @@ func parseBurials(bindings []wikidataBinding, places map[string]*Position) []*pe
 		p.buried = true
 		preferredInside[id] = preferredInside[id] || isPreferred
 		p.places = append(p.places, place)
+		if number := b["number"].Value; place == columbariumID && number != "" {
+			p.niche = strings.ReplaceAll(number, " ", "")
+		}
 		if position := parsePoint(b["coords"].Value); position != nil {
 			p.position = position
 		}
@@ -327,18 +353,28 @@ func locateGraves(people []*person, tombs map[string]Position) (graves []Grave, 
 			position = p.tomb
 		}
 		for _, id := range append(slices.Clone(p.places), p.id) {
-			if tomb, ok := tombs[id]; ok && id != "Q311" {
+			if tomb, ok := tombs[id]; ok && id != "Q311" && id != columbariumID {
 				position = &tomb
 			}
 		}
 		if corrected, ok := positions[p.id]; ok {
 			position = &corrected
 		}
+		grave := Grave{ID: p.id, Score: p.score}
+		if p.inColumbarium() {
+			grave.Columbarium = true
+			grave.Niche = cmp.Or(niches[p.id], p.niche)
+			if position == nil || haversine(position.Lat, position.Lng, columbarium.Lat, columbarium.Lng) < columbariumCourtyard {
+				position = &columbarium
+				grave.Approximate = true
+			}
+		}
 		if position == nil {
 			unlocated++
 			continue
 		}
-		graves = append(graves, Grave{ID: p.id, Score: p.score, Lat: position.Lat, Lng: position.Lng})
+		grave.Lat, grave.Lng = position.Lat, position.Lng
+		graves = append(graves, grave)
 	}
 	return graves, unlocated
 }

@@ -192,7 +192,9 @@
     "lng": 2.3954513,
     "wiki_fr": "Isadora Duncan",
     "wiki_en": "Isadora Duncan",
-    "gender": "F"
+    "gender": "F",
+    "columbarium": true,
+    "niche": "6796"
   },
   {
     "id": "Q228546",
@@ -517,7 +519,9 @@
     "lng": 2.3954002,
     "wiki_fr": "Nestor Makhno",
     "wiki_en": "Nestor Makhno",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6685"
   },
   {
     "id": "Q106126",
@@ -621,7 +625,9 @@
     "lng": 2.3963152,
     "wiki_fr": "Max Ernst",
     "wiki_en": "Max Ernst",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "2102"
   },
   {
     "id": "Q184212",
@@ -1001,6 +1007,22 @@
     "gender": "M"
   },
   {
+    "id": "Q157303",
+    "name_fr": "Georges Perec",
+    "name_en": "Georges Perec",
+    "occupation_fr": "romancier ou romancière",
+    "occupation_en": "novelist",
+    "score": 55,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Georges Perec",
+    "wiki_en": "Georges Perec",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "382",
+    "approximate": true
+  },
+  {
     "id": "Q203990",
     "name_fr": "Marie Taglioni",
     "name_en": "Marie Taglioni",
@@ -1131,6 +1153,38 @@
     "gender": "M"
   },
   {
+    "id": "Q210960",
+    "name_fr": "Gérard Debreu",
+    "name_en": "Gérard Debreu",
+    "occupation_fr": "mathématicien ou mathématicienne, économiste, professeur d'université, chercheur ou chercheuse",
+    "occupation_en": "mathematician, economist, university teacher, researcher",
+    "score": 53,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Gérard Debreu",
+    "wiki_en": "Gérard Debreu",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "8840",
+    "approximate": true
+  },
+  {
+    "id": "Q215556",
+    "name_fr": "Paul Dukas",
+    "name_en": "Paul Dukas",
+    "occupation_fr": "pianiste, compositeur ou compositrice, pédagogue, professeur d'université, arrangeur musical, chorégraphe, critique, professeur ou professeure de musique",
+    "occupation_en": "pianist, composer, pedagogue, university teacher, music arranger, choreographer, critic, music educator",
+    "score": 53,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Paul Dukas",
+    "wiki_en": "Paul Dukas",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "4938",
+    "approximate": true
+  },
+  {
     "id": "Q155415",
     "name_fr": "Léon Jouhaux",
     "name_en": "Léon Jouhaux",
@@ -1168,6 +1222,22 @@
     "wiki_fr": "Monique Wittig",
     "wiki_en": "Monique Wittig",
     "gender": "F"
+  },
+  {
+    "id": "Q319820",
+    "name_fr": "Richard Wright",
+    "name_en": "Richard Wright",
+    "occupation_fr": "écrivain ou écrivaine, poète ou poétesse, dramaturge, autobiographe, nouvelliste, romancier ou romancière",
+    "occupation_en": "writer, poet, playwright, autobiographer, short story writer, novelist",
+    "score": 52,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Richard Wright (écrivain)",
+    "wiki_en": "Richard Wright (author)",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "848",
+    "approximate": true
   },
   {
     "id": "Q241732",
@@ -1427,7 +1497,9 @@
     "lng": 2.395663,
     "wiki_fr": "Stéphane Grappelli",
     "wiki_en": "Stéphane Grappelli",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "417"
   },
   {
     "id": "Q319261",
@@ -1545,6 +1617,22 @@
     "wiki_fr": "Jehangir Ratanji Dadabhai Tata",
     "wiki_en": "JRD Tata",
     "gender": "M"
+  },
+  {
+    "id": "Q13484",
+    "name_fr": "Laurent Fignon",
+    "name_en": "Laurent Fignon",
+    "occupation_fr": "écrivain ou écrivaine, sportif ou sportive, coureur ou coureuse cycliste",
+    "occupation_en": "writer, athlete, sport cyclist",
+    "score": 42,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Laurent Fignon",
+    "wiki_en": "Laurent Fignon",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "1445",
+    "approximate": true
   },
   {
     "id": "Q345408",
@@ -1700,7 +1788,25 @@
     "lng": 2.3953348,
     "wiki_fr": "Max Ophuls",
     "wiki_en": "Max Ophüls",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6219"
+  },
+  {
+    "id": "Q167414",
+    "name_fr": "František Kupka",
+    "name_en": "František Kupka",
+    "occupation_fr": "écrivain ou écrivaine, enseignant ou enseignante, graphiste, artiste, illustrateur ou illustratrice, artiste peintre, professeur d'université, artiste graphique, dessinateur ou dessinatrice, légionnaire tchécoslovaque",
+    "occupation_en": "writer, teacher, graphic designer, artist, illustrator, painter, university teacher, graphic artist, draftsperson, Czechoslovak legionary",
+    "score": 39,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "František Kupka",
+    "wiki_en": "František Kupka",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "22696",
+    "approximate": true
   },
   {
     "id": "Q312280",
@@ -1833,6 +1939,22 @@
     "gender": "M"
   },
   {
+    "id": "Q213581",
+    "name_fr": "Anatole Litvak",
+    "name_en": "Anatole Litvak",
+    "occupation_fr": "scénariste, écrivain ou écrivaine, acteur ou actrice, assistant réalisateur ou assistante réalisatrice, acteur ou actrice de théâtre, producteur ou productrice de cinéma, réalisateur ou réalisatrice, acteur ou actrice de cinéma, réalisateur ou réalisatrice de cinéma",
+    "occupation_en": "screenwriter, writer, actor, assistant director, stage actor, film producer, director, film actor, film director",
+    "score": 36,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Anatole Litvak",
+    "wiki_en": "Anatole Litvak",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "15994",
+    "approximate": true
+  },
+  {
     "id": "Q333821",
     "name_fr": "Emmanuel de Grouchy",
     "name_en": "Emmanuel de Grouchy",
@@ -1947,7 +2069,9 @@
     "lng": 2.3953532,
     "wiki_fr": "Jules Guesde",
     "wiki_en": "Jules Guesde",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6323"
   },
   {
     "id": "Q51107",
@@ -2000,6 +2124,38 @@
     "wiki_fr": "Michel Blanc",
     "wiki_en": "Michel Blanc",
     "gender": "M"
+  },
+  {
+    "id": "Q15970956",
+    "name_fr": "Philippe Honoré",
+    "name_en": "Philippe Honoré",
+    "occupation_fr": "artiste peintre, journaliste, dessinateur ou dessinatrice humoristique, caricaturiste",
+    "occupation_en": "painter, journalist, cartoonist, caricaturist",
+    "score": 34,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Philippe Honoré",
+    "wiki_en": "Philippe Honoré (cartoonist)",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "2894",
+    "approximate": true
+  },
+  {
+    "id": "Q180505",
+    "name_fr": "Loïe Fuller",
+    "name_en": "Loïe Fuller",
+    "occupation_fr": "acteur ou actrice, chanteur ou chanteuse, impresario, éclairagiste, chorégraphe, acteur ou actrice de théâtre, réalisateur ou réalisatrice de cinéma, mannequin, danseur ou danseuse, artiste de cirque",
+    "occupation_en": "actor, singer, impresario, lighting designer, choreographer, stage actor, film director, model, dancer, circus performer",
+    "score": 34,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Loïe Fuller",
+    "wiki_en": "Loie Fuller",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "5382",
+    "approximate": true
   },
   {
     "id": "Q311387",
@@ -2156,6 +2312,21 @@
     "wiki_fr": "Adelina Patti",
     "wiki_en": "Adelina Patti",
     "gender": "F"
+  },
+  {
+    "id": "Q346779",
+    "name_fr": "Kenny Clarke",
+    "name_en": "Kenny Clarke",
+    "occupation_fr": "compositeur ou compositrice, chef ou cheffe d'orchestre ou de chœur, batteur ou batteuse, musicien ou musicienne, chef de groupe musical, musicien ou musicienne de jazz, artiste d'enregistrement, percussionniste",
+    "occupation_en": "composer, conductor, drummer, musician, bandleader, jazz musician, recording artist, percussionist",
+    "score": 32,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Kenny Clarke",
+    "wiki_en": "Kenny Clarke",
+    "gender": "M",
+    "columbarium": true,
+    "approximate": true
   },
   {
     "id": "Q239838",
@@ -2353,6 +2524,22 @@
     "gender": "M"
   },
   {
+    "id": "Q275011",
+    "name_fr": "Émile Cohl",
+    "name_en": "Émile Cohl",
+    "occupation_fr": "photographe, scénariste, animateur ou animatrice, directeur ou directrice de la photographie, dessinateur ou dessinatrice humoristique, cadreur ou cadreuse, artiste, créateur ou créatrice de bandes dessinées, artiste visuel ou artiste visuelle, réalisateur ou réalisatrice, réalisateur ou réalisatrice de cinéma, caricaturiste",
+    "occupation_en": "photographer, screenwriter, animator, cinematographer, cartoonist, camera operator, artist, comics artist, visual artist, director, film director, caricaturist",
+    "score": 29,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Émile Cohl",
+    "wiki_en": "Émile Cohl",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "24023",
+    "approximate": true
+  },
+  {
     "id": "Q314019",
     "name_fr": "Ignace Joseph Pleyel",
     "name_en": "Ignaz Pleyel",
@@ -2403,6 +2590,22 @@
     "wiki_fr": "Jean-Baptiste Regnault",
     "wiki_en": "Jean-Baptiste Regnault",
     "gender": "M"
+  },
+  {
+    "id": "Q462585",
+    "name_fr": "Edmond Jabès",
+    "name_en": "Edmond Jabès",
+    "occupation_fr": "écrivain ou écrivaine, poète ou poétesse",
+    "occupation_en": "writer, poet",
+    "score": 29,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Edmond Jabès",
+    "wiki_en": "Edmond Jabès",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "1971",
+    "approximate": true
   },
   {
     "id": "Q708011",
@@ -2600,6 +2803,37 @@
     "gender": "F"
   },
   {
+    "id": "Q432101",
+    "name_fr": "Félix Fénéon",
+    "name_en": "Félix Fénéon",
+    "occupation_fr": "écrivain ou écrivaine, traducteur ou traductrice, journaliste, critique d'art",
+    "occupation_en": "writer, translator, journalist, art critic",
+    "score": 27,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Félix Fénéon",
+    "wiki_en": "Félix Fénéon",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "1597",
+    "approximate": true
+  },
+  {
+    "id": "Q453822",
+    "name_fr": "Suzanne Flon",
+    "name_en": "Suzanne Flon",
+    "occupation_fr": "acteur ou actrice, musicien ou musicienne, acteur ou actrice de théâtre, acteur ou actrice de cinéma",
+    "occupation_en": "actor, musician, stage actor, film actor",
+    "score": 27,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Suzanne Flon",
+    "wiki_en": "Suzanne Flon",
+    "gender": "F",
+    "columbarium": true,
+    "approximate": true
+  },
+  {
     "id": "Q472671",
     "name_fr": "Papus",
     "name_en": "Gérard Encausse",
@@ -2623,7 +2857,9 @@
     "lng": 2.3963776,
     "wiki_fr": "Voline",
     "wiki_en": "Volin",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "4024"
   },
   {
     "id": "Q956102",
@@ -2899,6 +3135,22 @@
     "gender": "M"
   },
   {
+    "id": "Q733174",
+    "name_fr": "Léon Werth",
+    "name_en": "Léon Werth",
+    "occupation_fr": "scénariste, écrivain ou écrivaine, traducteur ou traductrice, critique littéraire, critique d'art, romancier ou romancière, journaliste, essayiste, pacifiste",
+    "occupation_en": "screenwriter, writer, translator, literary critic, art critic, novelist, journalist, essayist, pacifist",
+    "score": 25,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Léon Werth",
+    "wiki_en": "Léon Werth",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "5930",
+    "approximate": true
+  },
+  {
     "id": "Q138105",
     "name_fr": "François-Étienne Kellermann",
     "name_en": "François Étienne de Kellermann",
@@ -2983,11 +3235,13 @@
     "occupation_fr": "mathématicien ou mathématicienne, professeur d'université",
     "occupation_en": "mathematician, university teacher",
     "score": 24,
-    "lat": 48.862311,
-    "lng": 2.396031,
+    "lat": 48.8624,
+    "lng": 2.39601,
     "wiki_fr": "Arnaud Denjoy",
     "wiki_en": "Arnaud Denjoy",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "approximate": true
   },
   {
     "id": "Q707712",
@@ -3328,6 +3582,22 @@
     "gender": "M"
   },
   {
+    "id": "Q432730",
+    "name_fr": "Daniel Bensaïd",
+    "name_en": "Daniel Bensaïd",
+    "occupation_fr": "écrivain ou écrivaine, personnalité politique, professeur d'université, instituteur, philosophe, militant ou militante, trotskiste",
+    "occupation_en": "writer, politician, university teacher, school teacher, philosopher, activist, Trotskyist",
+    "score": 21,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Daniel Bensaïd",
+    "wiki_en": "Daniel Bensaïd",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "21852",
+    "approximate": true
+  },
+  {
     "id": "Q541516",
     "name_fr": "Adrien Proust",
     "name_en": "Adrien Proust",
@@ -3339,6 +3609,22 @@
     "wiki_fr": "Adrien Proust",
     "wiki_en": "Adrien Proust",
     "gender": "M"
+  },
+  {
+    "id": "Q553952",
+    "name_fr": "Wols",
+    "name_en": "Wols",
+    "occupation_fr": "artiste peintre, graphiste, illustrateur ou illustratrice, artiste graphique, photographe, artiste",
+    "occupation_en": "painter, graphic designer, illustrator, graphic artist, photographer, artist",
+    "score": 21,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Wols",
+    "wiki_en": "Wols",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "21058",
+    "approximate": true
   },
   {
     "id": "Q621029",
@@ -3510,6 +3796,22 @@
     "gender": "M"
   },
   {
+    "id": "Q663862",
+    "name_fr": "Georges Lefebvre",
+    "name_en": "Georges Lefebvre",
+    "occupation_fr": "historien ou historienne, professeur des universités ou professeure des universités, historien de la Révolution française",
+    "occupation_en": "historian, professeur des universités, historian of the French Revolution",
+    "score": 20,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Georges Lefebvre (historien)",
+    "wiki_en": "Georges Lefebvre",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6404",
+    "approximate": true
+  },
+  {
     "id": "Q711542",
     "name_fr": "René Rémond",
     "name_en": "René Rémond",
@@ -3573,6 +3875,22 @@
     "wiki_fr": "Gaston Tissandier",
     "wiki_en": "Gaston Tissandier",
     "gender": "M"
+  },
+  {
+    "id": "Q920421",
+    "name_fr": "Marcel Granet",
+    "name_en": "Marcel Granet",
+    "occupation_fr": "traducteur ou traductrice, professeur d'université, sociologue, sinologue",
+    "occupation_en": "translator, university teacher, sociologist, sinologist",
+    "score": 20,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Marcel Granet",
+    "wiki_en": "Marcel Granet",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "22339",
+    "approximate": true
   },
   {
     "id": "Q922667",
@@ -3664,6 +3982,22 @@
     "wiki_fr": "André Thouin",
     "wiki_en": "André Thouin",
     "gender": "M"
+  },
+  {
+    "id": "Q561835",
+    "name_fr": "Armand Gatti",
+    "name_en": "Armand Gatti",
+    "occupation_fr": "scénariste, écrivain ou écrivaine, poète ou poétesse, dramaturge, cinéaste, journaliste, réalisateur ou réalisatrice de cinéma, réalisateur ou réalisatrice, publiciste, essayiste, résistant ou résistante, artiste conceptuel",
+    "occupation_en": "screenwriter, writer, poet, playwright, filmmaker, journalist, film director, director, publicist, essayist, French resistance fighter, conceptual artist",
+    "score": 19,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Armand Gatti",
+    "wiki_en": "Armand Gatti",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6025",
+    "approximate": true
   },
   {
     "id": "Q574368",
@@ -3793,7 +4127,9 @@
     "lng": 2.3962618,
     "wiki_fr": "Pierre Dac",
     "wiki_en": "Pierre Dac",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "4462"
   },
   {
     "id": "Q2031275",
@@ -3835,6 +4171,22 @@
     "gender": "F"
   },
   {
+    "id": "Q275793",
+    "name_fr": "Nancy Cunard",
+    "name_en": "Nancy Cunard",
+    "occupation_fr": "écrivain ou écrivaine, poète ou poétesse, éditeur ou éditrice, journaliste, militant ou militante, joueur de polo",
+    "occupation_en": "writer, poet, publisher, journalist, activist, polo player",
+    "score": 18,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Nancy Cunard",
+    "wiki_en": "Nancy Cunard",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "9016",
+    "approximate": true
+  },
+  {
     "id": "Q3182348",
     "name_fr": "Maurice Audin",
     "name_en": "Maurice Audin",
@@ -3846,6 +4198,22 @@
     "wiki_fr": "Maurice Audin",
     "wiki_en": "Maurice Audin",
     "gender": "M"
+  },
+  {
+    "id": "Q386427",
+    "name_fr": "Roger Blin",
+    "name_en": "Roger Blin",
+    "occupation_fr": "acteur ou actrice, acteur ou actrice de théâtre, metteur ou metteuse en scène, réalisateur ou réalisatrice, acteur ou actrice de cinéma",
+    "occupation_en": "actor, stage actor, theatre director, director, film actor",
+    "score": 18,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Roger Blin",
+    "wiki_en": "Roger Blin",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "536",
+    "approximate": true
   },
   {
     "id": "Q455878",
@@ -4056,6 +4424,22 @@
     "gender": "M"
   },
   {
+    "id": "Q1309970",
+    "name_fr": "Guy Hocquenghem",
+    "name_en": "Guy Hocquenghem",
+    "occupation_fr": "écrivain ou écrivaine, enseignant ou enseignante, auteur ou autrice, journaliste, philosophe, romancier ou romancière, militant ou militante pour les droits LGBT+",
+    "occupation_en": "writer, teacher, author, journalist, philosopher, novelist, LGBTQ rights activist",
+    "score": 17,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Guy Hocquenghem",
+    "wiki_en": "Guy Hocquenghem",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "407",
+    "approximate": true
+  },
+  {
     "id": "Q1343185",
     "name_fr": "Alexandre Darracq",
     "name_en": "Alexandre Darracq",
@@ -4199,6 +4583,22 @@
     "gender": "M"
   },
   {
+    "id": "Q708473",
+    "name_fr": "Isidore Isou",
+    "name_en": "Isidore Isou",
+    "occupation_fr": "écrivain ou écrivaine, poète ou poétesse, dramaturge, musicien ou musicienne, cinéaste, artiste peintre, réalisateur ou réalisatrice de cinéma, critique de cinéma, philosophe, romancier ou romancière, réalisateur ou réalisatrice",
+    "occupation_en": "writer, poet, playwright, musician, filmmaker, painter, film director, film critic, philosopher, novelist, director",
+    "score": 17,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Isidore Isou",
+    "wiki_en": "Isidore Isou",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "24193",
+    "approximate": true
+  },
+  {
     "id": "Q713664",
     "name_fr": "Jacques Alexandre Law de Lauriston",
     "name_en": "Jacques Lauriston",
@@ -4264,6 +4664,21 @@
     "gender": "M"
   },
   {
+    "id": "Q937817",
+    "name_fr": "Ricciotto Canudo",
+    "name_en": "Ricciotto Canudo",
+    "occupation_fr": "scénariste, écrivain ou écrivaine, poète ou poétesse, critique d'art, critique de cinéma, musicologue",
+    "occupation_en": "screenwriter, writer, poet, art critic, film critic, musicologist",
+    "score": 17,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Ricciotto Canudo",
+    "wiki_en": "Ricciotto Canudo",
+    "gender": "M",
+    "columbarium": true,
+    "approximate": true
+  },
+  {
     "id": "Q1063723",
     "name_fr": "Charles Ernest Beulé",
     "name_en": "Charles Ernest Beulé",
@@ -4316,6 +4731,22 @@
     "gender": "M"
   },
   {
+    "id": "Q25318",
+    "name_fr": "Charles-Ange Laisant",
+    "name_en": "Charles-Ange Laisant",
+    "occupation_fr": "personnalité politique, militaire, mathématicien ou mathématicienne, espérantiste, journaliste",
+    "occupation_en": "politician, military personnel, mathematician, Esperantist, journalist",
+    "score": 16,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Charles-Ange Laisant",
+    "wiki_en": "Charles-Ange Laisant",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "723",
+    "approximate": true
+  },
+  {
     "id": "Q2604408",
     "name_fr": "Cornélie Falcon",
     "name_en": "Cornélie Falcon",
@@ -4327,6 +4758,38 @@
     "wiki_fr": "Cornélie Falcon",
     "wiki_en": "Cornélie Falcon",
     "gender": "F"
+  },
+  {
+    "id": "Q290464",
+    "name_fr": "Régine Crespin",
+    "name_en": "Régine Crespin",
+    "occupation_fr": "chanteur ou chanteuse, musicien ou musicienne, artiste lyrique, autobiographe",
+    "occupation_en": "singer, musician, opera singer, autobiographer",
+    "score": 16,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Régine Crespin",
+    "wiki_en": "Régine Crespin",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "40499",
+    "approximate": true
+  },
+  {
+    "id": "Q3016398",
+    "name_fr": "Darling Légitimus",
+    "name_en": "Darling Légitimus",
+    "occupation_fr": "acteur ou actrice, chanteur ou chanteuse, acteur ou actrice de théâtre, acteur ou actrice de cinéma",
+    "occupation_en": "actor, singer, stage actor, film actor",
+    "score": 16,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Darling Légitimus",
+    "wiki_en": "Darling Légitimus",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "16411",
+    "approximate": true
   },
   {
     "id": "Q3632356",
@@ -4394,17 +4857,52 @@
     "gender": "M"
   },
   {
+    "id": "Q729065",
+    "name_fr": "Jean-Luc Lagarce",
+    "name_en": "Jean-Luc Lagarce",
+    "occupation_fr": "écrivain ou écrivaine, poète ou poétesse, dramaturge, directeur ou directrice de la photographie, réalisateur ou réalisatrice de cinéma, librettiste, scénariste de cinéma",
+    "occupation_en": "writer, poet, playwright, cinematographer, film director, librettist, film screenwriter",
+    "score": 16,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Jean-Luc Lagarce",
+    "wiki_en": "Jean-Luc Lagarce",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "21145",
+    "approximate": true
+  },
+  {
+    "id": "Q86553",
+    "name_fr": "Berta Zuckerkandl-Szeps",
+    "name_en": "Berta Zuckerkandl-Szeps",
+    "occupation_fr": "écrivain ou écrivaine, traducteur ou traductrice, journaliste, salonnier ou salonnière, critique d'art, critique dramatique",
+    "occupation_en": "writer, translator, journalist, salonnière, art critic, theatre critic",
+    "score": 16,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Berta Zuckerkandl-Szeps",
+    "wiki_en": "Berta Zuckerkandl",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "13439",
+    "approximate": true
+  },
+  {
     "id": "Q965545",
     "name_fr": "Roger Apéry",
     "name_en": "Roger Apéry",
     "occupation_fr": "mathématicien ou mathématicienne, professeur d'université",
     "occupation_en": "mathematician, university teacher",
     "score": 16,
-    "lat": 48.862555555,
-    "lng": 2.395916666,
+    "lat": 48.8624,
+    "lng": 2.39601,
     "wiki_fr": "Roger Apéry",
     "wiki_en": "Roger Apéry",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "7971",
+    "approximate": true
   },
   {
     "id": "Q1079532",
@@ -4457,6 +4955,22 @@
     "wiki_fr": "Stephan Sinding",
     "wiki_en": "Stephan Sinding",
     "gender": "M"
+  },
+  {
+    "id": "Q1367105",
+    "name_fr": "Jérôme Savary",
+    "name_en": "Jérôme Savary",
+    "occupation_fr": "scénariste, acteur ou actrice, dramaturge, metteur ou metteuse en scène, réalisateur ou réalisatrice, réalisateur ou réalisatrice de cinéma, trompettiste, décorateur de théâtre",
+    "occupation_en": "screenwriter, actor, dramaturge, theatre director, director, film director, trumpeter, theatre designer",
+    "score": 15,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Jérôme Savary",
+    "wiki_en": "Jérôme Savary",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "392",
+    "approximate": true
   },
   {
     "id": "Q1384888",
@@ -4535,6 +5049,53 @@
     "wiki_fr": "Maria Mauban",
     "wiki_en": "Maria Mauban",
     "gender": "F"
+  },
+  {
+    "id": "Q376099",
+    "name_fr": "Alexandre Potressov",
+    "name_en": "Alexander Potresov",
+    "occupation_fr": "personnalité politique, révolutionnaire, philosophe",
+    "occupation_en": "politician, revolutionary, philosopher",
+    "score": 15,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Alexandre Potressov",
+    "wiki_en": "Alexander Potresov",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6562",
+    "approximate": true
+  },
+  {
+    "id": "Q443429",
+    "name_fr": "Florence Henri",
+    "name_en": "Florence Henri",
+    "occupation_fr": "photographe, artiste peintre, dessinateur ou dessinatrice",
+    "occupation_en": "photographer, painter, draftsperson",
+    "score": 15,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Florence Henri",
+    "wiki_en": "Florence Henri",
+    "gender": "F",
+    "columbarium": true,
+    "approximate": true
+  },
+  {
+    "id": "Q521645",
+    "name_fr": "Marthe Richard",
+    "name_en": "Marthe Richard",
+    "occupation_fr": "écrivain ou écrivaine, personnalité politique, aviateur ou aviatrice, espion ou espionne, prostitué ou prostituée",
+    "occupation_en": "writer, politician, aircraft pilot, spy, prostitute",
+    "score": 15,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Marthe Richard",
+    "wiki_en": "Marthe Richard",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "5629",
+    "approximate": true
   },
   {
     "id": "Q612744",
@@ -4639,6 +5200,22 @@
     "wiki_fr": "Edmond Haraucourt",
     "wiki_en": "Edmond Haraucourt",
     "gender": "M"
+  },
+  {
+    "id": "Q1344113",
+    "name_fr": "Manuel Rosenthal",
+    "name_en": "Manuel Rosenthal",
+    "occupation_fr": "compositeur ou compositrice, chef ou cheffe d'orchestre ou de chœur, musicien ou musicienne, violoniste, professeur d'université, arrangeur musical, résistant ou résistante",
+    "occupation_en": "composer, conductor, musician, violinist, university teacher, music arranger, French resistance fighter",
+    "score": 14,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Manuel Rosenthal",
+    "wiki_en": "Manuel Rosenthal",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "11929",
+    "approximate": true
   },
   {
     "id": "Q1347677",
@@ -4795,6 +5372,21 @@
     "wiki_fr": "Colonel Fabien",
     "wiki_en": "Pierre Georges",
     "gender": "M"
+  },
+  {
+    "id": "Q337152",
+    "name_fr": "René Féret",
+    "name_en": "René Féret",
+    "occupation_fr": "scénariste, acteur ou actrice, producteur ou productrice de cinéma, réalisateur ou réalisatrice de cinéma, acteur ou actrice de cinéma",
+    "occupation_en": "screenwriter, actor, film producer, film director, film actor",
+    "score": 14,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "René Féret",
+    "wiki_en": "René Féret",
+    "gender": "M",
+    "columbarium": true,
+    "approximate": true
   },
   {
     "id": "Q432558",
@@ -4992,6 +5584,38 @@
     "gender": "M"
   },
   {
+    "id": "Q2702738",
+    "name_fr": "Pierre Frank",
+    "name_en": "Pierre Frank",
+    "occupation_fr": "personnalité politique",
+    "occupation_en": "politician",
+    "score": 13,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Pierre Frank",
+    "wiki_en": "Pierre Frank",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "2080",
+    "approximate": true
+  },
+  {
+    "id": "Q3087687",
+    "name_fr": "Pierre Monatte",
+    "name_en": "Pierre Monatte",
+    "occupation_fr": "écrivain ou écrivaine, personnalité politique, journaliste, syndiqué, anarcho-syndicaliste, anarchiste",
+    "occupation_en": "writer, politician, journalist, union member, anarcho-syndicalist, anarchist",
+    "score": 13,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Pierre Monatte",
+    "wiki_en": "Pierre Monatte",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "3971",
+    "approximate": true
+  },
+  {
     "id": "Q3188478",
     "name_fr": "Jules Cavelier",
     "name_en": "Pierre-Jules Cavelier",
@@ -5029,6 +5653,22 @@
     "wiki_fr": "François Nicolas Benoît Haxo",
     "wiki_en": "François-Nicolas-Benoît Haxo",
     "gender": "M"
+  },
+  {
+    "id": "Q3292975",
+    "name_fr": "Marie van Zandt",
+    "name_en": "Marie van Zandt",
+    "occupation_fr": "acteur ou actrice, acteur ou actrice de théâtre, artiste lyrique",
+    "occupation_en": "actor, stage actor, opera singer",
+    "score": 13,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Marie van Zandt",
+    "wiki_en": "Marie van Zandt",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "5890",
+    "approximate": true
   },
   {
     "id": "Q344816",
@@ -5174,6 +5814,22 @@
     "gender": "M"
   },
   {
+    "id": "Q1666714",
+    "name_fr": "Louis Lecoin",
+    "name_en": "Louis Lecoin",
+    "occupation_fr": "militant pour la paix",
+    "occupation_en": "peace activist",
+    "score": 12,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Louis Lecoin",
+    "wiki_en": "Louis Lecoin",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "12049",
+    "approximate": true
+  },
+  {
     "id": "Q2026063",
     "name_fr": "Abbas Gharabaghi",
     "name_en": "Abbas Gharabaghi",
@@ -5226,6 +5882,22 @@
     "gender": "M"
   },
   {
+    "id": "Q251332",
+    "name_fr": "Jane Bathori",
+    "name_en": "Jane Bathori",
+    "occupation_fr": "directeur ou directrice de théâtre, réalisateur ou réalisatrice, professeur ou professeure de musique, artiste lyrique",
+    "occupation_en": "theatre manager, director, music educator, opera singer",
+    "score": 12,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Jane Bathori",
+    "wiki_en": "Jane Bathori",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "6954",
+    "approximate": true
+  },
+  {
     "id": "Q2661519",
     "name_fr": "Bruno Coquatrix",
     "name_en": "Bruno Coquatrix",
@@ -5250,6 +5922,22 @@
     "wiki_fr": "Ferdinand Barbedienne",
     "wiki_en": "Ferdinand Barbedienne",
     "gender": "M"
+  },
+  {
+    "id": "Q326297",
+    "name_fr": "Mezz Mezzrow",
+    "name_en": "Mezz Mezzrow",
+    "occupation_fr": "clarinettiste, musicien ou musicienne, saxophoniste, musicien ou musicienne de jazz",
+    "occupation_en": "clarinetist, musician, saxophonist, jazz musician",
+    "score": 12,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Mezz Mezzrow",
+    "wiki_en": "Mezz Mezzrow",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "14572",
+    "approximate": true
   },
   {
     "id": "Q3271322",
@@ -5356,6 +6044,22 @@
     "gender": "M"
   },
   {
+    "id": "Q449880",
+    "name_fr": "Alwin Nikolais",
+    "name_en": "Alwin Nikolais",
+    "occupation_fr": "compositeur ou compositrice, chef ou cheffe d'orchestre ou de chœur, pianiste, danseur ou danseuse, chorégraphe",
+    "occupation_en": "composer, conductor, pianist, dancer, choreographer",
+    "score": 12,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Alwin Nikolais",
+    "wiki_en": "Alwin Nikolais",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6627",
+    "approximate": true
+  },
+  {
     "id": "Q5086211",
     "name_fr": "Charlotte de Rothschild",
     "name_en": "Charlotte de Rothschild",
@@ -5393,6 +6097,22 @@
     "wiki_fr": "Denis Decrès",
     "wiki_en": "Denis Decrès",
     "gender": "M"
+  },
+  {
+    "id": "Q556013",
+    "name_fr": "Lars Bo",
+    "name_en": "Lars Bo",
+    "occupation_fr": "écrivain ou écrivaine, artiste peintre, graveur ou graveuse d'estampes",
+    "occupation_en": "writer, painter, printmaker",
+    "score": 12,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Lars Bo",
+    "wiki_en": "Lars Bo",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "18581",
+    "approximate": true
   },
   {
     "id": "Q6437034",
@@ -5512,6 +6232,38 @@
     "gender": "M"
   },
   {
+    "id": "Q1396982",
+    "name_fr": "Michel Magne",
+    "name_en": "Michel Magne",
+    "occupation_fr": "compositeur ou compositrice, musicien ou musicienne, compositeur ou compositrice de musique de film, artiste peintre",
+    "occupation_en": "composer, musician, film score composer, painter",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Michel Magne",
+    "wiki_en": "Michel Magne",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "1289",
+    "approximate": true
+  },
+  {
+    "id": "Q15079622",
+    "name_fr": "Marie-Louise Gagneur",
+    "name_en": "Marie-Louise Gagneur",
+    "occupation_fr": "écrivain ou écrivaine",
+    "occupation_en": "writer",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Marie-Louise Gagneur",
+    "wiki_en": "Marie-Louise Gagneur",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "1735",
+    "approximate": true
+  },
+  {
     "id": "Q16034143",
     "name_fr": "Émilie de Beauharnais",
     "name_en": "Émilie de Beauharnais",
@@ -5549,6 +6301,22 @@
     "wiki_fr": "Maurice Le Roux",
     "wiki_en": "Maurice Le Roux",
     "gender": "M"
+  },
+  {
+    "id": "Q1893889",
+    "name_fr": "Marcus Klingberg",
+    "name_en": "Marcus Klingberg",
+    "occupation_fr": "médecin, officier, professeur d'université, espion ou espionne, épidémiologiste",
+    "occupation_en": "physician, military officer, university teacher, spy, epidemiologist",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Marcus Klingberg",
+    "wiki_en": "Marcus Klingberg",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "6964",
+    "approximate": true
   },
   {
     "id": "Q2003880",
@@ -5720,6 +6488,22 @@
     "gender": "M"
   },
   {
+    "id": "Q3144754",
+    "name_fr": "Hélène Duc",
+    "name_en": "Hélène Duc",
+    "occupation_fr": "acteur ou actrice",
+    "occupation_en": "actor",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Hélène Duc",
+    "wiki_en": "Hélène Duc",
+    "gender": "F",
+    "columbarium": true,
+    "niche": "8742",
+    "approximate": true
+  },
+  {
     "id": "Q3144796",
     "name_fr": "Hélène Lazareff",
     "name_en": "Hélène Gordon-Lazareff",
@@ -5757,6 +6541,22 @@
     "wiki_fr": "Daniel Toscan du Plantier",
     "wiki_en": "Daniel Toscan du Plantier",
     "gender": "M"
+  },
+  {
+    "id": "Q3270709",
+    "name_fr": "Léon Bary",
+    "name_en": "Léon Bary",
+    "occupation_fr": "acteur ou actrice, réalisateur ou réalisatrice de cinéma, acteur ou actrice de cinéma",
+    "occupation_en": "actor, film director, film actor",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Léon Bary",
+    "wiki_en": "Léon Bary",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "15686",
+    "approximate": true
   },
   {
     "id": "Q3292167",
@@ -5817,11 +6617,14 @@
     "occupation_fr": "mathématicien ou mathématicienne, professeur d'université, hydrologue",
     "occupation_en": "mathematician, university teacher, hydrologist",
     "score": 11,
-    "lat": 48.862368,
-    "lng": 2.396359,
+    "lat": 48.8624,
+    "lng": 2.39601,
     "wiki_fr": "Henri Villat",
     "wiki_en": "Henri Villat",
-    "gender": "M"
+    "gender": "M",
+    "columbarium": true,
+    "niche": "14323",
+    "approximate": true
   },
   {
     "id": "Q590823",
@@ -5902,6 +6705,22 @@
     "gender": "M"
   },
   {
+    "id": "Q725491",
+    "name_fr": "Désiré-Magloire Bourneville",
+    "name_en": "Désiré-Magloire Bourneville",
+    "occupation_fr": "médecin, personnalité politique, neurologue",
+    "occupation_en": "physician, politician, neurologist",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Désiré-Magloire Bourneville",
+    "wiki_en": "Désiré-Magloire Bourneville",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "5540",
+    "approximate": true
+  },
+  {
     "id": "Q729652",
     "name_fr": "Jacques Joseph Moreau",
     "name_en": "Jacques Joseph Moreau",
@@ -5939,6 +6758,22 @@
     "wiki_fr": "Frédéric-Albert Winsor",
     "wiki_en": "Frederick Albert Winsor",
     "gender": "M"
+  },
+  {
+    "id": "Q78316",
+    "name_fr": "Eduard Fuchs",
+    "name_en": "Eduard Fuchs",
+    "occupation_fr": "écrivain ou écrivaine, historien ou historienne, historien ou historienne de l'art, journaliste, collectionneur ou collectionneuse d'œuvres d'art, historien ou historienne du culturel",
+    "occupation_en": "writer, historian, art historian, journalist, art collector, cultural historian",
+    "score": 11,
+    "lat": 48.8624,
+    "lng": 2.39601,
+    "wiki_fr": "Eduard Fuchs",
+    "wiki_en": "Eduard Fuchs",
+    "gender": "M",
+    "columbarium": true,
+    "niche": "11457",
+    "approximate": true
   },
   {
     "id": "Q928567",

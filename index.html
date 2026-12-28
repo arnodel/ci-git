@@ -79,17 +79,32 @@
         </div>
     </div>
 
-    <div id="bottom-sheet">
+    <div id="columbarium" class="sheet">
+        <div class="sheet-header">
+            <div class="sheet-title-group">
+                <h3 id="columbarium-title"></h3>
+                <p id="columbarium-help"></p>
+            </div>
+            <button id="close-columbarium" class="close-sheet">✕</button>
+        </div>
+        <div id="columbarium-content" class="sheet-content">
+            <div id="columbarium-list"></div>
+            <button id="columbarium-show-all"></button>
+        </div>
+    </div>
+
+    <div id="bottom-sheet" class="sheet">
         <div class="sheet-header">
             <div class="sheet-title-group">
                 <span id="sheet-intro"></span>
                 <h3><span id="sheet-name">Name</span> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
+                <button id="sheet-place"></button>
                 <div class="sheet-actions">
                     <button id="sheet-star"></button>
                     <button id="sheet-directions"></button>
                 </div>
             </div>
-            <button id="close-sheet">✕</button>
+            <button id="close-sheet" class="close-sheet">✕</button>
         </div>
         <div class="sheet-content">
             <img id="wiki-img" src="" alt="">

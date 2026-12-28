@@ -1,9 +1,9 @@
 /* global L */
-import { MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
+import { COLUMBARIUM, MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
 import { strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
-import { createMap, createUserMarker, graveIcon } from './map.js';
+import { columbariumIcon, createMap, createUserMarker, graveIcon } from './map.js';
 import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
@@ -29,15 +29,23 @@ const map = createMap('map');
 const saved = new StoredSet('itinerary');
 const visited = new StoredSet('visited');
 
-// One entry per grave, most famous first: { grave, marker, card, searchText, matches, distance, labelKey }
+// One entry per grave, most famous first: { grave, card, searchText, matches, distance }
 const items = [];
 const itemsById = new Map();
+
+// What can be drawn on the map, most famous first: { items, position, marker, labelKey }
+// Each spot stands for one grave, or for everyone in the columbarium without a better position.
+const spots = [];
+const spotsById = new Map(); // by grave id
+let columbarium = null; // the spot of the columbarium
 
 let lang = 'fr';
 let isMapView = true;
 let onlySaved = false;
 let onlyNearby = false;
 let openGrave = null; // the grave last shown in the bottom sheet
+let showEveryone = false; // in the columbarium, whatever the search and the filters
+let listedFirst = new Set(); // ids of the people to look for in the columbarium
 
 let isTracking = false;
 let isLocationOptional = false; // when true, don't bother the user if it is unavailable
@@ -57,23 +65,24 @@ const occupationsOf = grave => grave[`occupation_${lang}`];
 const bestKnownFor = grave => labels[grave.id] && labels[grave.id][lang];
 const wikiTitleOf = grave => grave[`wiki_${lang}`];
 const positionOf = grave => [grave.lat, grave.lng];
+const nicheOf = grave => (grave.niche ? `${t('niche')} ${grave.niche}` : '');
+const placeOf = grave => (grave.columbarium ? [t('columbarium'), nicheOf(grave)].filter(Boolean).join(', ') : '');
+const stopNameOf = grave => [nameOf(grave), nicheOf(grave)].filter(Boolean).join(' · ');
 
 // --- Graves: cards, markers and labels ---
 
 function addGrave(grave) {
-    const marker = L.marker(positionOf(grave));
-    marker.on('click', () => showGrave(grave));
-
     const card = document.createElement('div');
     card.className = 'list-card';
     card.innerHTML = `
         <div class="list-card-info">
             <h4><span class="grave-name"></span> <span class="visited-badge">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
-            <p></p>
+            <p class="occupations"></p>
+            <p class="place"></p>
         </div>
         <button class="star-btn">★</button>
     `;
-    card.onclick = () => showGrave(grave);
+    card.onclick = () => showGraveAlone(grave);
     card.querySelector('.star-btn').onclick = e => {
         e.stopPropagation();
         toggleSaved(grave.id);
@@ -83,26 +92,53 @@ function addGrave(grave) {
     const searchText = normalize([
         grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en,
         ...Object.values(labels[grave.id] || {}),
+        ...(grave.columbarium ? ['columbarium', grave.niche] : []),
     ].join(' '));
-    const item = { grave, marker, card, searchText, matches: true, distance: Infinity, labelKey: null };
+    const item = { grave, card, searchText, matches: true, distance: Infinity };
     items.push(item);
     itemsById.set(grave.id, item);
+    // The columbarium is as famous as the most famous person in it, wherever they are drawn.
+    if (grave.columbarium && !columbarium) columbarium = addSpot(COLUMBARIUM, () => openColumbarium());
+    addToMap(item);
     updateGraveStatus(grave.id);
+}
+
+function addToMap(item) {
+    const { grave } = item;
+    const spot = grave.approximate ? columbarium : addSpot(positionOf(grave), () => showGraveAlone(grave));
+    spot.items.push(item);
+    spotsById.set(grave.id, spot);
+}
+
+function addSpot(position, onClick) {
+    const spot = { items: [], position, marker: L.marker(position), labelKey: null };
+    spot.marker.on('click', onClick);
+    spots.push(spot);
+    return spot;
+}
+
+function updateSpotIcon(spot) {
+    const { items: [{ grave }], marker } = spot;
+    const isSaved = spot.items.some(item => saved.has(item.grave.id));
+    marker.setIcon(spot === columbarium ? columbariumIcon(isSaved) : graveIcon(isSaved, isVisited(grave.id)));
+    marker.setZIndexOffset(isSaved ? 1000 : 0);
+}
+
+function isVisited(id) {
+    return visited.has(id) || (preview !== null && preview.reached.has(id));
 }
 
 // Reflects the starred and visited status of a grave everywhere it appears.
 function updateGraveStatus(id) {
-    const { marker, card } = itemsById.get(id);
+    const { card } = itemsById.get(id);
     const isSaved = saved.has(id);
-    const isVisited = visited.has(id) || (preview !== null && preview.reached.has(id));
-    marker.setIcon(graveIcon(isSaved, isVisited));
-    marker.setZIndexOffset(isSaved ? 1000 : 0);
+    updateSpotIcon(spotsById.get(id));
     card.querySelector('.star-btn').classList.toggle('saved', isSaved);
-    card.querySelector('.visited-badge').style.display = isVisited ? 'inline' : 'none';
+    card.querySelector('.visited-badge').style.display = isVisited(id) ? 'inline' : 'none';
     if (openGrave && openGrave.id === id) {
         $('sheet-star').classList.toggle('saved', isSaved);
         $('sheet-star').textContent = t(isSaved ? 'removeStar' : 'addStar');
-        $('sheet-visited').classList.toggle('visited', isVisited);
+        $('sheet-visited').classList.toggle('visited', isVisited(id));
     }
 }
 
@@ -162,6 +198,7 @@ function updateVisibleGraves() {
         item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
     }
     $('no-starred').hidden = !onlySaved || savedGraves().length > 0;
+    renderColumbarium();
     updateMarkers();
 }
 
@@ -169,37 +206,37 @@ function updateVisibleGraves() {
 function updateMarkers() {
     const words = searchWords();
     const stops = itinerary && itinerary.stopIds;
-    const isPinned = ({ grave }) => saved.has(grave.id) || (stops !== null && stops.has(grave.id));
+    const isStop = spot => stops !== null && spot.items.some(({ grave }) => stops.has(grave.id));
+    const isPinned = spot => isStop(spot) || spot.items.some(({ grave }) => saved.has(grave.id));
     const view = map.getBounds();
     const { x: width, y: height } = map.getSize();
-    const selected = selectForMap(items.filter(item => item.matches), {
+    const selected = selectForMap(spots.filter(spot => spot.items.some(item => item.matches)), {
         limit: Math.round(width * height / SCREEN_AREA_PER_DOT),
         isPinned,
-        isInView: ({ grave }) => view.contains(positionOf(grave)),
+        isInView: ({ position }) => view.contains(position),
     });
 
-    for (const item of items) {
-        const { grave, marker } = item;
-        if (selected.has(item)) {
-            marker.addTo(map);
+    for (const spot of spots) {
+        if (selected.has(spot)) {
+            spot.marker.addTo(map);
             // During an itinerary only its stops stand out, to keep the route visible.
-            marker.setOpacity(stops && !stops.has(grave.id) ? 0.5 : 1);
+            spot.marker.setOpacity(stops && !isStop(spot) ? 0.5 : 1);
         } else {
-            setLabel(item, null);
-            marker.remove();
+            setLabel(spot, null);
+            spot.marker.remove();
         }
     }
 
     // Pinned graves get their label first, then the most famous ones.
     const candidates = [...selected]
-        .filter(item => !stops || stops.has(item.grave.id))
-        .map(item => {
-            const content = labelContent(item.grave, words);
-            return { item, content, box: labelBox(item, content) };
+        .filter(spot => !stops || isStop(spot))
+        .map(spot => {
+            const content = spot === columbarium ? columbariumLabel() : labelContent(spot.items[0].grave, words);
+            return { item: spot, content, box: labelBox(spot, content) };
         });
     const labelled = selectLabels(candidates, MAX_LABELS);
-    for (const item of selected) {
-        if (!labelled.has(item)) setLabel(item, null);
+    for (const spot of selected) {
+        if (!labelled.has(spot)) setLabel(spot, null);
     }
     for (const { item, content } of candidates) {
         if (labelled.has(item)) setLabel(item, content);
@@ -209,6 +246,13 @@ function updateMarkers() {
 function labelContent(grave, words) {
     const occupation = labelOccupation(bestKnownFor(grave), occupationsOf(grave), words, grave.gender);
     return { name: nameOf(grave), occupation, key: `${nameOf(grave)}\n${occupation}` };
+}
+
+// Names the person there when the search or the filters leave only one.
+function columbariumLabel() {
+    const matching = items.filter(item => item.grave.columbarium && item.matches);
+    const detail = matching.length === 1 ? nameOf(matching[0].grave) : `${matching.length} ${t('people')}`;
+    return { name: t('columbarium'), occupation: detail, key: `${t('columbarium')}\n${detail}` };
 }
 
 function labelElement({ name, occupation }) {
@@ -236,23 +280,23 @@ function labelSize(content) {
     return labelSizes.get(content.key);
 }
 
-// The area of the map that a grave's label would cover.
-function labelBox({ grave }, content) {
-    const { x, y } = map.latLngToContainerPoint(positionOf(grave));
+// The area of the map that a label would cover.
+function labelBox({ position }, content) {
+    const { x, y } = map.latLngToContainerPoint(position);
     const { width, height } = labelSize(content);
     const bottom = y - LABEL_GAP;
     return { left: x - width / 2, right: x + width / 2, top: bottom - height, bottom };
 }
 
-// Shows a label next to a grave's marker; null removes it.
-function setLabel(item, content) {
+// Shows a label next to a marker; null removes it.
+function setLabel(spot, content) {
     const key = content && content.key;
-    if (key === item.labelKey) return;
-    item.labelKey = key;
-    item.marker.unbindTooltip();
+    if (key === spot.labelKey) return;
+    spot.labelKey = key;
+    spot.marker.unbindTooltip();
     if (!content) return;
 
-    item.marker.bindTooltip(labelElement(content), {
+    spot.marker.bindTooltip(labelElement(content), {
         permanent: true,
         direction: 'top',
         className: 'marker-label',
@@ -273,10 +317,18 @@ function updateDistances() {
 
 // --- Bottom sheet ---
 
+// Unlike showGrave, does not leave the columbarium's list open underneath.
+function showGraveAlone(grave) {
+    closeSheets();
+    showGrave(grave);
+}
+
 async function showGrave(grave) {
     openGrave = grave;
     updateGraveStatus(grave.id);
     $('sheet-name').textContent = nameOf(grave);
+    $('sheet-place').textContent = `${placeOf(grave)} ›`;
+    $('sheet-place').hidden = !grave.columbarium;
     $('wiki-bio').textContent = t('loading');
     $('wiki-img').style.display = 'none';
     $('wiki-link').style.display = 'none';
@@ -308,6 +360,59 @@ async function fetchWikiSummary(title, wikiLang) {
 
 function closeSheet() {
     $('bottom-sheet').classList.remove('open');
+}
+
+function closeSheets() {
+    closeSheet();
+    $('columbarium').classList.remove('open');
+}
+
+// --- Columbarium ---
+
+function openColumbarium({ everyone = false, stops = [] } = {}) {
+    showEveryone = everyone;
+    listedFirst = new Set([...savedGraves().map(grave => grave.id), ...stops]);
+    closeSheet();
+    $('columbarium').classList.add('open');
+    renderColumbarium();
+    $('columbarium-content').scrollTop = 0;
+}
+
+// Lists the people matching the search and the filters. The order does not change while it is open.
+function renderColumbarium() {
+    if (!$('columbarium').classList.contains('open')) return;
+    const everyone = items.filter(item => item.grave.columbarium);
+    const matching = everyone.filter(item => item.matches);
+    const shown = showEveryone || matching.length === 0 ? everyone : matching;
+    const isFirst = ({ grave }) => listedFirst.has(grave.id);
+
+    $('columbarium-title').textContent = `${t('columbarium')} (${shown.length})`;
+    $('columbarium-show-all').hidden = shown.length === everyone.length;
+    $('columbarium-list').replaceChildren(
+        ...[...shown.filter(isFirst), ...shown.filter(item => !isFirst(item))].map(columbariumRow),
+    );
+}
+
+function columbariumRow({ grave }) {
+    const row = document.createElement('div');
+    row.className = 'columbarium-row';
+    row.innerHTML = `
+        <div class="preview-info"><strong><span class="grave-name"></span> <span class="visited-badge">✓</span></strong><span class="occupation"></span></div>
+        <span class="niche-badge"></span>
+        <button class="star-btn">★</button>
+    `;
+    row.querySelector('.grave-name').textContent = nameOf(grave);
+    row.querySelector('.visited-badge').hidden = !isVisited(grave.id);
+    row.querySelector('.occupation').textContent = labelContent(grave, searchWords()).occupation;
+    row.querySelector('.niche-badge').textContent = nicheOf(grave);
+    row.querySelector('.niche-badge').hidden = !grave.niche;
+    row.querySelector('.star-btn').classList.toggle('saved', saved.has(grave.id));
+    row.querySelector('.star-btn').onclick = e => {
+        e.stopPropagation();
+        toggleSaved(grave.id);
+    };
+    row.onclick = () => showGrave(grave);
+    return row;
 }
 
 // --- Itineraries ---
@@ -349,7 +454,7 @@ function renderPreview() {
             <div class="preview-info"><strong></strong><span>${Math.round(leg.dist)} m</span></div>
             <button class="preview-remove">✕</button>
         `;
-        row.querySelector('strong').textContent = nameOf(itemsById.get(leg.id).grave);
+        row.querySelector('strong').textContent = stopNameOf(itemsById.get(leg.id).grave);
         row.querySelector('.preview-remove').onclick = () => {
             previewRoute(gravesOf(previewLegs.filter(other => other !== leg)));
         };
@@ -363,6 +468,7 @@ function closePreview() {
 
 function startItinerary(legs) {
     itinerary = new Itinerary(network, legs);
+    closeSheets();
     setMapView(true);
     onItineraryChange();
     showOnMap(itinerary.coords);
@@ -409,7 +515,7 @@ function updateStopCard() {
     $('current-stop-card').classList.toggle('active', itinerary !== null);
     if (!itinerary) return;
     $('stop-label').textContent = t(preview ? 'walkNextStop' : 'nextStop');
-    $('stop-name').textContent = nameOf(itemsById.get(itinerary.currentStopId).grave);
+    $('stop-name').textContent = stopNameOf(itemsById.get(itinerary.currentStopId).grave);
     $('stop-dist').textContent = `${Math.round(itinerary.remainingDistance)} m`;
     $('stop-actions').hidden = preview !== null;
 }
@@ -470,7 +576,7 @@ function stopWalk() {
     previewRoute(gravesOf(previewLegs));
 }
 
-// Updates the itinerary for a new position, real or imaginary.
+// Updates the itinerary for a new position, real or imaginary. Returns the ids of the stops reached.
 function moveAlongItinerary(position, onReached) {
     const reached = itinerary.moveTo(position);
     reached.forEach(onReached);
@@ -480,6 +586,7 @@ function moveAlongItinerary(position, onReached) {
         drawRoute();
         updateStopCard();
     }
+    return reached;
 }
 
 // --- Geolocation ---
@@ -517,7 +624,13 @@ function onPosition({ latlng, accuracy }) {
     } else {
         userMarker.setLatLng(userPosition);
     }
-    if (itinerary && !preview) moveAlongItinerary(userPosition, markVisited);
+    if (itinerary && !preview) {
+        const reached = moveAlongItinerary(userPosition, markVisited);
+        // Finding someone's niche takes their number, even once their stop is ticked off.
+        const inColumbarium = reached.filter(id => itemsById.get(id).grave.columbarium);
+        const isOpen = $('columbarium').classList.contains('open');
+        if (inColumbarium.length > 0 && !isOpen) openColumbarium({ everyone: true, stops: inColumbarium });
+    }
 }
 
 // Anything planned from the main entrance is planned again from where the user is.
@@ -573,6 +686,8 @@ function updateLanguage() {
     $('no-starred-title').textContent = t('noStarred');
     $('no-starred-text').textContent = t('noStarredHelp');
     $('no-starred-show-all').textContent = t('showAll');
+    $('columbarium-help').textContent = t('columbariumHelp');
+    $('columbarium-show-all').textContent = t('showEveryone');
     $('star-tip-title').textContent = t('starTipTitle');
     $('star-tip-text').textContent = t('starTip');
     $('star-tip-close').textContent = t('starTipClose');
@@ -582,7 +697,8 @@ function updateLanguage() {
     $('stop-skip-btn').textContent = t('skipBtn');
     for (const { grave, card } of items) {
         card.querySelector('.grave-name').textContent = nameOf(grave);
-        card.querySelector('p').textContent = allOccupations(bestKnownFor(grave), occupationsOf(grave), grave.gender) || '...';
+        card.querySelector('.place').textContent = placeOf(grave);
+        card.querySelector('.occupations').textContent = allOccupations(bestKnownFor(grave), occupationsOf(grave), grave.gender) || '...';
     }
     updateViewToggle();
     updateRouteButton();
@@ -647,7 +763,7 @@ $('btn-lang').onclick = () => {
 };
 
 $('view-toggle').onclick = () => {
-    closeSheet();
+    closeSheets();
     setMapView(!isMapView);
 };
 
@@ -683,9 +799,12 @@ $('sheet-directions').onclick = () => {
     closePreview();
     if (canRoute()) startRouteTo(openGrave);
 };
+$('sheet-place').onclick = () => openColumbarium({ everyone: true });
 $('close-sheet').onclick = closeSheet;
+$('close-columbarium').onclick = closeSheets;
+$('columbarium-show-all').onclick = () => openColumbarium({ everyone: true });
 
-map.on('click', closeSheet);
+map.on('click', closeSheets);
 map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);

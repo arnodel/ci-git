@@ -79,6 +79,7 @@ export const labels = {
     Q232113: { fr: 'actrice', en: 'actress' }, // Anna Karina
     Q313281: { fr: 'compositeur', en: 'composer' }, // Michel Legrand
     Q317152: { fr: 'socialiste', en: 'socialist' }, // Paul Lafargue
+    Q157303: { fr: 'romancier', en: 'novelist' }, // Georges Perec
     Q203990: { fr: 'danseuse', en: 'dancer' }, // Marie Taglioni
     Q20721: { fr: 'compositeur', en: 'composer' }, // Luigi Cherubini
     Q240643: { fr: 'spirite', en: 'spiritist' }, // Allan Kardec
@@ -89,9 +90,12 @@ export const labels = {
     Q77177: { fr: 'compositeur', en: 'composer' }, // George Enescu
     Q164425: { fr: 'mathématicien', en: 'mathematician' }, // Jacques Hadamard
     Q168419: { fr: 'astronome', en: 'astronomer' }, // Jérôme Lalande
+    Q210960: { fr: 'économiste', en: 'economist' }, // Gérard Debreu
+    Q215556: { fr: 'compositeur', en: 'composer' }, // Paul Dukas
     Q155415: { fr: 'syndicaliste', en: 'trade unionist' }, // Léon Jouhaux
     Q192428: { fr: 'naturaliste', en: 'naturalist' }, // Étienne Geoffroy Saint-Hilaire
     Q263201: { fr: 'écrivaine', en: 'writer' }, // Monique Wittig
+    Q319820: { fr: 'écrivain', en: 'writer' }, // Richard Wright
     Q241732: { fr: 'peintre', en: 'painter' }, // Rosa Bonheur
     Q158778: { fr: 'maréchal', en: 'marshal' }, // Louis-Nicolas Davout
     Q242609: { fr: 'maréchal', en: 'marshal' }, // André Masséna
@@ -121,6 +125,7 @@ export const labels = {
     Q313512: { fr: 'ingénieur', en: 'engineer' }, // Henri Navier
     Q366057: { fr: 'metteur en scène', en: 'stage director' }, // Patrice Chéreau
     Q468334: { fr: 'industriel', en: 'industrialist' }, // Jehangir Ratanji Dadabhai Tata
+    Q13484: { fr: 'cycliste', en: 'cyclist' }, // Laurent Fignon
     Q345408: { fr: 'homme politique', en: 'politician' }, // Maurice Thorez
     Q77347: { fr: 'photographe', en: 'photographer' }, // Gerda Taro
     Q210962: { fr: 'compositeur', en: 'composer' }, // André Grétry
@@ -133,6 +138,7 @@ export const labels = {
     Q312757: { fr: "homme d'État", en: 'statesman' }, // Juan Negrín
     Q551597: { fr: 'écrivain', en: 'writer' }, // Jules Vallès
     Q55410: { fr: 'cinéaste', en: 'film director' }, // Max Ophüls
+    Q167414: { fr: 'peintre', en: 'painter' }, // František Kupka
     Q312280: { fr: 'cinéaste', en: 'film director' }, // Alain Corneau
     Q315861: { fr: 'botaniste', en: 'botanist' }, // Michel Adanson
     Q334134: { fr: 'économiste', en: 'economist' }, // Samir Amin
@@ -143,6 +149,7 @@ export const labels = {
     Q316518: { fr: 'maréchal', en: 'marshal' }, // Louis-Gabriel Suchet
     Q3528336: { fr: 'caricaturiste', en: 'caricaturist' }, // Tignous
     Q312368: { fr: 'compositeur', en: 'composer' }, // Ernest Chausson
+    Q213581: { fr: 'cinéaste', en: 'film director' }, // Anatole Litvak
     Q333821: { fr: 'maréchal', en: 'marshal' }, // Emmanuel de Grouchy
     Q33528: { fr: 'zoologiste', en: 'zoologist' }, // Anselme Gaëtan Desmarest
     Q347652: { fr: 'maréchal', en: 'marshal' }, // Laurent de Gouvion-Saint-Cyr
@@ -156,6 +163,8 @@ export const labels = {
     Q109875: { fr: 'compositeur', en: 'composer' }, // François-Adrien Boieldieu
     Q126961: { fr: 'poète', en: 'poet' }, // Casimir Delavigne
     Q1398256: { fr: 'acteur', en: 'actor' }, // Michel Blanc
+    Q15970956: { fr: 'dessinateur', en: 'cartoonist' }, // Philippe Honoré
+    Q180505: { fr: 'danseuse', en: 'dancer' }, // Loïe Fuller
     Q311387: { fr: 'compositeur', en: 'composer' }, // Antoine Reicha
     Q311663: { fr: 'compositeur', en: 'composer' }, // Gustave Charpentier
     Q317730: { fr: 'journaliste', en: 'journalist' }, // Jean-Dominique Bauby
@@ -168,6 +177,7 @@ export const labels = {
     Q83808: { fr: 'maréchal', en: 'marshal' }, // François-Joseph Lefebvre
     Q179122: { fr: 'écrivaine', en: 'writer' }, // Alice B. Toklas
     Q234166: { fr: 'cantatrice', en: 'opera singer' }, // Adelina Patti
+    Q346779: { fr: 'batteur de jazz', en: 'jazz drummer' }, // Kenny Clarke
     Q239838: { fr: 'chanteuse', en: 'singer' }, // Yvette Guilbert
     Q448953: { fr: 'suffragiste', en: 'suffragist' }, // Hubertine Auclert
     Q457705: { fr: 'avocate', en: 'lawyer' }, // Gisèle Halimi
@@ -183,10 +193,12 @@ export const labels = {
     Q106544: { fr: 'acteur', en: 'actor' }, // Claude Brasseur
     Q123679: { fr: 'horloger', en: 'watchmaker' }, // Abraham Breguet
     Q1369513: { fr: 'médecin', en: 'physician' }, // Paul Gachet
+    Q275011: { fr: "cinéaste d'animation", en: 'animator' }, // Émile Cohl
     Q314019: { fr: 'compositeur', en: 'composer' }, // Ignace Joseph Pleyel
     Q367973: { fr: 'sculpteur', en: 'sculptor' }, // Arman
     Q449421: { fr: "président d'Haïti", en: 'president of Haiti' }, // Jean-Pierre Boyer
     Q453485: { fr: 'peintre', en: 'painter' }, // Jean-Baptiste Regnault
+    Q462585: { fr: 'poète', en: 'poet' }, // Edmond Jabès
     Q708011: { fr: 'chimiste', en: 'chemist' }, // Jean-Antoine Chaptal
     Q2272870: { fr: 'chanteur', en: 'singer' }, // Idir
     Q247603: { fr: 'inventeur', en: 'inventor' }, // Zénobe Gramme
@@ -202,6 +214,8 @@ export const labels = {
     Q715909: { fr: 'peintre', en: 'painter' }, // Louis-Léopold Boilly
     Q862473: { fr: 'couturier', en: 'fashion designer' }, // Thierry Mugler
     Q290345: { fr: 'chanteuse', en: 'singer' }, // Patachou
+    Q432101: { fr: "critique d'art", en: 'art critic' }, // Félix Fénéon
+    Q453822: { fr: 'actrice', en: 'actress' }, // Suzanne Flon
     Q472671: { fr: 'occultiste', en: 'occultist' }, // Papus
     Q715195: { fr: 'anarchiste', en: 'anarchist' }, // Voline
     Q956102: { fr: 'peintre', en: 'painter' }, // Henri Gervex
@@ -225,6 +239,7 @@ export const labels = {
     Q377790: { fr: 'homme politique', en: 'politician' }, // Jacques Duclos
     Q393983: { fr: 'acteur', en: 'actor' }, // François-Joseph Talma
     Q719663: { fr: 'avionneur', en: 'aircraft maker' }, // Louis Charles Breguet
+    Q733174: { fr: 'écrivain', en: 'writer' }, // Léon Werth
     Q138105: { fr: 'général', en: 'general' }, // François-Étienne Kellermann
     Q2427436: { fr: 'dramaturge', en: 'playwright' }, // Édouard Pailleron
     Q276035: { fr: 'comtesse et espionne', en: 'countess and spy' }, // La Castiglione
@@ -258,7 +273,9 @@ export const labels = {
     Q269130: { fr: 'cantatrice', en: 'opera singer' }, // Marietta Alboni
     Q284702: { fr: 'violoniste', en: 'violinist' }, // Ginette Neveu
     Q362639: { fr: 'compositeur', en: 'composer' }, // Ferdinand Hérold
+    Q432730: { fr: 'philosophe', en: 'philosopher' }, // Daniel Bensaïd
     Q541516: { fr: 'médecin', en: 'physician' }, // Adrien Proust
+    Q553952: { fr: 'peintre', en: 'painter' }, // Wols
     Q621029: { fr: 'communard', en: 'Communard' }, // Charles Delescluze
     Q736805: { fr: 'compositeur', en: 'composer' }, // Nicolas Isouard
     Q911575: { fr: 'peintre', en: 'painter' }, // Paul Baudry
@@ -272,11 +289,13 @@ export const labels = {
     Q465386: { fr: 'homme politique', en: 'politician' }, // Jean Longuet
     Q636357: { fr: 'illustrateur', en: 'illustrator' }, // Jean de Brunhoff
     Q658862: { fr: 'peintre', en: 'painter' }, // Jean-François Raffaëlli
+    Q663862: { fr: 'historien', en: 'historian' }, // Georges Lefebvre
     Q711542: { fr: 'historien', en: 'historian' }, // René Rémond
     Q740374: { fr: 'écrivain', en: 'writer' }, // Joseph Joffo
     Q809420: { fr: 'réformateur social', en: 'social reformer' }, // Prosper Enfantin
     Q860169: { fr: 'naturaliste', en: 'naturalist' }, // Charles Athanase Walckenaer
     Q905267: { fr: 'aérostier', en: 'balloonist' }, // Gaston Tissandier
+    Q920421: { fr: 'sinologue', en: 'sinologist' }, // Marcel Granet
     Q922667: { fr: 'banquier', en: 'banker' }, // James de Rothschild
     Q2121322: { fr: 'acteur', en: 'actor' }, // Ticky Holgado
     Q289163: { fr: 'illusionniste', en: 'illusionist' }, // Étienne-Gaspard Robert
@@ -284,6 +303,7 @@ export const labels = {
     Q3507343: { fr: 'humoriste', en: 'comedian' }, // Sylvie Joly
     Q518827: { fr: 'caricaturiste', en: 'caricaturist' }, // André Gill
     Q523100: { fr: 'botaniste', en: 'botanist' }, // André Thouin
+    Q561835: { fr: 'dramaturge', en: 'playwright' }, // Armand Gatti
     Q574368: { fr: 'archéologue', en: 'archaeologist' }, // Jean-Antoine Letronne
     Q705210: { fr: 'écrivain', en: 'writer' }, // Arsène Houssaye
     Q957041: { fr: "chef d'orchestre", en: 'conductor' }, // François-Antoine Habeneck
@@ -297,7 +317,9 @@ export const labels = {
     Q2031275: { fr: 'écrivain', en: 'writer' }, // Frédéric Soulié
     Q255324: { fr: 'dramaturge', en: 'playwright' }, // Auguste Anicet-Bourgeois
     Q263997: { fr: 'aristocrate', en: 'aristocrat' }, // Ewelina Hańska
+    Q275793: { fr: 'écrivaine', en: 'writer' }, // Nancy Cunard
     Q3182348: { fr: 'mathématicien', en: 'mathematician' }, // Maurice Audin
+    Q386427: { fr: 'metteur en scène', en: 'theatre director' }, // Roger Blin
     Q455878: { fr: 'actrice', en: 'actress' }, // Elvire Popesco
     Q462124: { fr: 'aristocrate', en: 'aristocrat' }, // Blanche Delacroix
     Q482162: { fr: 'écrivain', en: 'writer' }, // Amédée Achard
@@ -314,6 +336,7 @@ export const labels = {
     Q983239: { fr: 'aviateur', en: 'aviator' }, // Maurice Farman
     Q993521: { fr: 'chanteur', en: 'singer' }, // Marcel Mouloudji
     Q1153056: { fr: 'homme politique', en: 'politician' }, // Paul Brousse
+    Q1309970: { fr: 'écrivain', en: 'writer' }, // Guy Hocquenghem
     Q1343185: { fr: 'constructeur auto', en: 'car maker' }, // Alexandre Darracq
     Q1362889: { fr: 'sculpteur', en: 'sculptor' }, // James Pradier
     Q1393800: { fr: 'chanteur', en: 'singer' }, // Théo Sarapo
@@ -325,32 +348,43 @@ export const labels = {
     Q564763: { fr: 'général', en: 'general' }, // Anne Jean Marie René Savary
     Q633498: { fr: 'général', en: 'general' }, // Maximilien Sébastien Foy
     Q682230: { fr: 'chimiste', en: 'chemist' }, // François-Vincent Raspail
+    Q708473: { fr: 'poète', en: 'poet' }, // Isidore Isou
     Q713664: { fr: 'maréchal', en: 'marshal' }, // Jacques Alexandre Law de Lauriston
     Q723391: { fr: 'botaniste', en: 'botanist' }, // Édouard Bureau
     Q733235: { fr: 'romancier', en: 'novelist' }, // Eugène Dabit
     Q761853: { fr: 'peintre', en: 'painter' }, // Louis Hersent
     Q773855: { fr: 'peintre', en: 'painter' }, // Alfred Stevens
+    Q937817: { fr: 'critique de cinéma', en: 'film critic' }, // Ricciotto Canudo
     Q1063723: { fr: 'archéologue', en: 'archaeologist' }, // Charles Ernest Beulé
     Q1233361: { fr: 'industriel', en: 'industrialist' }, // Jean-François Cail
     Q2015151: { fr: 'socialiste', en: 'socialist' }, // Benoît Malon
     Q2270669: { fr: 'joueur de tennis', en: 'tennis player' }, // Albert Canet
+    Q25318: { fr: 'homme politique', en: 'politician' }, // Charles-Ange Laisant
     Q2604408: { fr: 'cantatrice', en: 'opera singer' }, // Cornélie Falcon
+    Q290464: { fr: 'cantatrice', en: 'opera singer' }, // Régine Crespin
+    Q3016398: { fr: 'actrice', en: 'actress' }, // Darling Légitimus
     Q3632356: { fr: 'linguiste', en: 'linguist' }, // John Gilchrist
     Q508460: { fr: 'princesse', en: 'princess' }, // Alice Heine
     Q5379720: { fr: 'écrivain', en: 'writer' }, // Enrique Gómez Carrillo
     Q571287: { fr: 'ingénieur', en: 'engineer' }, // Pierre-Simon Girard
     Q586123: { fr: 'écrivain', en: 'writer' }, // Antoine Fabre d'Olivet
+    Q729065: { fr: 'dramaturge', en: 'playwright' }, // Jean-Luc Lagarce
+    Q86553: { fr: 'salonnière', en: 'salon hostess' }, // Berta Zuckerkandl-Szeps
     Q965545: { fr: 'mathématicien', en: 'mathematician' }, // Roger Apéry
     Q1079532: { fr: 'homme politique', en: 'politician' }, // Christian Fouchet
     Q116359: { fr: 'metteur en scène', en: 'stage director' }, // Luc Bondy
     Q1335349: { fr: 'chanteur', en: 'singer' }, // Mano Solo
     Q1337281: { fr: 'sculpteur', en: 'sculptor' }, // Stephan Sinding
+    Q1367105: { fr: 'metteur en scène', en: 'theatre director' }, // Jérôme Savary
     Q1384888: { fr: 'mathématicien', en: 'mathematician' }, // Pierre Samuel
     Q15064031: { fr: 'danseuse', en: 'dancer' }, // Elena Andreianova
     Q2660806: { fr: 'dramaturge', en: 'playwright' }, // Mélesville
     Q266561: { fr: 'industriel', en: 'industrialist' }, // René Panhard
     Q323589: { fr: 'compositeur', en: 'composer' }, // Xavier Leroux
     Q3290990: { fr: 'actrice', en: 'actress' }, // Maria Mauban
+    Q376099: { fr: 'révolutionnaire', en: 'revolutionary' }, // Alexandre Potressov
+    Q443429: { fr: 'photographe', en: 'photographer' }, // Florence Henri
+    Q521645: { fr: 'espionne', en: 'spy' }, // Marthe Richard
     Q612744: { fr: 'neurologue', en: 'neurologist' }, // Jules Dejerine
     Q661825: { fr: 'résistant', en: 'Resistance member' }, // Christian Pineau
     Q70618: { fr: 'mécène', en: 'art patron' }, // Harry Kessler
@@ -359,6 +393,7 @@ export const labels = {
     Q1270800: { fr: 'chirurgien', en: 'surgeon' }, // Pierre-François Percy
     Q1280412: { fr: 'peintre', en: 'painter' }, // Jean-Georges Vibert
     Q1285628: { fr: 'poète', en: 'poet' }, // Edmond Haraucourt
+    Q1344113: { fr: 'compositeur', en: 'composer' }, // Manuel Rosenthal
     Q1347677: { fr: 'compositeur', en: 'composer' }, // Tony Aubin
     Q1398687: { fr: 'économiste', en: 'economist' }, // Jacques Rueff
     Q1442354: { fr: 'sculpteur', en: 'sculptor' }, // Francisque Duret
@@ -371,6 +406,7 @@ export const labels = {
     Q2935120: { fr: 'pilote automobile', en: 'racing driver' }, // Camille du Gast
     Q302693: { fr: 'peintre', en: 'painter' }, // Alexandre Kucharski
     Q319927: { fr: 'résistant', en: 'Resistance fighter' }, // Pierre Georges
+    Q337152: { fr: 'cinéaste', en: 'film director' }, // René Féret
     Q432558: { fr: 'peintre', en: 'painter' }, // Hélène de Beauvoir
     Q459331: { fr: 'duchesse', en: 'duchess' }, // Madame Sans-Gêne
     Q537809: { fr: 'actrice', en: 'actress' }, // Tsilla Chelton
@@ -386,9 +422,12 @@ export const labels = {
     Q202302: { fr: "chef d'orchestre", en: 'conductor' }, // Pierre Dervaux
     Q2033868: { fr: 'philanthrope', en: 'philanthropist' }, // Richard Wallace
     Q2299673: { fr: 'général', en: 'general' }, // Joseph Léopold Sigisbert Hugo
+    Q2702738: { fr: 'militant trotskiste', en: 'Trotskyist activist' }, // Pierre Frank
+    Q3087687: { fr: 'syndicaliste', en: 'trade unionist' }, // Pierre Monatte
     Q3188478: { fr: 'sculpteur', en: 'sculptor' }, // Jules Cavelier
     Q320962: { fr: 'compositeur', en: 'composer' }, // Louis Lacombe
     Q327070: { fr: 'général', en: 'general' }, // François Nicolas Benoît Haxo
+    Q3292975: { fr: 'cantatrice', en: 'opera singer' }, // Marie van Zandt
     Q344816: { fr: 'homme politique', en: 'politician' }, // Jean-Denis Lanjuinais
     Q354373: { fr: 'dramaturge', en: 'playwright' }, // Népomucène Lemercier
     Q433343: { fr: 'chirurgien', en: 'surgeon' }, // Auguste Nélaton
@@ -400,12 +439,15 @@ export const labels = {
     Q1248339: { fr: 'mathématicien', en: 'mathematician' }, // Jean Nicolas Pierre Hachette
     Q1296217: { fr: 'poète', en: 'poet' }, // Louis de Fontanes
     Q1346280: { fr: 'fabuliste', en: 'fabulist' }, // Pierre Lachambeaudie
+    Q1666714: { fr: 'militant pacifiste', en: 'peace activist' }, // Louis Lecoin
     Q2026063: { fr: 'général', en: 'general' }, // Abbas Gharabaghi
     Q2341410: { fr: 'homme politique', en: 'politician' }, // Auguste Burdeau
     Q2383857: { fr: 'harpiste', en: 'harpist' }, // Henriette Renié
     Q245802: { fr: 'escroc', en: 'swindler' }, // Alexandre Stavisky
+    Q251332: { fr: 'cantatrice', en: 'opera singer' }, // Jane Bathori
     Q2661519: { fr: "patron de l'Olympia", en: 'head of the Olympia' }, // Bruno Coquatrix
     Q3068524: { fr: 'fondeur', en: 'bronze founder' }, // Ferdinand Barbedienne
+    Q326297: { fr: 'clarinettiste', en: 'clarinettist' }, // Mezz Mezzrow
     Q3271322: { fr: 'économiste', en: 'economist' }, // Léon Say
     Q3301041: { fr: 'metteur en scène', en: 'stage director' }, // Maurice Lehmann
     Q3372335: { fr: 'homme politique', en: 'politician' }, // Paul Vaillant-Couturier
@@ -414,9 +456,11 @@ export const labels = {
     Q3569177: { fr: 'photographe', en: 'photographer' }, // Willy Rizzo
     Q389430: { fr: 'sculpteur', en: 'sculptor' }, // Jean-Pierre Dantan
     Q447103: { fr: 'poète', en: 'poet' }, // Franc-Nohain
+    Q449880: { fr: 'chorégraphe', en: 'choreographer' }, // Alwin Nikolais
     Q5086211: { fr: 'peintre', en: 'painter' }, // Charlotte de Rothschild
     Q517502: { fr: 'violoniste', en: 'violinist' }, // Charles Philippe Lafont
     Q549100: { fr: 'amiral', en: 'admiral' }, // Denis Decrès
+    Q556013: { fr: 'graveur', en: 'printmaker' }, // Lars Bo
     Q6437034: { fr: 'écrivain', en: 'writer' }, // Krikor Odian
     Q686435: { fr: 'ingénieur', en: 'engineer' }, // Paul Boucherot
     Q893693: { fr: 'librettiste', en: 'librettist' }, // Boris Kochno
@@ -426,9 +470,12 @@ export const labels = {
     Q1247089: { fr: 'linguiste', en: 'linguist' }, // Rufino José Cuervo
     Q1289699: { fr: 'homme politique', en: 'politician' }, // Sadegh Sharafkandi
     Q1347962: { fr: 'banquier', en: 'banker' }, // Alexandre Aguado
+    Q1396982: { fr: 'compositeur', en: 'composer' }, // Michel Magne
+    Q15079622: { fr: 'romancière', en: 'novelist' }, // Marie-Louise Gagneur
     Q16034143: { fr: 'aristocrate', en: 'aristocrat' }, // Émilie de Beauharnais
     Q1605801: { fr: 'militant', en: 'activist' }, // Henri Curiel
     Q1749290: { fr: 'compositeur', en: 'composer' }, // Maurice Le Roux
+    Q1893889: { fr: 'épidémiologiste', en: 'epidemiologist' }, // Marcus Klingberg
     Q2003880: { fr: 'compositeur', en: 'composer' }, // Albert Grisar
     Q2086266: { fr: 'producteur', en: 'film producer' }, // Christian Fechner
     Q2339515: { fr: 'chanteur', en: 'singer' }, // Frank Alamo
@@ -442,9 +489,11 @@ export const labels = {
     Q2965368: { fr: 'ornithologue', en: 'ornithologist' }, // Christian Jouanin
     Q3031141: { fr: 'homme politique', en: 'politician' }, // Mariano Luis de Urquijo
     Q3119817: { fr: 'peintre', en: 'painter' }, // Guillaume Dubufe
+    Q3144754: { fr: 'actrice', en: 'actress' }, // Hélène Duc
     Q3144796: { fr: 'journaliste', en: 'journalist' }, // Hélène Lazareff
     Q323707: { fr: 'banquier', en: 'banker' }, // Henri Cernuschi
     Q325453: { fr: 'producteur', en: 'film producer' }, // Daniel Toscan du Plantier
+    Q3270709: { fr: 'acteur', en: 'actor' }, // Léon Bary
     Q3292167: { fr: 'sculptrice', en: 'sculptor' }, // Marie-Noémi Cadiot
     Q370457: { fr: 'acteur', en: 'actor' }, // Jacques Hilling
     Q481316: { fr: 'général', en: 'general' }, // Raymond Adolphe Séré de Rivières
@@ -456,8 +505,10 @@ export const labels = {
     Q661251: { fr: 'sculpteur', en: 'sculptor' }, // Antoine Laurent Dantan
     Q663856: { fr: 'journaliste', en: 'journalist' }, // Charles Hugo
     Q7243837: { fr: 'artiste', en: 'artist' }, // Bojidar Karageorgevitch
+    Q725491: { fr: 'neurologue', en: 'neurologist' }, // Désiré-Magloire Bourneville
     Q729652: { fr: 'psychiatre', en: 'psychiatrist' }, // Jacques Joseph Moreau
     Q745986: { fr: 'juriste', en: 'jurist' }, // Félix Julien Jean Bigot de Préameneu
     Q75234: { fr: 'inventeur', en: 'inventor' }, // Frédéric-Albert Winsor
+    Q78316: { fr: 'historien', en: 'historian' }, // Eduard Fuchs
     Q928567: { fr: 'explorateur', en: 'explorer' }, // Fernand Foureau
 };

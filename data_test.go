@@ -86,6 +86,25 @@ func TestLocateGraves(t *testing.T) {
 	}
 }
 
+func TestColumbarium(t *testing.T) {
+	people := parseBurials(bindings(t, `[
+		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q3006253"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "number": {"value": "40 499"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q2"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q3006253"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "coords": {"value": "Point(2.3954 48.8625)"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q3"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q3006253"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "coords": {"value": "Point(2.39603 48.86231)"}},
+		{"person": {"value": "http://www.wikidata.org/entity/Q213581"}, "score": {"value": "12"}, "burialPlace": {"value": "http://www.wikidata.org/entity/Q311"}, "rank": {"value": "http://wikiba.se/ontology#NormalRank"}, "number": {"value": "99"}}
+	]`), map[string]*Position{"Q311": nil, "Q3006253": nil})
+	graves, unlocated := locateGraves(people, map[string]Position{"Q3006253": {1, 1}})
+	want := []Grave{
+		{ID: "Q1", Score: 12, Lat: columbarium.Lat, Lng: columbarium.Lng, Columbarium: true, Niche: "40499", Approximate: true},
+		{ID: "Q2", Score: 12, Lat: 48.8625, Lng: 2.3954, Columbarium: true},
+		{ID: "Q3", Score: 12, Lat: columbarium.Lat, Lng: columbarium.Lng, Columbarium: true, Approximate: true},
+		{ID: "Q213581", Score: 12, Lat: columbarium.Lat, Lng: columbarium.Lng, Columbarium: true, Niche: "15994", Approximate: true},
+	}
+	if !slices.Equal(graves, want) || unlocated != 0 {
+		t.Errorf("got %+v and %d unlocated, want %+v and 0", graves, unlocated, want)
+	}
+}
+
 func TestAddDetails(t *testing.T) {
 	details := bindings(t, `[
 		{"person": {"value": "http://www.wikidata.org/entity/Q1"}, "nameFr": {"value": "Une"}, "gender": {"value": "http://www.wikidata.org/entity/Q6581072"}},

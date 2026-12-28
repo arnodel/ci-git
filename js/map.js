@@ -31,6 +31,15 @@ export function graveIcon(isSaved, isVisited) {
     });
 }
 
+export function columbariumIcon(isSaved) {
+    return L.divIcon({
+        className: 'custom-marker-wrapper',
+        html: `<div class="columbarium-marker${isSaved ? ' starred' : ''}"><i></i><i></i><i></i><i></i></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+    });
+}
+
 export function createUserMarker(position, extraClass = '') {
     return L.marker(position, {
         icon: L.divIcon({ className: 'user-dot-wrapper', html: `<div class="user-dot ${extraClass}"></div>`, iconSize: [24, 24], iconAnchor: [12, 12] }),

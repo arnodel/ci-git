@@ -6,6 +6,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 
 - Search graves by name or occupation, on a map or in a list
 - Read a short Wikipedia biography of each person
+- See who is in the columbarium, with the number of their niche
 - Star the graves you want to see, and get a walking route through them
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
 - Plan and preview a visit from anywhere, starting at the main entrance
@@ -26,7 +27,7 @@ only share the location with secure sites (and `localhost`).
 | `js/app.js` | User interface and state |
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
 | `js/walk.js` | Imaginary walk, to preview an itinerary |
-| `js/cemetery.js` | Main entrance, and whether the user is at the cemetery |
+| `js/cemetery.js` | Main entrance, columbarium, and whether the user is at the cemetery |
 | `js/routing.js` | Shortest routes over the path network |
 | `js/map.js` | Leaflet map and markers |
 | `js/selection.js` | Which graves and labels to show on the map |
@@ -57,8 +58,14 @@ someone, or to correct a name or a position, edit `corrections.go`. Check the ne
 does not always know that remains were moved, and add them to `js/labels.js`: a test fails until
 everyone has a label.
 
+People in the columbarium are listed with the number of their niche. Without a position of their own, they
+share the columbarium's. Niches are emptied when their concession expires, which Wikidata rarely records: check new
+people against the [list on Wikipedia](https://fr.wikipedia.org/wiki/Liste_de_personnalités_au_columbarium_du_Père-Lachaise)
+("case reprise").
+
 ## Sources
 
 - Graves: [Wikidata](https://www.wikidata.org) (CC0)
+- Some niche numbers: [Wikipedia](https://fr.wikipedia.org/wiki/Liste_de_personnalités_au_columbarium_du_Père-Lachaise) (CC BY-SA)
 - Positions of most graves, paths and map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Biographies: [Wikipedia](https://www.wikipedia.org) (CC BY-SA)
