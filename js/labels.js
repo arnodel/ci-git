@@ -330,7 +330,6 @@ export const labels = {
     Q658479: { fr: 'homme politique', en: 'politician' }, // Marcel Cachin
     Q705238: { fr: 'médecin', en: 'physician' }, // Maurice Raynaud
     Q726985: { fr: 'communard', en: 'Communard' }, // Walery Wroblewski
-    Q728536: { fr: 'physicien', en: 'physicist' }, // Alexis Thérèse Petit
     Q794916: { fr: 'architecte', en: 'architect' }, // Louis Visconti
     Q950235: { fr: 'homme politique', en: 'politician' }, // Hippolyte Carnot
     Q983239: { fr: 'aviateur', en: 'aviator' }, // Maurice Farman

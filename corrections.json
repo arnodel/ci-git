@@ -24,6 +24,7 @@
   "Q267304": {"person": "Giacomo Matteotti", "excluded": "burial only recorded by Find a Grave"},
   "Q2413117": {"person": "Célestine Galli-Marié", "excluded": "only has a memorial here"},
   "Q122818": {"person": "Eugène-François Vidocq", "excluded": "ended up in the ossuary"},
+  "Q728536": {"person": "Alexis Thérèse Petit", "excluded": "buried here, but nobody says where", "note": "Wikidata gives the centre of the cemetery"},
   "Q156268": {"person": "Pierre Bourdieu", "position": {"lat": 48.859703, "lng": 2.395651}, "note": "position: Wikidata Q15163584"},
   "Q252357": {"person": "Charles-François Daubigny", "position": {"lat": 48.860875, "lng": 2.394642}, "note": "position: Wikidata Q112311778"},
   "Q293985": {"person": "Georges Moustaki", "position": {"lat": 48.859928, "lng": 2.397263}, "note": "position: Wikidata Q112334258"},

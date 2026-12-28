@@ -16,6 +16,8 @@ const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when zoomed in
+const RESULTS_PADDING = { top: 120, bottom: 90, side: 60 }; // pixels, to clear the buttons
+const DOT_MARGIN = 20; // pixels: closer to the side of the screen, a dot is easily missed
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
 const INITIAL_YEAR = 1900; // the timeline opens on its era
@@ -306,6 +308,23 @@ function setUpTimeline() {
         mark.style.left = `${(century - BEFORE) / (lastYear - BEFORE) * 100}%`;
         return mark;
     }));
+}
+
+// Moves the map to the graves found, unless some of them can already be seen.
+function showResults() {
+    if (itinerary || searchWords().length === 0) return;
+    const found = spots.filter(spot => spot.items.some(item => item.matches)).map(spot => spot.position);
+    const { x: width, y: height } = map.getSize();
+    const isInSight = position => {
+        const { x, y } = map.latLngToContainerPoint(position);
+        return x > DOT_MARGIN && x < width - DOT_MARGIN && y > RESULTS_PADDING.top && y < height - RESULTS_PADDING.bottom;
+    };
+    if (found.length === 0 || found.some(isInSight)) return;
+    map.fitBounds(found, {
+        paddingTopLeft: [RESULTS_PADDING.side, RESULTS_PADDING.top],
+        paddingBottomRight: [RESULTS_PADDING.side, RESULTS_PADDING.bottom],
+        maxZoom: Math.max(map.getZoom(), 17),
+    });
 }
 
 // Drawing every grave would be slow and cluttered: see selectForMap for the ones shown.
@@ -888,7 +907,10 @@ async function loadNetwork() {
 
 // --- Events ---
 
-$('search-bar').oninput = updateVisibleGraves;
+$('search-bar').oninput = () => {
+    updateVisibleGraves();
+    showResults();
+};
 
 $('btn-timeline').onclick = () => {
     if (items.length > 0) openTimeline(!isTimelineOpen);
