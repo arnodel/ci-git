@@ -13,7 +13,71 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     background: white; border-radius: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
     display: flex; align-items: center; overflow: hidden; height: 48px; flex-grow: 1; padding: 0 16px;
 }
-#search-bar { width: 100%; border: none; outline: none; font-size: 15px; background: transparent; }
+#search-bar { width: 100%; min-width: 0; text-overflow: ellipsis; border: none; outline: none; font-size: 15px; background: transparent; }
+#btn-timeline {
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; margin-right: -10px;
+    border: none; border-radius: 18px; background: none; color: #555; cursor: pointer;
+}
+#btn-timeline svg { width: 20px; height: 20px; }
+#btn-timeline.active { background: #f3e9f8; color: #8e44ad; }
+#btn-timeline[hidden] { display: none; }
+
+/* Timeline, below the search bar: who was around in a given year */
+#timeline {
+    position: absolute; top: 71px; left: 50%; transform: translateX(-50%); z-index: 1000;
+    width: 95%; max-width: 500px; padding: 8px 12px 4px; border-radius: 16px;
+    background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+}
+#timeline[hidden] { display: none; }
+.timeline-header { display: flex; align-items: center; gap: 6px; }
+.timeline-header > button {
+    flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 18px;
+    background: #f4f4f9; color: #555; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.timeline-header > button:disabled { opacity: 0.35; }
+.timeline-header #timeline-clear { font-size: 13px; margin-left: 6px; }
+.timeline-title { flex-grow: 1; min-width: 0; text-align: center; font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Goes from a year to the whole era. The text stays in the same place either way. */
+#timeline-era {
+    display: block; margin: 0 auto 1px; border: none; border-radius: 11px; padding: 1px 9px;
+    background: #f3e9f8; color: #8e44ad; font-size: 15px; line-height: 20px; font-weight: 700; cursor: pointer;
+}
+.whole-era #timeline-era { background: none; color: #222; cursor: default; }
+#timeline-years { color: #222; font-variant-numeric: tabular-nums; }
+#timeline-years:not(:empty)::after { content: ' ·'; font-weight: normal; color: #666; }
+@media (max-width: 350px) {
+    .timeline-header { gap: 3px; }
+    .timeline-header > button { width: 32px; }
+    .timeline-title { font-size: 12px; }
+    #timeline-era { padding: 1px 4px; font-size: 12px; }
+}
+/* The curve is as wide as the path of the centre of the thumb */
+#timeline-curve { display: block; width: calc(100% - 26px); height: 26px; margin: 4px 13px 0; }
+#timeline-curve .era { fill: #e3cdee; }
+#timeline-curve .era:nth-child(even) { fill: #d0aee0; }
+#timeline-curve .era.current { fill: #8e44ad; }
+#timeline-slider { display: block; width: 100%; height: 30px; margin: -11px 0 0; background: none; -webkit-appearance: none; appearance: none; cursor: pointer; touch-action: none; }
+#timeline-slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: #8e44ad; }
+#timeline-slider::-moz-range-track { height: 4px; border-radius: 2px; background: #8e44ad; }
+#timeline-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border: 3px solid white; border-radius: 50%; background: #8e44ad; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+#timeline-slider::-moz-range-thumb { box-sizing: border-box; width: 26px; height: 26px; border: 3px solid white; border-radius: 50%; background: #8e44ad; box-shadow: 0 2px 5px rgba(0,0,0,0.4); }
+/* No year in particular: the thumb is only there to be dragged */
+.whole-era #timeline-slider::-webkit-slider-thumb { background: white; border-color: #8e44ad; }
+.whole-era #timeline-slider::-moz-range-thumb { background: white; border-color: #8e44ad; }
+#timeline-fold { display: block; width: 100%; height: 20px; padding: 0; border: none; background: none; color: #999; cursor: pointer; }
+#timeline-fold svg { width: 24px; height: 8px; }
+
+/* What is left of the timeline when it is folded */
+#timeline-tag {
+    position: absolute; top: 71px; left: max(2.5%, calc(50% - 250px)); z-index: 1000; display: flex; align-items: center;
+    height: 36px; border-radius: 18px; background: #8e44ad; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+#timeline-tag[hidden] { display: none; }
+#timeline-tag button { height: 100%; border: none; background: none; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+#timeline-tag-open { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 12px; }
+#timeline-tag-open svg { width: 16px; height: 16px; }
+#timeline-tag-clear { padding: 0 14px 0 10px; }
+
 .icon-btn {
     background: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
     width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; transition: 0.2s; color: #555;
@@ -54,12 +118,16 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     padding: 80px 15px 100px 15px;
 }
 #list-view.active { display: flex; flex-direction: column; }
+#timeline:not([hidden]) ~ #list-view { padding-top: 212px; }
+#timeline-tag:not([hidden]) ~ #list-view { padding-top: 120px; }
 .list-card {
     background: white; padding: 15px; margin-bottom: 12px; border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; cursor: pointer;
 }
 .list-card-info { flex-grow: 1; }
-.list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; display: flex; align-items: center; gap: 8px; }
+.list-card-info h4 { margin: 0 0 5px 0; font-size: 16px; color: #222; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.dates { font-weight: normal; color: #888; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.list-card-info .dates { font-size: 14px; }
 .list-card-info p { margin: 0; font-size: 13px; color: #666; }
 .list-card-info .place { margin-top: 4px; font-size: 12px; color: #999; }
 .list-card-info .place:empty { display: none; }
@@ -144,6 +212,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 .preview-index { width: 22px; height: 22px; border-radius: 50%; background: #f0f7ff; color: #4a90e2; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .preview-info { flex-grow: 1; }
 .preview-info strong { display: block; font-size: 14px; }
+.preview-info .dates { font-size: 13px; }
 .preview-info span { font-size: 12px; color: #888; }
 .preview-remove { background: #f4f4f9; border: none; border-radius: 8px; width: 26px; height: 26px; font-size: 12px; cursor: pointer; color: #555; flex-shrink: 0; }
 .route-preview-footer { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid #eee; }
@@ -164,6 +233,9 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #sheet-place { display: block; border: none; background: none; padding: 2px 0; font-size: 13px; font-weight: 600; color: #4a90e2; cursor: pointer; }
 #sheet-place[hidden] { display: none; }
 #sheet-intro { font-size: 13px; font-style: italic; color: #888; }
+#sheet-dates { margin: 0 0 6px; font-size: 18px; color: #444; font-variant-numeric: tabular-nums; }
+#sheet-age { margin-left: 3px; font-size: 14px; font-style: italic; color: #888; }
+#sheet-age:empty { display: none; }
 .close-sheet { flex-shrink: 0; background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
 .sheet-content { padding: 20px; overflow-y: auto; }
 #wiki-img { max-width: 130px; border-radius: 8px; float: left; margin: 0 15px 10px 0; display: none; }
@@ -175,7 +247,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #columbarium-help { margin: 0; font-size: 13px; line-height: 1.4; color: #666; }
 #columbarium-content { padding-top: 5px; }
 .columbarium-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f4f4f9; cursor: pointer; }
-.columbarium-row .grave-name { font-size: 14px; color: #222; }
+.columbarium-row .grave-name, .preview-row .grave-name { font-size: 14px; color: #222; }
 .columbarium-row .visited-badge { font-size: 14px; color: #2ecc71; }
 .columbarium-row .occupation { display: inline-block; }
 .columbarium-row .occupation::first-letter { text-transform: uppercase; }

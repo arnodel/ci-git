@@ -27,6 +27,12 @@ type Grave struct {
 	WikiEn       string  `json:"wiki_en"`
 	Gender       string  `json:"gender"` // "M", "F", or empty if unknown
 
+	// Years, and the age at death if the dates are precise enough. Zero if unknown.
+	Born      int  `json:"born,omitempty"`
+	BornCirca bool `json:"born_circa,omitempty"`
+	Died      int  `json:"died,omitempty"`
+	Age       int  `json:"age,omitempty"`
+
 	// Whether their ashes are in the columbarium, and the number of their niche there if known.
 	Columbarium bool   `json:"columbarium,omitempty"`
 	Niche       string `json:"niche,omitempty"`
@@ -143,6 +149,17 @@ SELECT ?person ?nameFr ?nameEn ?nameMul
 GROUP BY ?person ?nameFr ?nameEn ?nameMul ?wikiFr ?wikiEn
 `
 
+// P569: date of birth, P570: date of death. The precision is 11 for a day, 10 for a month, 9 for a year.
+const datesQueryTmpl = `
+SELECT ?person ?event ?date ?precision ?rank WHERE {
+  VALUES ?person { %s }
+  VALUES (?event ?claim ?value) { ("birth" p:P569 psv:P569) ("death" p:P570 psv:P570) }
+  ?person ?claim ?statement .
+  ?statement ?value ?time ; wikibase:rank ?rank .
+  ?time wikibase:timeValue ?date ; wikibase:timePrecision ?precision .
+}
+`
+
 // Tombs that say who is buried in them, or that have their own Wikidata entry.
 const tombsQuery = `
 [out:json][timeout:60][bbox:48.8565,2.3860,48.8655,2.4010];
@@ -203,12 +220,8 @@ func generateGraves(force bool) error {
 		return err
 	}
 
-	log.Println("Querying Wikidata for their names and occupations...")
-	ids := make([]string, len(graves))
-	for i, grave := range graves {
-		ids[i] = "wd:" + grave.ID
-	}
-	details, err := queryWikidata(fmt.Sprintf(detailsQueryTmpl, strings.Join(ids, " ")))
+	log.Println("Querying Wikidata for their names, occupations and dates...")
+	details, err := queryWikidata(fmt.Sprintf(detailsQueryTmpl, wikidataIDs(graves)))
 	if err != nil {
 		return err
 	}
@@ -217,11 +230,24 @@ func generateGraves(force bool) error {
 	}
 
 	merged := mergeGraves(existing, graves, people)
+	dates, err := queryWikidata(fmt.Sprintf(datesQueryTmpl, wikidataIDs(merged)))
+	if err != nil {
+		return err
+	}
+	addDates(merged, dates)
 	if err := saveJSON(gravesFile, merged); err != nil {
 		return err
 	}
 	log.Printf("Saved %d graves to %s.", len(merged), gravesFile)
 	return nil
+}
+
+func wikidataIDs(graves []Grave) string {
+	ids := make([]string, len(graves))
+	for i, grave := range graves {
+		ids[i] = "wd:" + grave.ID
+	}
+	return strings.Join(ids, " ")
 }
 
 // person gathers what the burial records say about someone.
@@ -402,6 +428,112 @@ func addDetails(graves []Grave, bindings []wikidataBinding) error {
 		}
 	}
 	return nil
+}
+
+// date is a day, or a whole year if the month is zero.
+type date struct{ year, month, day int }
+
+// parseDate reads "1810-03-01T00:00:00Z", keeping only the year if the precision is less than a day.
+func parseDate(value, precision string) (date, bool) {
+	var d date
+	if _, err := fmt.Sscanf(value, "%d-%d-%dT", &d.year, &d.month, &d.day); err != nil {
+		return date{}, false
+	}
+	switch precision {
+	case "11":
+		return d, true
+	case "10", "9":
+		return date{year: d.year}, true
+	}
+	return date{}, false // a decade or a century
+}
+
+// addDates sets the years and ages. Wikidata sometimes has several dates for the same event: they
+// have to agree on the year, or be settled in corrections.go.
+func addDates(graves []Grave, bindings []wikidataBinding) {
+	type event struct{ person, name string }
+	preferred := make(map[event][]date)
+	normal := make(map[event][]date)
+	for _, b := range bindings {
+		d, ok := parseDate(b["date"].Value, b["precision"].Value)
+		if !ok {
+			continue
+		}
+		e := event{b.entity("person"), b["event"].Value}
+		switch rank := b["rank"].Value; {
+		case strings.HasSuffix(rank, "PreferredRank"):
+			preferred[e] = append(preferred[e], d)
+		case strings.HasSuffix(rank, "NormalRank"):
+			normal[e] = append(normal[e], d)
+		}
+	}
+	find := func(e event) []date {
+		if len(preferred[e]) > 0 {
+			return mostPrecise(preferred[e])
+		}
+		return mostPrecise(normal[e])
+	}
+
+	for i := range graves {
+		g := &graves[i]
+		births, deaths := find(event{g.ID, "birth"}), find(event{g.ID, "death"})
+		if d, ok := birthDates[g.ID]; ok {
+			births = []date{d}
+		}
+		if d, ok := deathDates[g.ID]; ok {
+			deaths = []date{d}
+		}
+		g.Born, g.Died = commonYear(births), commonYear(deaths)
+		g.BornCirca = bornCirca[g.ID]
+		if g.Born == 0 || g.Died == 0 {
+			log.Printf("Check the dates of %s (%s): born %v, died %v", g.NameEn, g.ID, births, deaths)
+		} else if !g.BornCirca {
+			g.Age = ageAtDeath(births, deaths)
+		}
+	}
+}
+
+// mostPrecise drops the years that are repeated by a full date.
+func mostPrecise(dates []date) []date {
+	return slices.DeleteFunc(slices.Clone(dates), func(d date) bool {
+		return d.month == 0 && slices.ContainsFunc(dates, func(other date) bool {
+			return other.month != 0 && other.year == d.year
+		})
+	})
+}
+
+// commonYear returns zero if the dates are not all in the same year.
+func commonYear(dates []date) int {
+	if len(dates) == 0 {
+		return 0
+	}
+	for _, d := range dates {
+		if d.year != dates[0].year {
+			return 0
+		}
+	}
+	return dates[0].year
+}
+
+// ageAtDeath returns zero if the dates leave a doubt.
+func ageAtDeath(births, deaths []date) int {
+	age := 0
+	for _, birth := range births {
+		for _, death := range deaths {
+			if birth.month == 0 || death.month == 0 {
+				return 0
+			}
+			years := death.year - birth.year
+			if death.month < birth.month || death.month == birth.month && death.day < birth.day {
+				years--
+			}
+			if age != 0 && years != age {
+				return 0
+			}
+			age = years
+		}
+	}
+	return age
 }
 
 // mergeGraves adds and updates graves, but only removes the excluded ones: people who are no

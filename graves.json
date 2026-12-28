@@ -10,7 +10,10 @@
     "lng": 2.3951452,
     "wiki_fr": "Molière",
     "wiki_en": "Molière",
-    "gender": "M"
+    "gender": "M",
+    "born": 1622,
+    "died": 1673,
+    "age": 51
   },
   {
     "id": "Q30875",
@@ -23,7 +26,10 @@
     "lng": 2.3979632,
     "wiki_fr": "Oscar Wilde",
     "wiki_en": "Oscar Wilde",
-    "gender": "M"
+    "gender": "M",
+    "born": 1854,
+    "died": 1900,
+    "age": 46
   },
   {
     "id": "Q1268",
@@ -36,7 +42,10 @@
     "lng": 2.3928181,
     "wiki_fr": "Frédéric Chopin",
     "wiki_en": "Frédéric Chopin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1849,
+    "age": 39
   },
   {
     "id": "Q4605",
@@ -49,7 +58,10 @@
     "lng": 2.3953327,
     "wiki_fr": "Sarah Bernhardt",
     "wiki_en": "Sarah Bernhardt",
-    "gender": "F"
+    "gender": "F",
+    "born": 1844,
+    "died": 1923,
+    "age": 78
   },
   {
     "id": "Q7199",
@@ -62,7 +74,10 @@
     "lng": 2.394975,
     "wiki_fr": "Marcel Proust",
     "wiki_en": "Marcel Proust",
-    "gender": "M"
+    "gender": "M",
+    "born": 1871,
+    "died": 1922,
+    "age": 51
   },
   {
     "id": "Q9711",
@@ -75,7 +90,10 @@
     "lng": 2.3931052,
     "wiki_fr": "Honoré de Balzac",
     "wiki_en": "Honoré de Balzac",
-    "gender": "M"
+    "gender": "M",
+    "born": 1799,
+    "died": 1850,
+    "age": 51
   },
   {
     "id": "Q44301",
@@ -88,7 +106,10 @@
     "lng": 2.3937342,
     "wiki_fr": "Jim Morrison",
     "wiki_en": "Jim Morrison",
-    "gender": "M"
+    "gender": "M",
+    "born": 1943,
+    "died": 1971,
+    "age": 27
   },
   {
     "id": "Q1631",
@@ -101,7 +122,10 @@
     "lng": 2.3989101,
     "wiki_fr": "Édith Piaf",
     "wiki_en": "Édith Piaf",
-    "gender": "F"
+    "gender": "F",
+    "born": 1915,
+    "died": 1963,
+    "age": 47
   },
   {
     "id": "Q49496",
@@ -114,7 +138,10 @@
     "lng": 2.3951126,
     "wiki_fr": "Jean de La Fontaine",
     "wiki_en": "Jean de La Fontaine",
-    "gender": "M"
+    "gender": "M",
+    "born": 1621,
+    "died": 1695,
+    "age": 73
   },
   {
     "id": "Q23380",
@@ -127,7 +154,10 @@
     "lng": 2.394333,
     "wiki_fr": "Jean-Auguste-Dominique Ingres",
     "wiki_en": "Jean-Auguste-Dominique Ingres",
-    "gender": "M"
+    "gender": "M",
+    "born": 1780,
+    "died": 1867,
+    "age": 86
   },
   {
     "id": "Q12718",
@@ -140,7 +170,10 @@
     "lng": 2.3942322,
     "wiki_fr": "Auguste Comte",
     "wiki_en": "Auguste Comte",
-    "gender": "M"
+    "gender": "M",
+    "born": 1798,
+    "died": 1857,
+    "age": 59
   },
   {
     "id": "Q8772",
@@ -153,7 +186,10 @@
     "lng": 2.3940175,
     "wiki_fr": "Joseph Fourier",
     "wiki_en": "Joseph Fourier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1768,
+    "died": 1830,
+    "age": 62
   },
   {
     "id": "Q33477",
@@ -166,7 +202,10 @@
     "lng": 2.3934287,
     "wiki_fr": "Eugène Delacroix",
     "wiki_en": "Eugène Delacroix",
-    "gender": "M"
+    "gender": "M",
+    "born": 1798,
+    "died": 1863,
+    "age": 65
   },
   {
     "id": "Q133855",
@@ -179,7 +218,10 @@
     "lng": 2.3947196,
     "wiki_fr": "Guillaume Apollinaire",
     "wiki_en": "Guillaume Apollinaire",
-    "gender": "M"
+    "gender": "M",
+    "born": 1880,
+    "died": 1918,
+    "age": 38
   },
   {
     "id": "Q483512",
@@ -193,6 +235,9 @@
     "wiki_fr": "Isadora Duncan",
     "wiki_en": "Isadora Duncan",
     "gender": "F",
+    "born": 1877,
+    "died": 1927,
+    "age": 50,
     "columbarium": true,
     "niche": "6796"
   },
@@ -207,7 +252,10 @@
     "lng": 2.3953057,
     "wiki_fr": "Alphonse Daudet",
     "wiki_en": "Alphonse Daudet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1840,
+    "died": 1897,
+    "age": 57
   },
   {
     "id": "Q56158",
@@ -220,7 +268,10 @@
     "lng": 2.391787,
     "wiki_fr": "Georges Bizet",
     "wiki_en": "Georges Bizet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1838,
+    "died": 1875,
+    "age": 36
   },
   {
     "id": "Q179680",
@@ -233,7 +284,10 @@
     "lng": 2.3911442,
     "wiki_fr": "Alfred de Musset",
     "wiki_en": "Alfred de Musset",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1857,
+    "age": 46
   },
   {
     "id": "Q4295",
@@ -246,7 +300,10 @@
     "lng": 2.391914,
     "wiki_fr": "Pierre Abélard",
     "wiki_en": "Peter Abelard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1079,
+    "born_circa": true,
+    "died": 1142
   },
   {
     "id": "Q70326",
@@ -259,7 +316,10 @@
     "lng": 2.396264,
     "wiki_fr": "Pierre-Augustin Caron de Beaumarchais",
     "wiki_en": "Pierre-Augustin de Beaumarchais",
-    "gender": "M"
+    "gender": "M",
+    "born": 1732,
+    "died": 1799,
+    "age": 67
   },
   {
     "id": "Q83155",
@@ -272,7 +332,10 @@
     "lng": 2.392359,
     "wiki_fr": "Jacques-Louis David",
     "wiki_en": "Jacques-Louis David",
-    "gender": "M"
+    "gender": "M",
+    "born": 1748,
+    "died": 1825,
+    "age": 77
   },
   {
     "id": "Q134741",
@@ -285,7 +348,10 @@
     "lng": 2.3914902,
     "wiki_fr": "Camille Pissarro",
     "wiki_en": "Camille Pissarro",
-    "gender": "M"
+    "gender": "M",
+    "born": 1830,
+    "died": 1903,
+    "age": 73
   },
   {
     "id": "Q218679",
@@ -298,7 +364,10 @@
     "lng": 2.3906424,
     "wiki_fr": "Colette",
     "wiki_en": "Colette",
-    "gender": "F"
+    "gender": "F",
+    "born": 1873,
+    "died": 1954,
+    "age": 81
   },
   {
     "id": "Q18404",
@@ -311,7 +380,10 @@
     "lng": 2.3998131,
     "wiki_fr": "Henri Barbusse",
     "wiki_en": "Henri Barbusse",
-    "gender": "M"
+    "gender": "M",
+    "born": 1873,
+    "died": 1935,
+    "age": 62
   },
   {
     "id": "Q156268",
@@ -324,7 +396,10 @@
     "lng": 2.395651,
     "wiki_fr": "Pierre Bourdieu",
     "wiki_en": "Pierre Bourdieu",
-    "gender": "M"
+    "gender": "M",
+    "born": 1930,
+    "died": 2002,
+    "age": 71
   },
   {
     "id": "Q120993",
@@ -337,7 +412,26 @@
     "lng": 2.3985154,
     "wiki_fr": "Amedeo Modigliani",
     "wiki_en": "Amedeo Modigliani",
-    "gender": "M"
+    "gender": "M",
+    "born": 1884,
+    "died": 1920,
+    "age": 35
+  },
+  {
+    "id": "Q260",
+    "name_fr": "Jean-François Champollion",
+    "name_en": "Jean-François Champollion",
+    "occupation_fr": "égyptologue",
+    "occupation_en": "Egyptologist",
+    "score": 87,
+    "lat": 48.8599567,
+    "lng": 2.3940664,
+    "wiki_fr": "Jean-François Champollion",
+    "wiki_en": "Jean-François Champollion",
+    "gender": "M",
+    "born": 1790,
+    "died": 1832,
+    "age": 41
   },
   {
     "id": "Q171969",
@@ -350,20 +444,10 @@
     "lng": 2.3920732,
     "wiki_fr": "Georges Cuvier",
     "wiki_en": "Georges Cuvier",
-    "gender": "M"
-  },
-  {
-    "id": "Q260",
-    "name_fr": "Jean-François Champollion",
-    "name_en": "Jean-François Champollion",
-    "occupation_fr": "égyptologue",
-    "occupation_en": "Egyptologist",
-    "score": 86,
-    "lat": 48.8599567,
-    "lng": 2.3940664,
-    "wiki_fr": "Jean-François Champollion",
-    "wiki_en": "Jean-François Champollion",
-    "gender": "M"
+    "gender": "M",
+    "born": 1769,
+    "died": 1832,
+    "age": 62
   },
   {
     "id": "Q5738",
@@ -376,7 +460,10 @@
     "lng": 2.3929715,
     "wiki_fr": "Adolphe Thiers",
     "wiki_en": "Adolphe Thiers",
-    "gender": "M"
+    "gender": "M",
+    "born": 1797,
+    "died": 1877,
+    "age": 80
   },
   {
     "id": "Q188385",
@@ -389,7 +476,10 @@
     "lng": 2.399375,
     "wiki_fr": "Gertrude Stein",
     "wiki_en": "Gertrude Stein",
-    "gender": "F"
+    "gender": "F",
+    "born": 1874,
+    "died": 1946,
+    "age": 72
   },
   {
     "id": "Q148475",
@@ -402,7 +492,10 @@
     "lng": 2.394612,
     "wiki_fr": "Camille Corot",
     "wiki_en": "Jean-Baptiste-Camille Corot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1796,
+    "died": 1875,
+    "age": 78
   },
   {
     "id": "Q153185",
@@ -415,7 +508,10 @@
     "lng": 2.3946804,
     "wiki_fr": "Louis Joseph Gay-Lussac",
     "wiki_en": "Joseph Louis Gay-Lussac",
-    "gender": "M"
+    "gender": "M",
+    "born": 1778,
+    "died": 1850,
+    "age": 71
   },
   {
     "id": "Q152272",
@@ -428,7 +524,10 @@
     "lng": 2.3905665,
     "wiki_fr": "Georges Méliès",
     "wiki_en": "Georges Méliès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1861,
+    "died": 1938,
+    "age": 76
   },
   {
     "id": "Q34013",
@@ -441,7 +540,10 @@
     "lng": 2.390531,
     "wiki_fr": "Georges Seurat",
     "wiki_en": "Georges Seurat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1859,
+    "died": 1891,
+    "age": 31
   },
   {
     "id": "Q102804",
@@ -454,7 +556,10 @@
     "lng": 2.39361,
     "wiki_fr": "Henri Moissan",
     "wiki_en": "Henri Moissan",
-    "gender": "M"
+    "gender": "M",
+    "born": 1852,
+    "died": 1907,
+    "age": 54
   },
   {
     "id": "Q152176",
@@ -467,7 +572,10 @@
     "lng": 2.3998674,
     "wiki_fr": "Paul Éluard",
     "wiki_en": "Paul Éluard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1895,
+    "died": 1952,
+    "age": 56
   },
   {
     "id": "Q208230",
@@ -480,7 +588,10 @@
     "lng": 2.3935173,
     "wiki_fr": "Claude Bernard",
     "wiki_en": "Claude Bernard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1813,
+    "died": 1878,
+    "age": 64
   },
   {
     "id": "Q82934",
@@ -493,7 +604,10 @@
     "lng": 2.395642,
     "wiki_fr": "Claude-Henri de Rouvroy de Saint-Simon",
     "wiki_en": "Henri de Saint-Simon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1760,
+    "died": 1825,
+    "age": 64
   },
   {
     "id": "Q14524",
@@ -506,7 +620,10 @@
     "lng": 2.393057,
     "wiki_fr": "Charles Messier",
     "wiki_en": "Charles Messier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1730,
+    "died": 1817,
+    "age": 86
   },
   {
     "id": "Q47900",
@@ -520,6 +637,9 @@
     "wiki_fr": "Nestor Makhno",
     "wiki_en": "Nestor Makhno",
     "gender": "M",
+    "born": 1888,
+    "died": 1934,
+    "age": 45,
     "columbarium": true,
     "niche": "6685"
   },
@@ -534,7 +654,10 @@
     "lng": 2.3954894,
     "wiki_fr": "Simone Signoret",
     "wiki_en": "Simone Signoret",
-    "gender": "F"
+    "gender": "F",
+    "born": 1921,
+    "died": 1985,
+    "age": 64
   },
   {
     "id": "Q151173",
@@ -547,7 +670,10 @@
     "lng": 2.396672,
     "wiki_fr": "Joachim Murat",
     "wiki_en": "Joachim Murat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1767,
+    "died": 1815,
+    "age": 48
   },
   {
     "id": "Q106057",
@@ -560,7 +686,10 @@
     "lng": 2.3954894,
     "wiki_fr": "Yves Montand",
     "wiki_en": "Yves Montand",
-    "gender": "M"
+    "gender": "M",
+    "born": 1921,
+    "died": 1991,
+    "age": 70
   },
   {
     "id": "Q154353",
@@ -573,7 +702,10 @@
     "lng": 2.391114,
     "wiki_fr": "François Arago",
     "wiki_en": "François Arago",
-    "gender": "M"
+    "gender": "M",
+    "born": 1786,
+    "died": 1853,
+    "age": 67
   },
   {
     "id": "Q187241",
@@ -586,7 +718,10 @@
     "lng": 2.3936651,
     "wiki_fr": "Augustin Fresnel",
     "wiki_en": "Augustin-Jean Fresnel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1788,
+    "died": 1827,
+    "age": 39
   },
   {
     "id": "Q310791",
@@ -599,7 +734,10 @@
     "lng": 2.3930956,
     "wiki_fr": "Jules Michelet",
     "wiki_en": "Jules Michelet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1798,
+    "died": 1874,
+    "age": 75
   },
   {
     "id": "Q191305",
@@ -612,7 +750,10 @@
     "lng": 2.3931797,
     "wiki_fr": "Gérard de Nerval",
     "wiki_en": "Gérard de Nerval",
-    "gender": "M"
+    "gender": "M",
+    "born": 1808,
+    "died": 1855,
+    "age": 46
   },
   {
     "id": "Q154842",
@@ -626,6 +767,9 @@
     "wiki_fr": "Max Ernst",
     "wiki_en": "Max Ernst",
     "gender": "M",
+    "born": 1891,
+    "died": 1976,
+    "age": 84,
     "columbarium": true,
     "niche": "2102"
   },
@@ -640,7 +784,10 @@
     "lng": 2.392831,
     "wiki_fr": "Théodore Géricault",
     "wiki_en": "Théodore Géricault",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1824,
+    "age": 32
   },
   {
     "id": "Q185105",
@@ -653,7 +800,10 @@
     "lng": 2.394802,
     "wiki_fr": "Fernand Braudel",
     "wiki_en": "Fernand Braudel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1902,
+    "died": 1985,
+    "age": 83
   },
   {
     "id": "Q7103",
@@ -666,7 +816,10 @@
     "lng": 2.394212,
     "wiki_fr": "Sophie Germain",
     "wiki_en": "Sophie Germain",
-    "gender": "F"
+    "gender": "F",
+    "born": 1776,
+    "died": 1831,
+    "age": 55
   },
   {
     "id": "Q123089",
@@ -679,7 +832,10 @@
     "lng": 2.39547,
     "wiki_fr": "Benjamin Constant",
     "wiki_en": "Benjamin Constant",
-    "gender": "M"
+    "gender": "M",
+    "born": 1767,
+    "died": 1830,
+    "age": 63
   },
   {
     "id": "Q157056",
@@ -692,7 +848,10 @@
     "lng": 2.39429,
     "wiki_fr": "Samuel Hahnemann",
     "wiki_en": "Samuel Hahnemann",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1843,
+    "age": 88
   },
   {
     "id": "Q190772",
@@ -705,7 +864,10 @@
     "lng": 2.394513,
     "wiki_fr": "Siméon Denis Poisson",
     "wiki_en": "Siméon Denis Poisson",
-    "gender": "M"
+    "gender": "M",
+    "born": 1781,
+    "died": 1840,
+    "age": 58
   },
   {
     "id": "Q213526",
@@ -718,7 +880,10 @@
     "lng": 2.391264,
     "wiki_fr": "Édouard Daladier",
     "wiki_en": "Édouard Daladier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1884,
+    "died": 1970,
+    "age": 86
   },
   {
     "id": "Q187506",
@@ -731,7 +896,10 @@
     "lng": 2.3947104,
     "wiki_fr": "Honoré Daumier",
     "wiki_en": "Honoré Daumier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1808,
+    "died": 1879,
+    "age": 70
   },
   {
     "id": "Q294344",
@@ -744,7 +912,10 @@
     "lng": 2.3956111,
     "wiki_fr": "Emmanuel-Joseph Sieyès",
     "wiki_en": "Emmanuel Joseph Sieyès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1748,
+    "died": 1836,
+    "age": 88
   },
   {
     "id": "Q40116",
@@ -757,7 +928,10 @@
     "lng": 2.397037,
     "wiki_fr": "Nadar",
     "wiki_en": "Nadar",
-    "gender": "M"
+    "gender": "M",
+    "born": 1820,
+    "died": 1910,
+    "age": 89
   },
   {
     "id": "Q13513",
@@ -770,7 +944,10 @@
     "lng": 2.396543,
     "wiki_fr": "Jean-Baptiste Say",
     "wiki_en": "Jean-Baptiste Say",
-    "gender": "M"
+    "gender": "M",
+    "born": 1767,
+    "died": 1832,
+    "age": 65
   },
   {
     "id": "Q193257",
@@ -783,7 +960,10 @@
     "lng": 2.393517,
     "wiki_fr": "Jean-François Lyotard",
     "wiki_en": "Jean-François Lyotard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1924,
+    "died": 1998,
+    "age": 73
   },
   {
     "id": "Q209169",
@@ -796,7 +976,10 @@
     "lng": 2.3944261,
     "wiki_fr": "Ferdinand de Lesseps",
     "wiki_en": "Ferdinand de Lesseps",
-    "gender": "M"
+    "gender": "M",
+    "born": 1805,
+    "died": 1894,
+    "age": 89
   },
   {
     "id": "Q106443",
@@ -809,7 +992,10 @@
     "lng": 2.3936328,
     "wiki_fr": "Annie Girardot",
     "wiki_en": "Annie Girardot",
-    "gender": "F"
+    "gender": "F",
+    "born": 1931,
+    "died": 2011,
+    "age": 79
   },
   {
     "id": "Q157191",
@@ -822,7 +1008,10 @@
     "lng": 2.393314,
     "wiki_fr": "Marcel Marceau",
     "wiki_en": "Marcel Marceau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1923,
+    "died": 2007,
+    "age": 84
   },
   {
     "id": "Q324998",
@@ -835,7 +1024,10 @@
     "lng": 2.395947,
     "wiki_fr": "Pierre-Jean de Béranger",
     "wiki_en": "Pierre-Jean de Béranger",
-    "gender": "M"
+    "gender": "M",
+    "born": 1780,
+    "died": 1857,
+    "age": 76
   },
   {
     "id": "Q40756",
@@ -848,7 +1040,10 @@
     "lng": 2.396071,
     "wiki_fr": "Michel Ney",
     "wiki_en": "Michel Ney",
-    "gender": "M"
+    "gender": "M",
+    "born": 1769,
+    "died": 1815,
+    "age": 46
   },
   {
     "id": "Q212639",
@@ -861,7 +1056,10 @@
     "lng": 2.393196,
     "wiki_fr": "Maurice Merleau-Ponty",
     "wiki_en": "Maurice Merleau-Ponty",
-    "gender": "M"
+    "gender": "M",
+    "born": 1908,
+    "died": 1961,
+    "age": 53
   },
   {
     "id": "Q313027",
@@ -874,7 +1072,10 @@
     "lng": 2.395513,
     "wiki_fr": "Jean Anthelme Brillat-Savarin",
     "wiki_en": "Jean Anthelme Brillat-Savarin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1826,
+    "age": 70
   },
   {
     "id": "Q55375",
@@ -887,7 +1088,10 @@
     "lng": 2.3925299,
     "wiki_fr": "Claude Chabrol",
     "wiki_en": "Claude Chabrol",
-    "gender": "M"
+    "gender": "M",
+    "born": 1930,
+    "died": 2010,
+    "age": 80
   },
   {
     "id": "Q191798",
@@ -900,7 +1104,10 @@
     "lng": 2.391179,
     "wiki_fr": "Georges Eugène Haussmann",
     "wiki_en": "Georges-Eugène Haussmann",
-    "gender": "M"
+    "gender": "M",
+    "born": 1809,
+    "died": 1891,
+    "age": 81
   },
   {
     "id": "Q191408",
@@ -913,7 +1120,10 @@
     "lng": 2.3931041,
     "wiki_fr": "Francis Poulenc",
     "wiki_en": "Francis Poulenc",
-    "gender": "M"
+    "gender": "M",
+    "born": 1899,
+    "died": 1963,
+    "age": 64
   },
   {
     "id": "Q296076",
@@ -926,7 +1136,10 @@
     "lng": 2.391651,
     "wiki_fr": "Félix Faure",
     "wiki_en": "Félix Faure",
-    "gender": "M"
+    "gender": "M",
+    "born": 1841,
+    "died": 1899,
+    "age": 58
   },
   {
     "id": "Q312915",
@@ -939,7 +1152,10 @@
     "lng": 2.398056,
     "wiki_fr": "Eugène Pottier",
     "wiki_en": "Eugène Pottier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1816,
+    "died": 1887,
+    "age": 71
   },
   {
     "id": "Q361976",
@@ -952,7 +1168,10 @@
     "lng": 2.3928821,
     "wiki_fr": "Jacques-Henri Bernardin de Saint-Pierre",
     "wiki_en": "Jacques-Henri Bernardin de Saint-Pierre",
-    "gender": "M"
+    "gender": "M",
+    "born": 1737,
+    "died": 1814,
+    "age": 77
   },
   {
     "id": "Q213595",
@@ -965,7 +1184,10 @@
     "lng": 2.395280555,
     "wiki_fr": "Ludwig Börne",
     "wiki_en": "Ludwig Börne",
-    "gender": "M"
+    "gender": "M",
+    "born": 1786,
+    "died": 1837,
+    "age": 50
   },
   {
     "id": "Q232113",
@@ -978,7 +1200,10 @@
     "lng": 2.3941066,
     "wiki_fr": "Anna Karina",
     "wiki_en": "Anna Karina",
-    "gender": "F"
+    "gender": "F",
+    "born": 1940,
+    "died": 2019,
+    "age": 79
   },
   {
     "id": "Q313281",
@@ -991,7 +1216,10 @@
     "lng": 2.395558,
     "wiki_fr": "Michel Legrand",
     "wiki_en": "Michel Legrand",
-    "gender": "M"
+    "gender": "M",
+    "born": 1932,
+    "died": 2019,
+    "age": 86
   },
   {
     "id": "Q317152",
@@ -1004,7 +1232,10 @@
     "lng": 2.3999844,
     "wiki_fr": "Paul Lafargue",
     "wiki_en": "Paul Lafargue",
-    "gender": "M"
+    "gender": "M",
+    "born": 1842,
+    "died": 1911,
+    "age": 69
   },
   {
     "id": "Q157303",
@@ -1018,6 +1249,9 @@
     "wiki_fr": "Georges Perec",
     "wiki_en": "Georges Perec",
     "gender": "M",
+    "born": 1936,
+    "died": 1982,
+    "age": 45,
     "columbarium": true,
     "niche": "382",
     "approximate": true
@@ -1033,7 +1267,10 @@
     "lng": 2.398906,
     "wiki_fr": "Marie Taglioni",
     "wiki_en": "Marie Taglioni",
-    "gender": "F"
+    "gender": "F",
+    "born": 1804,
+    "died": 1884,
+    "age": 79
   },
   {
     "id": "Q20721",
@@ -1046,7 +1283,10 @@
     "lng": 2.3927539,
     "wiki_fr": "Luigi Cherubini",
     "wiki_en": "Luigi Cherubini",
-    "gender": "M"
+    "gender": "M",
+    "born": 1760,
+    "died": 1842,
+    "age": 81
   },
   {
     "id": "Q240643",
@@ -1059,7 +1299,10 @@
     "lng": 2.3943486,
     "wiki_fr": "Allan Kardec",
     "wiki_en": "Allan Kardec",
-    "gender": "M"
+    "gender": "M",
+    "born": 1804,
+    "died": 1869,
+    "age": 64
   },
   {
     "id": "Q295144",
@@ -1072,7 +1315,10 @@
     "lng": 2.392123,
     "wiki_fr": "Gustave Caillebotte",
     "wiki_en": "Gustave Caillebotte",
-    "gender": "M"
+    "gender": "M",
+    "born": 1848,
+    "died": 1894,
+    "age": 45
   },
   {
     "id": "Q497770",
@@ -1085,7 +1331,10 @@
     "lng": 2.3952214,
     "wiki_fr": "Gaspard Ulliel",
     "wiki_en": "Gaspard Ulliel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1984,
+    "died": 2022,
+    "age": 37
   },
   {
     "id": "Q309722",
@@ -1098,7 +1347,10 @@
     "lng": 2.396071,
     "wiki_fr": "Auguste Blanqui",
     "wiki_en": "Louis-Auguste Blanqui",
-    "gender": "M"
+    "gender": "M",
+    "born": 1805,
+    "died": 1881,
+    "age": 75
   },
   {
     "id": "Q315017",
@@ -1111,7 +1363,10 @@
     "lng": 2.395191,
     "wiki_fr": "Sadegh Hedayat",
     "wiki_en": "Sadegh Hedayat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1903,
+    "died": 1951,
+    "age": 48
   },
   {
     "id": "Q77177",
@@ -1124,7 +1379,10 @@
     "lng": 2.391822,
     "wiki_fr": "Georges Enesco",
     "wiki_en": "George Enescu",
-    "gender": "M"
+    "gender": "M",
+    "born": 1881,
+    "died": 1955,
+    "age": 73
   },
   {
     "id": "Q164425",
@@ -1137,7 +1395,10 @@
     "lng": 2.391053,
     "wiki_fr": "Jacques Hadamard",
     "wiki_en": "Jacques Hadamard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1865,
+    "died": 1963,
+    "age": 97
   },
   {
     "id": "Q168419",
@@ -1150,7 +1411,10 @@
     "lng": 2.392255,
     "wiki_fr": "Joseph Jérôme Lefrançois de Lalande",
     "wiki_en": "Jérôme Lalande",
-    "gender": "M"
+    "gender": "M",
+    "born": 1732,
+    "died": 1807,
+    "age": 74
   },
   {
     "id": "Q210960",
@@ -1164,6 +1428,9 @@
     "wiki_fr": "Gérard Debreu",
     "wiki_en": "Gérard Debreu",
     "gender": "M",
+    "born": 1921,
+    "died": 2004,
+    "age": 83,
     "columbarium": true,
     "niche": "8840",
     "approximate": true
@@ -1180,6 +1447,9 @@
     "wiki_fr": "Paul Dukas",
     "wiki_en": "Paul Dukas",
     "gender": "M",
+    "born": 1865,
+    "died": 1935,
+    "age": 69,
     "columbarium": true,
     "niche": "4938",
     "approximate": true
@@ -1195,7 +1465,10 @@
     "lng": 2.397015,
     "wiki_fr": "Léon Jouhaux",
     "wiki_en": "Léon Jouhaux",
-    "gender": "M"
+    "gender": "M",
+    "born": 1879,
+    "died": 1954,
+    "age": 74
   },
   {
     "id": "Q192428",
@@ -1208,7 +1481,10 @@
     "lng": 2.395061,
     "wiki_fr": "Étienne Geoffroy Saint-Hilaire",
     "wiki_en": "Étienne Geoffroy Saint-Hilaire",
-    "gender": "M"
+    "gender": "M",
+    "born": 1772,
+    "died": 1844,
+    "age": 72
   },
   {
     "id": "Q263201",
@@ -1221,7 +1497,10 @@
     "lng": 2.3976125,
     "wiki_fr": "Monique Wittig",
     "wiki_en": "Monique Wittig",
-    "gender": "F"
+    "gender": "F",
+    "born": 1935,
+    "died": 2003,
+    "age": 67
   },
   {
     "id": "Q319820",
@@ -1235,6 +1514,9 @@
     "wiki_fr": "Richard Wright (écrivain)",
     "wiki_en": "Richard Wright (author)",
     "gender": "M",
+    "born": 1908,
+    "died": 1960,
+    "age": 52,
     "columbarium": true,
     "niche": "848",
     "approximate": true
@@ -1250,7 +1532,10 @@
     "lng": 2.393778,
     "wiki_fr": "Rosa Bonheur",
     "wiki_en": "Rosa Bonheur",
-    "gender": "F"
+    "gender": "F",
+    "born": 1822,
+    "died": 1899,
+    "age": 77
   },
   {
     "id": "Q158778",
@@ -1263,7 +1548,10 @@
     "lng": 2.3964384,
     "wiki_fr": "Louis Nicolas Davout",
     "wiki_en": "Louis-Nicolas Davout",
-    "gender": "M"
+    "gender": "M",
+    "born": 1770,
+    "died": 1823,
+    "age": 53
   },
   {
     "id": "Q242609",
@@ -1276,7 +1564,10 @@
     "lng": 2.396586,
     "wiki_fr": "André Masséna",
     "wiki_en": "André Masséna",
-    "gender": "M"
+    "gender": "M",
+    "born": 1758,
+    "died": 1817,
+    "age": 58
   },
   {
     "id": "Q6050",
@@ -1289,7 +1580,10 @@
     "lng": 2.395706,
     "wiki_fr": "Anna de Noailles",
     "wiki_en": "Anna de Noailles",
-    "gender": "F"
+    "gender": "F",
+    "born": 1876,
+    "died": 1933,
+    "age": 56
   },
   {
     "id": "Q252357",
@@ -1302,7 +1596,10 @@
     "lng": 2.394642,
     "wiki_fr": "Charles-François Daubigny",
     "wiki_en": "Charles-François Daubigny",
-    "gender": "M"
+    "gender": "M",
+    "born": 1817,
+    "died": 1878,
+    "age": 61
   },
   {
     "id": "Q275003",
@@ -1315,7 +1612,10 @@
     "lng": 2.399096,
     "wiki_fr": "Alain (philosophe)",
     "wiki_en": "Alain (philosopher)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1868,
+    "died": 1951,
+    "age": 83
   },
   {
     "id": "Q333615",
@@ -1328,7 +1628,10 @@
     "lng": 2.391696,
     "wiki_fr": "Raymond Radiguet",
     "wiki_en": "Raymond Radiguet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1903,
+    "died": 1923,
+    "age": 20
   },
   {
     "id": "Q152793",
@@ -1341,7 +1644,10 @@
     "lng": 2.393977,
     "wiki_fr": "Karel Appel",
     "wiki_en": "Karel Appel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1921,
+    "died": 2006,
+    "age": 85
   },
   {
     "id": "Q271887",
@@ -1354,7 +1660,10 @@
     "lng": 2.392922,
     "wiki_fr": "Louis Barthou",
     "wiki_en": "Louis Barthou",
-    "gender": "M"
+    "gender": "M",
+    "born": 1862,
+    "died": 1934,
+    "age": 72
   },
   {
     "id": "Q312771",
@@ -1367,7 +1676,10 @@
     "lng": 2.396571,
     "wiki_fr": "Pierre-André Latreille",
     "wiki_en": "Pierre André Latreille",
-    "gender": "M"
+    "gender": "M",
+    "born": 1762,
+    "died": 1833,
+    "age": 70
   },
   {
     "id": "Q334983",
@@ -1380,7 +1692,10 @@
     "lng": 2.390428,
     "wiki_fr": "Jules Romains",
     "wiki_en": "Jules Romains",
-    "gender": "M"
+    "gender": "M",
+    "born": 1885,
+    "died": 1972,
+    "age": 86
   },
   {
     "id": "Q336010",
@@ -1393,7 +1708,10 @@
     "lng": 2.393243,
     "wiki_fr": "Charles Nodier",
     "wiki_en": "Charles Nodier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1780,
+    "died": 1844,
+    "age": 63
   },
   {
     "id": "Q445829",
@@ -1406,7 +1724,10 @@
     "lng": 2.3953347,
     "wiki_fr": "Manu Dibango",
     "wiki_en": "Manu Dibango",
-    "gender": "M"
+    "gender": "M",
+    "born": 1933,
+    "died": 2020,
+    "age": 86
   },
   {
     "id": "Q239807",
@@ -1419,7 +1740,10 @@
     "lng": 2.3934776,
     "wiki_fr": "Marie Laforêt",
     "wiki_en": "Marie Laforêt",
-    "gender": "F"
+    "gender": "F",
+    "born": 1939,
+    "died": 2019,
+    "age": 80
   },
   {
     "id": "Q315391",
@@ -1432,7 +1756,26 @@
     "lng": 2.392083333,
     "wiki_fr": "Étienne Louis Malus",
     "wiki_en": "Étienne-Louis Malus",
-    "gender": "M"
+    "gender": "M",
+    "born": 1775,
+    "died": 1812,
+    "age": 36
+  },
+  {
+    "id": "Q352465",
+    "name_fr": "Félix Guattari",
+    "name_en": "Félix Guattari",
+    "occupation_fr": "psychiatre, psychologue, psychanalyste, philosophe",
+    "occupation_en": "psychiatrist, psychologist, psychoanalyst, philosopher",
+    "score": 46,
+    "lat": 48.860718,
+    "lng": 2.395548,
+    "wiki_fr": "Félix Guattari",
+    "wiki_en": "Félix Guattari",
+    "gender": "M",
+    "born": 1930,
+    "died": 1992,
+    "age": 62
   },
   {
     "id": "Q355112",
@@ -1445,7 +1788,10 @@
     "lng": 2.391286,
     "wiki_fr": "Louis Blanc",
     "wiki_en": "Louis Blanc",
-    "gender": "M"
+    "gender": "M",
+    "born": 1811,
+    "died": 1882,
+    "age": 71
   },
   {
     "id": "Q5656",
@@ -1458,7 +1804,10 @@
     "lng": 2.391914,
     "wiki_fr": "Héloïse (abbesse)",
     "wiki_en": "Heloise",
-    "gender": "F"
+    "gender": "F",
+    "born": 1101,
+    "born_circa": true,
+    "died": 1164
   },
   {
     "id": "Q239823",
@@ -1471,20 +1820,10 @@
     "lng": 2.393278,
     "wiki_fr": "Chantal Akerman",
     "wiki_en": "Chantal Akerman",
-    "gender": "F"
-  },
-  {
-    "id": "Q352465",
-    "name_fr": "Félix Guattari",
-    "name_en": "Félix Guattari",
-    "occupation_fr": "psychiatre, psychologue, psychanalyste, philosophe",
-    "occupation_en": "psychiatrist, psychologist, psychoanalyst, philosopher",
-    "score": 45,
-    "lat": 48.860718,
-    "lng": 2.395548,
-    "wiki_fr": "Félix Guattari",
-    "wiki_en": "Félix Guattari",
-    "gender": "M"
+    "gender": "F",
+    "born": 1950,
+    "died": 2015,
+    "age": 65
   },
   {
     "id": "Q206244",
@@ -1498,6 +1837,9 @@
     "wiki_fr": "Stéphane Grappelli",
     "wiki_en": "Stéphane Grappelli",
     "gender": "M",
+    "born": 1908,
+    "died": 1997,
+    "age": 89,
     "columbarium": true,
     "niche": "417"
   },
@@ -1512,7 +1854,10 @@
     "lng": 2.397187,
     "wiki_fr": "Eugène Scribe",
     "wiki_en": "Eugène Scribe",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1861,
+    "age": 69
   },
   {
     "id": "Q333843",
@@ -1525,7 +1870,10 @@
     "lng": 2.395985,
     "wiki_fr": "Paul Barras",
     "wiki_en": "Paul Barras",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1829,
+    "age": 73
   },
   {
     "id": "Q361004",
@@ -1538,7 +1886,10 @@
     "lng": 2.396883,
     "wiki_fr": "Edmond About",
     "wiki_en": "Edmond François Valentin About",
-    "gender": "M"
+    "gender": "M",
+    "born": 1828,
+    "died": 1885,
+    "age": 56
   },
   {
     "id": "Q160433",
@@ -1551,7 +1902,10 @@
     "lng": 2.3949705,
     "wiki_fr": "Gilbert Bécaud",
     "wiki_en": "Gilbert Bécaud",
-    "gender": "M"
+    "gender": "M",
+    "born": 1927,
+    "died": 2001,
+    "age": 74
   },
   {
     "id": "Q233088",
@@ -1564,7 +1918,10 @@
     "lng": 2.397444,
     "wiki_fr": "Marie Laurencin",
     "wiki_en": "Marie Laurencin",
-    "gender": "F"
+    "gender": "F",
+    "born": 1883,
+    "died": 1956,
+    "age": 72
   },
   {
     "id": "Q293985",
@@ -1577,7 +1934,10 @@
     "lng": 2.397263,
     "wiki_fr": "Georges Moustaki",
     "wiki_en": "Georges Moustaki",
-    "gender": "M"
+    "gender": "M",
+    "born": 1934,
+    "died": 2013,
+    "age": 79
   },
   {
     "id": "Q313512",
@@ -1590,7 +1950,10 @@
     "lng": 2.394386,
     "wiki_fr": "Henri Navier",
     "wiki_en": "Claude-Louis Navier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1785,
+    "died": 1836,
+    "age": 51
   },
   {
     "id": "Q366057",
@@ -1603,7 +1966,10 @@
     "lng": 2.3946659,
     "wiki_fr": "Patrice Chéreau",
     "wiki_en": "Patrice Chéreau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1944,
+    "died": 2013,
+    "age": 68
   },
   {
     "id": "Q468334",
@@ -1616,7 +1982,10 @@
     "lng": 2.397861,
     "wiki_fr": "Jehangir Ratanji Dadabhai Tata",
     "wiki_en": "JRD Tata",
-    "gender": "M"
+    "gender": "M",
+    "born": 1904,
+    "died": 1993,
+    "age": 89
   },
   {
     "id": "Q13484",
@@ -1630,6 +1999,9 @@
     "wiki_fr": "Laurent Fignon",
     "wiki_en": "Laurent Fignon",
     "gender": "M",
+    "born": 1960,
+    "died": 2010,
+    "age": 50,
     "columbarium": true,
     "niche": "1445",
     "approximate": true
@@ -1645,7 +2017,10 @@
     "lng": 2.3998421,
     "wiki_fr": "Maurice Thorez",
     "wiki_en": "Maurice Thorez",
-    "gender": "M"
+    "gender": "M",
+    "born": 1900,
+    "died": 1964,
+    "age": 64
   },
   {
     "id": "Q77347",
@@ -1658,7 +2033,10 @@
     "lng": 2.3995924,
     "wiki_fr": "Gerda Taro",
     "wiki_en": "Gerda Taro",
-    "gender": "F"
+    "gender": "F",
+    "born": 1910,
+    "died": 1937,
+    "age": 26
   },
   {
     "id": "Q210962",
@@ -1671,7 +2049,10 @@
     "lng": 2.392994,
     "wiki_fr": "André Grétry",
     "wiki_en": "André Grétry",
-    "gender": "M"
+    "gender": "M",
+    "born": 1741,
+    "died": 1813,
+    "age": 72
   },
   {
     "id": "Q246517",
@@ -1684,7 +2065,10 @@
     "lng": 2.392222222,
     "wiki_fr": "Jean-Baptiste Joseph Delambre",
     "wiki_en": "Jean Baptiste Joseph Delambre",
-    "gender": "M"
+    "gender": "M",
+    "born": 1749,
+    "died": 1822,
+    "age": 72
   },
   {
     "id": "Q255315",
@@ -1697,7 +2081,10 @@
     "lng": 2.397153,
     "wiki_fr": "Élisa Deroche",
     "wiki_en": "Raymonde de Laroche",
-    "gender": "F"
+    "gender": "F",
+    "born": 1882,
+    "died": 1919,
+    "age": 36
   },
   {
     "id": "Q298784",
@@ -1710,7 +2097,10 @@
     "lng": 2.3963491,
     "wiki_fr": "Étienne Macdonald",
     "wiki_en": "Étienne Macdonald",
-    "gender": "M"
+    "gender": "M",
+    "born": 1765,
+    "died": 1840,
+    "age": 74
   },
   {
     "id": "Q326434",
@@ -1723,7 +2113,10 @@
     "lng": 2.3916025,
     "wiki_fr": "Thomas Couture",
     "wiki_en": "Thomas Couture",
-    "gender": "M"
+    "gender": "M",
+    "born": 1815,
+    "died": 1879,
+    "age": 63
   },
   {
     "id": "Q378240",
@@ -1736,7 +2129,10 @@
     "lng": 2.394766944,
     "wiki_fr": "Georges Rodenbach",
     "wiki_en": "Georges Rodenbach",
-    "gender": "M"
+    "gender": "M",
+    "born": 1855,
+    "died": 1898,
+    "age": 43
   },
   {
     "id": "Q126693",
@@ -1749,7 +2145,10 @@
     "lng": 2.3881365,
     "wiki_fr": "Yılmaz Güney",
     "wiki_en": "Yılmaz Güney",
-    "gender": "M"
+    "gender": "M",
+    "born": 1937,
+    "died": 1984,
+    "age": 47
   },
   {
     "id": "Q312757",
@@ -1762,7 +2161,10 @@
     "lng": 2.397256,
     "wiki_fr": "Juan Negrín",
     "wiki_en": "Juan Negrín",
-    "gender": "M"
+    "gender": "M",
+    "born": 1892,
+    "died": 1956,
+    "age": 64
   },
   {
     "id": "Q551597",
@@ -1775,7 +2177,10 @@
     "lng": 2.390342,
     "wiki_fr": "Jules Vallès",
     "wiki_en": "Jules Vallès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1832,
+    "died": 1885,
+    "age": 52
   },
   {
     "id": "Q55410",
@@ -1789,6 +2194,9 @@
     "wiki_fr": "Max Ophuls",
     "wiki_en": "Max Ophüls",
     "gender": "M",
+    "born": 1902,
+    "died": 1957,
+    "age": 54,
     "columbarium": true,
     "niche": "6219"
   },
@@ -1804,6 +2212,9 @@
     "wiki_fr": "František Kupka",
     "wiki_en": "František Kupka",
     "gender": "M",
+    "born": 1871,
+    "died": 1957,
+    "age": 85,
     "columbarium": true,
     "niche": "22696",
     "approximate": true
@@ -1819,7 +2230,10 @@
     "lng": 2.394912,
     "wiki_fr": "Alain Corneau",
     "wiki_en": "Alain Corneau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1943,
+    "died": 2010,
+    "age": 67
   },
   {
     "id": "Q315861",
@@ -1832,7 +2246,10 @@
     "lng": 2.394602,
     "wiki_fr": "Michel Adanson",
     "wiki_en": "Michel Adanson",
-    "gender": "M"
+    "gender": "M",
+    "born": 1727,
+    "died": 1806,
+    "age": 79
   },
   {
     "id": "Q334134",
@@ -1845,7 +2262,10 @@
     "lng": 2.399687,
     "wiki_fr": "Samir Amin",
     "wiki_en": "Samir Amin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1931,
+    "died": 2018,
+    "age": 86
   },
   {
     "id": "Q356933",
@@ -1858,7 +2278,10 @@
     "lng": 2.394711,
     "wiki_fr": "François Christophe Kellermann",
     "wiki_en": "François Christophe de Kellermann",
-    "gender": "M"
+    "gender": "M",
+    "born": 1735,
+    "died": 1820,
+    "age": 85
   },
   {
     "id": "Q711509",
@@ -1871,7 +2294,10 @@
     "lng": 2.392267,
     "wiki_fr": "Félix Savart",
     "wiki_en": "Félix Savart",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1841,
+    "age": 49
   },
   {
     "id": "Q235641",
@@ -1884,7 +2310,10 @@
     "lng": 2.3949378,
     "wiki_fr": "Marie Trintignant",
     "wiki_en": "Marie Trintignant",
-    "gender": "F"
+    "gender": "F",
+    "born": 1962,
+    "died": 2003,
+    "age": 41
   },
   {
     "id": "Q316515",
@@ -1897,7 +2326,10 @@
     "lng": 2.388896,
     "wiki_fr": "René Just Haüy",
     "wiki_en": "René Just Haüy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1743,
+    "died": 1822,
+    "age": 79
   },
   {
     "id": "Q316518",
@@ -1910,7 +2342,10 @@
     "lng": 2.396929,
     "wiki_fr": "Louis-Gabriel Suchet",
     "wiki_en": "Louis-Gabriel Suchet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1770,
+    "died": 1826,
+    "age": 55
   },
   {
     "id": "Q3528336",
@@ -1923,7 +2358,10 @@
     "lng": 2.396917,
     "wiki_fr": "Tignous",
     "wiki_en": "Tignous",
-    "gender": "M"
+    "gender": "M",
+    "born": 1957,
+    "died": 2015,
+    "age": 57
   },
   {
     "id": "Q312368",
@@ -1936,7 +2374,10 @@
     "lng": 2.39417,
     "wiki_fr": "Ernest Chausson",
     "wiki_en": "Ernest Chausson",
-    "gender": "M"
+    "gender": "M",
+    "born": 1855,
+    "died": 1899,
+    "age": 44
   },
   {
     "id": "Q213581",
@@ -1950,6 +2391,9 @@
     "wiki_fr": "Anatole Litvak",
     "wiki_en": "Anatole Litvak",
     "gender": "M",
+    "born": 1902,
+    "died": 1974,
+    "age": 72,
     "columbarium": true,
     "niche": "15994",
     "approximate": true
@@ -1965,7 +2409,10 @@
     "lng": 2.3916616,
     "wiki_fr": "Emmanuel de Grouchy",
     "wiki_en": "Emmanuel de Grouchy, marquis de Grouchy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1766,
+    "died": 1847,
+    "age": 80
   },
   {
     "id": "Q33528",
@@ -1978,7 +2425,10 @@
     "lng": 2.394375,
     "wiki_fr": "Anselme Gaëtan Desmarest",
     "wiki_en": "Anselme Gaëtan Desmarest",
-    "gender": "M"
+    "gender": "M",
+    "born": 1784,
+    "died": 1838,
+    "age": 54
   },
   {
     "id": "Q347652",
@@ -1991,7 +2441,10 @@
     "lng": 2.3961682,
     "wiki_fr": "Laurent de Gouvion-Saint-Cyr",
     "wiki_en": "Laurent de Gouvion Saint-Cyr",
-    "gender": "M"
+    "gender": "M",
+    "born": 1764,
+    "died": 1830,
+    "age": 65
   },
   {
     "id": "Q360312",
@@ -2004,7 +2457,10 @@
     "lng": 2.395492,
     "wiki_fr": "Antoine Parmentier",
     "wiki_en": "Antoine-Augustin Parmentier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1737,
+    "died": 1813,
+    "age": 76
   },
   {
     "id": "Q361305",
@@ -2017,7 +2473,10 @@
     "lng": 2.395148,
     "wiki_fr": "Claude Chappe",
     "wiki_en": "Claude Chappe",
-    "gender": "M"
+    "gender": "M",
+    "born": 1763,
+    "died": 1805,
+    "age": 41
   },
   {
     "id": "Q372750",
@@ -2030,7 +2489,10 @@
     "lng": 2.394392,
     "wiki_fr": "Claude-Victor Perrin",
     "wiki_en": "Claude-Victor Perrin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1764,
+    "died": 1841,
+    "age": 76
   },
   {
     "id": "Q382107",
@@ -2043,7 +2505,10 @@
     "lng": 2.3911073,
     "wiki_fr": "Louis Poinsot",
     "wiki_en": "Louis Poinsot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1777,
+    "died": 1859,
+    "age": 82
   },
   {
     "id": "Q442937",
@@ -2056,7 +2521,10 @@
     "lng": 2.3929096,
     "wiki_fr": "Alexandre Brongniart",
     "wiki_en": "Alexandre Brongniart",
-    "gender": "M"
+    "gender": "M",
+    "born": 1770,
+    "died": 1847,
+    "age": 77
   },
   {
     "id": "Q379699",
@@ -2070,6 +2538,9 @@
     "wiki_fr": "Jules Guesde",
     "wiki_en": "Jules Guesde",
     "gender": "M",
+    "born": 1845,
+    "died": 1922,
+    "age": 76,
     "columbarium": true,
     "niche": "6323"
   },
@@ -2084,7 +2555,10 @@
     "lng": 2.397316,
     "wiki_fr": "Georges Courteline",
     "wiki_en": "Georges Courteline",
-    "gender": "M"
+    "gender": "M",
+    "born": 1858,
+    "died": 1929,
+    "age": 71
   },
   {
     "id": "Q109875",
@@ -2097,7 +2571,10 @@
     "lng": 2.392912,
     "wiki_fr": "François-Adrien Boieldieu",
     "wiki_en": "François-Adrien Boieldieu",
-    "gender": "M"
+    "gender": "M",
+    "born": 1775,
+    "died": 1834,
+    "age": 58
   },
   {
     "id": "Q126961",
@@ -2110,7 +2587,10 @@
     "lng": 2.393139,
     "wiki_fr": "Casimir Delavigne",
     "wiki_en": "Casimir Delavigne",
-    "gender": "M"
+    "gender": "M",
+    "born": 1793,
+    "died": 1843,
+    "age": 50
   },
   {
     "id": "Q1398256",
@@ -2123,7 +2603,10 @@
     "lng": 2.393439,
     "wiki_fr": "Michel Blanc",
     "wiki_en": "Michel Blanc",
-    "gender": "M"
+    "gender": "M",
+    "born": 1952,
+    "died": 2024,
+    "age": 72
   },
   {
     "id": "Q15970956",
@@ -2137,6 +2620,9 @@
     "wiki_fr": "Philippe Honoré",
     "wiki_en": "Philippe Honoré (cartoonist)",
     "gender": "M",
+    "born": 1941,
+    "died": 2015,
+    "age": 73,
     "columbarium": true,
     "niche": "2894",
     "approximate": true
@@ -2153,6 +2639,9 @@
     "wiki_fr": "Loïe Fuller",
     "wiki_en": "Loie Fuller",
     "gender": "F",
+    "born": 1862,
+    "died": 1928,
+    "age": 65,
     "columbarium": true,
     "niche": "5382",
     "approximate": true
@@ -2168,7 +2657,10 @@
     "lng": 2.392327777,
     "wiki_fr": "Antoine Reicha",
     "wiki_en": "Anton Reicha",
-    "gender": "M"
+    "gender": "M",
+    "born": 1770,
+    "died": 1836,
+    "age": 66
   },
   {
     "id": "Q311663",
@@ -2181,7 +2673,10 @@
     "lng": 2.392834,
     "wiki_fr": "Gustave Charpentier",
     "wiki_en": "Gustave Charpentier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1860,
+    "died": 1956,
+    "age": 95
   },
   {
     "id": "Q317730",
@@ -2194,7 +2689,10 @@
     "lng": 2.398456,
     "wiki_fr": "Jean-Dominique Bauby",
     "wiki_en": "Jean-Dominique Bauby",
-    "gender": "M"
+    "gender": "M",
+    "born": 1952,
+    "died": 1997,
+    "age": 44
   },
   {
     "id": "Q318060",
@@ -2207,7 +2705,10 @@
     "lng": 2.3988923,
     "wiki_fr": "Henri Salvador",
     "wiki_en": "Henri Salvador",
-    "gender": "M"
+    "gender": "M",
+    "born": 1917,
+    "died": 2008,
+    "age": 90
   },
   {
     "id": "Q466093",
@@ -2220,7 +2721,10 @@
     "lng": 2.396944,
     "wiki_fr": "Volney",
     "wiki_en": "Constantin François Chassebœuf, comte de Volney",
-    "gender": "M"
+    "gender": "M",
+    "born": 1757,
+    "died": 1820,
+    "age": 63
   },
   {
     "id": "Q704417",
@@ -2233,7 +2737,26 @@
     "lng": 2.388896,
     "wiki_fr": "Valentin Haüy",
     "wiki_en": "Valentin Haüy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1745,
+    "died": 1822,
+    "age": 76
+  },
+  {
+    "id": "Q234166",
+    "name_fr": "Adelina Patti",
+    "name_en": "Adelina Patti",
+    "occupation_fr": "compositeur ou compositrice, artiste lyrique",
+    "occupation_en": "composer, opera singer",
+    "score": 33,
+    "lat": 48.860757,
+    "lng": 2.391804,
+    "wiki_fr": "Adelina Patti",
+    "wiki_en": "Adelina Patti",
+    "gender": "F",
+    "born": 1843,
+    "died": 1919,
+    "age": 76
   },
   {
     "id": "Q317155",
@@ -2246,7 +2769,10 @@
     "lng": 2.3928489,
     "wiki_fr": "Michel Petrucciani",
     "wiki_en": "Michel Petrucciani",
-    "gender": "M"
+    "gender": "M",
+    "born": 1962,
+    "died": 1999,
+    "age": 36
   },
   {
     "id": "Q446875",
@@ -2259,7 +2785,10 @@
     "lng": 2.392995,
     "wiki_fr": "Antoine-François Fourcroy",
     "wiki_en": "Antoine-François de Fourcroy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1809,
+    "age": 54
   },
   {
     "id": "Q468618",
@@ -2272,7 +2801,10 @@
     "lng": 2.3927356,
     "wiki_fr": "Dominique Vivant Denon",
     "wiki_en": "Vivant Denon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1747,
+    "died": 1825,
+    "age": 78
   },
   {
     "id": "Q83808",
@@ -2285,7 +2817,10 @@
     "lng": 2.396586,
     "wiki_fr": "François Joseph Lefebvre",
     "wiki_en": "François Joseph Lefebvre",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1820,
+    "age": 64
   },
   {
     "id": "Q179122",
@@ -2298,20 +2833,10 @@
     "lng": 2.39953,
     "wiki_fr": "Alice B. Toklas",
     "wiki_en": "Alice B. Toklas",
-    "gender": "F"
-  },
-  {
-    "id": "Q234166",
-    "name_fr": "Adelina Patti",
-    "name_en": "Adelina Patti",
-    "occupation_fr": "compositeur ou compositrice, artiste lyrique",
-    "occupation_en": "composer, opera singer",
-    "score": 32,
-    "lat": 48.860757,
-    "lng": 2.391804,
-    "wiki_fr": "Adelina Patti",
-    "wiki_en": "Adelina Patti",
-    "gender": "F"
+    "gender": "F",
+    "born": 1877,
+    "died": 1967,
+    "age": 89
   },
   {
     "id": "Q346779",
@@ -2325,6 +2850,9 @@
     "wiki_fr": "Kenny Clarke",
     "wiki_en": "Kenny Clarke",
     "gender": "M",
+    "born": 1914,
+    "died": 1985,
+    "age": 71,
     "columbarium": true,
     "approximate": true
   },
@@ -2339,7 +2867,10 @@
     "lng": 2.398147,
     "wiki_fr": "Yvette Guilbert",
     "wiki_en": "Yvette Guilbert",
-    "gender": "F"
+    "gender": "F",
+    "born": 1865,
+    "died": 1944,
+    "age": 79
   },
   {
     "id": "Q448953",
@@ -2352,7 +2883,10 @@
     "lng": 2.393179,
     "wiki_fr": "Hubertine Auclert",
     "wiki_en": "Hubertine Auclert",
-    "gender": "F"
+    "gender": "F",
+    "born": 1848,
+    "died": 1914,
+    "age": 65
   },
   {
     "id": "Q457705",
@@ -2365,7 +2899,10 @@
     "lng": 2.3935896,
     "wiki_fr": "Gisèle Halimi",
     "wiki_en": "Gisèle Halimi",
-    "gender": "F"
+    "gender": "F",
+    "born": 1927,
+    "died": 2020,
+    "age": 93
   },
   {
     "id": "Q503318",
@@ -2378,7 +2915,10 @@
     "lng": 2.398098222,
     "wiki_fr": "Jean-Baptiste Boussingault",
     "wiki_en": "Jean-Baptiste Boussingault",
-    "gender": "M"
+    "gender": "M",
+    "born": 1801,
+    "died": 1887,
+    "age": 86
   },
   {
     "id": "Q521190",
@@ -2391,7 +2931,10 @@
     "lng": 2.395018,
     "wiki_fr": "Isidore Geoffroy Saint-Hilaire",
     "wiki_en": "Isidore Geoffroy Saint-Hilaire",
-    "gender": "M"
+    "gender": "M",
+    "born": 1805,
+    "died": 1861,
+    "age": 55
   },
   {
     "id": "Q551638",
@@ -2404,7 +2947,10 @@
     "lng": 2.396074,
     "wiki_fr": "Pierre-Joseph Redouté",
     "wiki_en": "Pierre-Joseph Redouté",
-    "gender": "M"
+    "gender": "M",
+    "born": 1759,
+    "died": 1840,
+    "age": 80
   },
   {
     "id": "Q568386",
@@ -2417,7 +2963,10 @@
     "lng": 2.397014,
     "wiki_fr": "Alphonse Bertillon",
     "wiki_en": "Alphonse Bertillon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1853,
+    "died": 1914,
+    "age": 60
   },
   {
     "id": "Q981922",
@@ -2430,7 +2979,10 @@
     "lng": 2.392938888,
     "wiki_fr": "Jacques Delille",
     "wiki_en": "Jacques Delille",
-    "gender": "M"
+    "gender": "M",
+    "born": 1738,
+    "died": 1813,
+    "age": 74
   },
   {
     "id": "Q235605",
@@ -2443,7 +2995,10 @@
     "lng": 2.3985154,
     "wiki_fr": "Jeanne Hébuterne",
     "wiki_en": "Jeanne Hébuterne",
-    "gender": "F"
+    "gender": "F",
+    "born": 1898,
+    "died": 1920,
+    "age": 21
   },
   {
     "id": "Q259334",
@@ -2456,7 +3011,10 @@
     "lng": 2.3999874,
     "wiki_fr": "Laura Marx",
     "wiki_en": "Laura Marx",
-    "gender": "F"
+    "gender": "F",
+    "born": 1845,
+    "died": 1911,
+    "age": 66
   },
   {
     "id": "Q401893",
@@ -2469,7 +3027,10 @@
     "lng": 2.3916765,
     "wiki_fr": "Ahmet Kaya",
     "wiki_en": "Ahmet Kaya",
-    "gender": "M"
+    "gender": "M",
+    "born": 1957,
+    "died": 2000,
+    "age": 43
   },
   {
     "id": "Q544646",
@@ -2482,7 +3043,10 @@
     "lng": 2.39325,
     "wiki_fr": "Léon Cogniet",
     "wiki_en": "Léon Cogniet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1794,
+    "died": 1880,
+    "age": 86
   },
   {
     "id": "Q106544",
@@ -2495,7 +3059,10 @@
     "lng": 2.3892005,
     "wiki_fr": "Claude Brasseur",
     "wiki_en": "Claude Brasseur",
-    "gender": "M"
+    "gender": "M",
+    "born": 1936,
+    "died": 2020,
+    "age": 84
   },
   {
     "id": "Q123679",
@@ -2508,7 +3075,10 @@
     "lng": 2.393028,
     "wiki_fr": "Abraham Breguet",
     "wiki_en": "Abraham-Louis Breguet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1747,
+    "died": 1823,
+    "age": 76
   },
   {
     "id": "Q1369513",
@@ -2521,7 +3091,10 @@
     "lng": 2.393179,
     "wiki_fr": "Paul Gachet",
     "wiki_en": "Paul Gachet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1828,
+    "died": 1909,
+    "age": 80
   },
   {
     "id": "Q275011",
@@ -2535,6 +3108,9 @@
     "wiki_fr": "Émile Cohl",
     "wiki_en": "Émile Cohl",
     "gender": "M",
+    "born": 1857,
+    "died": 1938,
+    "age": 81,
     "columbarium": true,
     "niche": "24023",
     "approximate": true
@@ -2550,7 +3126,10 @@
     "lng": 2.3931405,
     "wiki_fr": "Ignace Joseph Pleyel",
     "wiki_en": "Ignaz Pleyel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1757,
+    "died": 1831,
+    "age": 74
   },
   {
     "id": "Q367973",
@@ -2563,7 +3142,10 @@
     "lng": 2.3925304,
     "wiki_fr": "Arman",
     "wiki_en": "Arman",
-    "gender": "M"
+    "gender": "M",
+    "born": 1928,
+    "died": 2005,
+    "age": 76
   },
   {
     "id": "Q449421",
@@ -2576,7 +3158,10 @@
     "lng": 2.392891,
     "wiki_fr": "Jean-Pierre Boyer (homme politique)",
     "wiki_en": "Jean-Pierre Boyer",
-    "gender": "M"
+    "gender": "M",
+    "born": 1776,
+    "died": 1850,
+    "age": 74
   },
   {
     "id": "Q453485",
@@ -2589,7 +3174,10 @@
     "lng": 2.397013,
     "wiki_fr": "Jean-Baptiste Regnault",
     "wiki_en": "Jean-Baptiste Regnault",
-    "gender": "M"
+    "gender": "M",
+    "born": 1754,
+    "died": 1829,
+    "age": 75
   },
   {
     "id": "Q462585",
@@ -2603,6 +3191,9 @@
     "wiki_fr": "Edmond Jabès",
     "wiki_en": "Edmond Jabès",
     "gender": "M",
+    "born": 1912,
+    "died": 1991,
+    "age": 78,
     "columbarium": true,
     "niche": "1971",
     "approximate": true
@@ -2618,7 +3209,10 @@
     "lng": 2.3982546,
     "wiki_fr": "Jean-Antoine Chaptal",
     "wiki_en": "Jean-Antoine Chaptal",
-    "gender": "M"
+    "gender": "M",
+    "born": 1756,
+    "died": 1832,
+    "age": 76
   },
   {
     "id": "Q2272870",
@@ -2631,7 +3225,10 @@
     "lng": 2.395316,
     "wiki_fr": "Idir",
     "wiki_en": "Idir (singer)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1945,
+    "died": 2020,
+    "age": 74
   },
   {
     "id": "Q247603",
@@ -2644,7 +3241,10 @@
     "lng": 2.397895,
     "wiki_fr": "Zénobe Gramme",
     "wiki_en": "Zénobe Gramme",
-    "gender": "M"
+    "gender": "M",
+    "born": 1826,
+    "died": 1901,
+    "age": 74
   },
   {
     "id": "Q265665",
@@ -2657,7 +3257,10 @@
     "lng": 2.394281,
     "wiki_fr": "Pierre Auguste Cot",
     "wiki_en": "Pierre Auguste Cot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1837,
+    "died": 1883,
+    "age": 46
   },
   {
     "id": "Q274251",
@@ -2670,7 +3273,10 @@
     "lng": 2.392423,
     "wiki_fr": "Édouard Branly",
     "wiki_en": "Édouard Branly",
-    "gender": "M"
+    "gender": "M",
+    "born": 1844,
+    "died": 1940,
+    "age": 95
   },
   {
     "id": "Q290045",
@@ -2683,7 +3289,10 @@
     "lng": 2.396457,
     "wiki_fr": "Jean-Jacques-Régis de Cambacérès",
     "wiki_en": "Jean-Jacques-Régis de Cambacérès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1753,
+    "died": 1824,
+    "age": 70
   },
   {
     "id": "Q432938",
@@ -2696,7 +3305,10 @@
     "lng": 2.395263,
     "wiki_fr": "Reynaldo Hahn",
     "wiki_en": "Reynaldo Hahn",
-    "gender": "M"
+    "gender": "M",
+    "born": 1874,
+    "died": 1947,
+    "age": 72
   },
   {
     "id": "Q462662",
@@ -2709,7 +3321,10 @@
     "lng": 2.3984,
     "wiki_fr": "Raymond Roussel",
     "wiki_en": "Raymond Roussel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1877,
+    "died": 1933,
+    "age": 56
   },
   {
     "id": "Q471311",
@@ -2722,7 +3337,10 @@
     "lng": 2.390144,
     "wiki_fr": "Charles Floquet",
     "wiki_en": "Charles Floquet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1828,
+    "died": 1896,
+    "age": 67
   },
   {
     "id": "Q5233",
@@ -2735,7 +3353,10 @@
     "lng": 2.392438888,
     "wiki_fr": "François Édouard Picot",
     "wiki_en": "François-Édouard Picot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1786,
+    "died": 1868,
+    "age": 81
   },
   {
     "id": "Q665957",
@@ -2748,7 +3369,10 @@
     "lng": 2.394783,
     "wiki_fr": "Jacques Laffitte",
     "wiki_en": "Jacques Laffitte",
-    "gender": "M"
+    "gender": "M",
+    "born": 1767,
+    "died": 1844,
+    "age": 76
   },
   {
     "id": "Q679098",
@@ -2761,7 +3385,10 @@
     "lng": 2.3967765,
     "wiki_fr": "Guillaume Dupuytren",
     "wiki_en": "Guillaume Dupuytren",
-    "gender": "M"
+    "gender": "M",
+    "born": 1777,
+    "died": 1835,
+    "age": 57
   },
   {
     "id": "Q715909",
@@ -2774,7 +3401,10 @@
     "lng": 2.394572,
     "wiki_fr": "Louis-Léopold Boilly",
     "wiki_en": "Louis-Léopold Boilly",
-    "gender": "M"
+    "gender": "M",
+    "born": 1761,
+    "died": 1845,
+    "age": 83
   },
   {
     "id": "Q862473",
@@ -2787,7 +3417,10 @@
     "lng": 2.3940462,
     "wiki_fr": "Thierry Mugler",
     "wiki_en": "Thierry Mugler",
-    "gender": "M"
+    "gender": "M",
+    "born": 1945,
+    "died": 2022,
+    "age": 76
   },
   {
     "id": "Q290345",
@@ -2800,7 +3433,10 @@
     "lng": 2.389536,
     "wiki_fr": "Patachou",
     "wiki_en": "Patachou",
-    "gender": "F"
+    "gender": "F",
+    "born": 1918,
+    "died": 2015,
+    "age": 96
   },
   {
     "id": "Q432101",
@@ -2814,6 +3450,9 @@
     "wiki_fr": "Félix Fénéon",
     "wiki_en": "Félix Fénéon",
     "gender": "M",
+    "born": 1861,
+    "died": 1944,
+    "age": 82,
     "columbarium": true,
     "niche": "1597",
     "approximate": true
@@ -2830,6 +3469,9 @@
     "wiki_fr": "Suzanne Flon",
     "wiki_en": "Suzanne Flon",
     "gender": "F",
+    "born": 1918,
+    "died": 2005,
+    "age": 87,
     "columbarium": true,
     "approximate": true
   },
@@ -2844,7 +3486,10 @@
     "lng": 2.39802,
     "wiki_fr": "Papus",
     "wiki_en": "Gérard Encausse",
-    "gender": "M"
+    "gender": "M",
+    "born": 1865,
+    "died": 1916,
+    "age": 51
   },
   {
     "id": "Q715195",
@@ -2858,6 +3503,9 @@
     "wiki_fr": "Voline",
     "wiki_en": "Volin",
     "gender": "M",
+    "born": 1882,
+    "died": 1945,
+    "age": 63,
     "columbarium": true,
     "niche": "4024"
   },
@@ -2872,7 +3520,10 @@
     "lng": 2.393225,
     "wiki_fr": "Henri Gervex",
     "wiki_en": "Henri Gervex",
-    "gender": "M"
+    "gender": "M",
+    "born": 1852,
+    "died": 1929,
+    "age": 76
   },
   {
     "id": "Q1523434",
@@ -2885,7 +3536,10 @@
     "lng": 2.392349,
     "wiki_fr": "Maurice Tourneur",
     "wiki_en": "Maurice Tourneur",
-    "gender": "M"
+    "gender": "M",
+    "born": 1876,
+    "died": 1961,
+    "age": 85
   },
   {
     "id": "Q239432",
@@ -2898,7 +3552,10 @@
     "lng": 2.394096,
     "wiki_fr": "Jane Avril",
     "wiki_en": "Jane Avril",
-    "gender": "F"
+    "gender": "F",
+    "born": 1868,
+    "died": 1943,
+    "age": 74
   },
   {
     "id": "Q267985",
@@ -2911,7 +3568,10 @@
     "lng": 2.391114,
     "wiki_fr": "Rachel Félix",
     "wiki_en": "Rachel Félix",
-    "gender": "F"
+    "gender": "F",
+    "born": 1821,
+    "died": 1858,
+    "age": 36
   },
   {
     "id": "Q380045",
@@ -2924,7 +3584,10 @@
     "lng": 2.3933651,
     "wiki_fr": "Alain Bashung",
     "wiki_en": "Alain Bashung",
-    "gender": "M"
+    "gender": "M",
+    "born": 1947,
+    "died": 2009,
+    "age": 61
   },
   {
     "id": "Q390367",
@@ -2937,7 +3600,10 @@
     "lng": 2.3901592,
     "wiki_fr": "Adolphe Alphand",
     "wiki_en": "Adolphe Alphand",
-    "gender": "M"
+    "gender": "M",
+    "born": 1817,
+    "died": 1891,
+    "age": 74
   },
   {
     "id": "Q435375",
@@ -2950,7 +3616,10 @@
     "lng": 2.389922,
     "wiki_fr": "Alexandre Colonna Walewski",
     "wiki_en": "Alexandre Colonna-Walewski",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1868,
+    "age": 58
   },
   {
     "id": "Q451608",
@@ -2963,7 +3632,10 @@
     "lng": 2.391845,
     "wiki_fr": "Gaspard de Prony",
     "wiki_en": "Gaspard de Prony",
-    "gender": "M"
+    "gender": "M",
+    "born": 1755,
+    "died": 1839,
+    "age": 84
   },
   {
     "id": "Q453187",
@@ -2976,7 +3648,10 @@
     "lng": 2.392947,
     "wiki_fr": "Marie-Gabrielle Capet",
     "wiki_en": "Marie-Gabrielle Capet",
-    "gender": "F"
+    "gender": "F",
+    "born": 1761,
+    "died": 1818,
+    "age": 57
   },
   {
     "id": "Q466224",
@@ -2989,7 +3664,10 @@
     "lng": 2.397485,
     "wiki_fr": "Félix Ziem",
     "wiki_en": "Félix Ziem",
-    "gender": "M"
+    "gender": "M",
+    "born": 1821,
+    "died": 1911,
+    "age": 90
   },
   {
     "id": "Q602644",
@@ -3002,7 +3680,10 @@
     "lng": 2.397201,
     "wiki_fr": "Odilon Barrot",
     "wiki_en": "Odilon Barrot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1873,
+    "age": 82
   },
   {
     "id": "Q708359",
@@ -3015,7 +3696,10 @@
     "lng": 2.393369,
     "wiki_fr": "Pierre Tirard",
     "wiki_en": "Pierre Tirard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1827,
+    "died": 1893,
+    "age": 66
   },
   {
     "id": "Q945890",
@@ -3028,7 +3712,10 @@
     "lng": 2.3892005,
     "wiki_fr": "Pierre Brasseur",
     "wiki_en": "Pierre Brasseur",
-    "gender": "M"
+    "gender": "M",
+    "born": 1905,
+    "died": 1972,
+    "age": 66
   },
   {
     "id": "Q972386",
@@ -3041,7 +3728,10 @@
     "lng": 2.3940392,
     "wiki_fr": "Michel Delpech",
     "wiki_en": "Michel Delpech",
-    "gender": "M"
+    "gender": "M",
+    "born": 1946,
+    "died": 2016,
+    "age": 69
   },
   {
     "id": "Q171742",
@@ -3054,7 +3744,10 @@
     "lng": 2.398643,
     "wiki_fr": "Pierre Levegh",
     "wiki_en": "Pierre Levegh",
-    "gender": "M"
+    "gender": "M",
+    "born": 1905,
+    "died": 1955,
+    "age": 49
   },
   {
     "id": "Q198621",
@@ -3067,7 +3760,10 @@
     "lng": 2.398129,
     "wiki_fr": "Alfred Capus",
     "wiki_en": "Alfred Capus",
-    "gender": "M"
+    "gender": "M",
+    "born": 1857,
+    "died": 1922,
+    "age": 64
   },
   {
     "id": "Q274297",
@@ -3080,7 +3776,10 @@
     "lng": 2.398778,
     "wiki_fr": "Édouard Drumont",
     "wiki_en": "Édouard Drumont",
-    "gender": "M"
+    "gender": "M",
+    "born": 1844,
+    "died": 1917,
+    "age": 72
   },
   {
     "id": "Q284683",
@@ -3093,7 +3792,10 @@
     "lng": 2.3936438,
     "wiki_fr": "Casimir Perier",
     "wiki_en": "Casimir Pierre Périer",
-    "gender": "M"
+    "gender": "M",
+    "born": 1777,
+    "died": 1832,
+    "age": 54
   },
   {
     "id": "Q377790",
@@ -3106,7 +3808,10 @@
     "lng": 2.3997982,
     "wiki_fr": "Jacques Duclos",
     "wiki_en": "Jacques Duclos",
-    "gender": "M"
+    "gender": "M",
+    "born": 1896,
+    "died": 1975,
+    "age": 78
   },
   {
     "id": "Q393983",
@@ -3119,7 +3824,10 @@
     "lng": 2.392789,
     "wiki_fr": "François-Joseph Talma",
     "wiki_en": "François-Joseph Talma",
-    "gender": "M"
+    "gender": "M",
+    "born": 1763,
+    "died": 1826,
+    "age": 63
   },
   {
     "id": "Q719663",
@@ -3132,7 +3840,10 @@
     "lng": 2.393028,
     "wiki_fr": "Louis Charles Breguet",
     "wiki_en": "Louis Charles Breguet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1880,
+    "died": 1955,
+    "age": 75
   },
   {
     "id": "Q733174",
@@ -3146,6 +3857,9 @@
     "wiki_fr": "Léon Werth",
     "wiki_en": "Léon Werth",
     "gender": "M",
+    "born": 1878,
+    "died": 1955,
+    "age": 77,
     "columbarium": true,
     "niche": "5930",
     "approximate": true
@@ -3161,7 +3875,10 @@
     "lng": 2.3945834,
     "wiki_fr": "François Étienne Kellermann",
     "wiki_en": "François Étienne de Kellermann",
-    "gender": "M"
+    "gender": "M",
+    "born": 1770,
+    "died": 1835,
+    "age": 64
   },
   {
     "id": "Q2427436",
@@ -3174,7 +3891,10 @@
     "lng": 2.397179,
     "wiki_fr": "Édouard Pailleron",
     "wiki_en": "Édouard Pailleron",
-    "gender": "M"
+    "gender": "M",
+    "born": 1829,
+    "died": 1899,
+    "age": 69
   },
   {
     "id": "Q276035",
@@ -3187,7 +3907,10 @@
     "lng": 2.395722,
     "wiki_fr": "Virginia de Castiglione",
     "wiki_en": "Virginia Oldoini, Countess of Castiglione",
-    "gender": "F"
+    "gender": "F",
+    "born": 1837,
+    "died": 1899,
+    "age": 62
   },
   {
     "id": "Q451637",
@@ -3200,7 +3923,10 @@
     "lng": 2.391626,
     "wiki_fr": "Christine Pascal",
     "wiki_en": "Christine Pascal",
-    "gender": "F"
+    "gender": "F",
+    "born": 1953,
+    "died": 1996,
+    "age": 42
   },
   {
     "id": "Q471302",
@@ -3213,7 +3939,10 @@
     "lng": 2.393,
     "wiki_fr": "Ernest Courtot de Cissey",
     "wiki_en": "Ernest Courtot de Cissey",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1882,
+    "age": 71
   },
   {
     "id": "Q607495",
@@ -3226,7 +3955,10 @@
     "lng": 2.3928805,
     "wiki_fr": "Giuseppe De Nittis",
     "wiki_en": "Giuseppe De Nittis",
-    "gender": "M"
+    "gender": "M",
+    "born": 1846,
+    "died": 1884,
+    "age": 38
   },
   {
     "id": "Q691340",
@@ -3240,6 +3972,9 @@
     "wiki_fr": "Arnaud Denjoy",
     "wiki_en": "Arnaud Denjoy",
     "gender": "M",
+    "born": 1884,
+    "died": 1974,
+    "age": 90,
     "columbarium": true,
     "approximate": true
   },
@@ -3254,7 +3989,10 @@
     "lng": 2.39356,
     "wiki_fr": "Charles-François Lebrun",
     "wiki_en": "Charles-François Lebrun",
-    "gender": "M"
+    "gender": "M",
+    "born": 1739,
+    "died": 1824,
+    "age": 85
   },
   {
     "id": "Q979086",
@@ -3267,7 +4005,10 @@
     "lng": 2.392054,
     "wiki_fr": "Joseph Vendryes",
     "wiki_en": "Joseph Vendryes",
-    "gender": "M"
+    "gender": "M",
+    "born": 1875,
+    "died": 1960,
+    "age": 85
   },
   {
     "id": "Q1921492",
@@ -3280,7 +4021,10 @@
     "lng": 2.397579,
     "wiki_fr": "Robert Planquette",
     "wiki_en": "Robert Planquette",
-    "gender": "M"
+    "gender": "M",
+    "born": 1848,
+    "died": 1903,
+    "age": 54
   },
   {
     "id": "Q286475",
@@ -3293,7 +4037,10 @@
     "lng": 2.3931495,
     "wiki_fr": "Émile Souvestre",
     "wiki_en": "Émile Souvestre",
-    "gender": "M"
+    "gender": "M",
+    "born": 1806,
+    "died": 1854,
+    "age": 48
   },
   {
     "id": "Q374912",
@@ -3306,7 +4053,10 @@
     "lng": 2.3938,
     "wiki_fr": "Roger Planchon",
     "wiki_en": "Roger Planchon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1931,
+    "died": 2009,
+    "age": 77
   },
   {
     "id": "Q47210",
@@ -3319,7 +4069,10 @@
     "lng": 2.389607,
     "wiki_fr": "Arthur Morin",
     "wiki_en": "Arthur Morin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1795,
+    "died": 1880,
+    "age": 84
   },
   {
     "id": "Q714788",
@@ -3332,7 +4085,10 @@
     "lng": 2.3966168,
     "wiki_fr": "Victor Noir",
     "wiki_en": "Victor Noir",
-    "gender": "M"
+    "gender": "M",
+    "born": 1848,
+    "died": 1870,
+    "age": 21
   },
   {
     "id": "Q766768",
@@ -3345,7 +4101,10 @@
     "lng": 2.3925,
     "wiki_fr": "Auguste Maquet",
     "wiki_en": "Auguste Maquet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1813,
+    "died": 1888,
+    "age": 74
   },
   {
     "id": "Q931980",
@@ -3358,7 +4117,10 @@
     "lng": 2.39295,
     "wiki_fr": "Évariste de Parny",
     "wiki_en": "Évariste de Parny",
-    "gender": "M"
+    "gender": "M",
+    "born": 1753,
+    "died": 1814,
+    "age": 61
   },
   {
     "id": "Q974271",
@@ -3371,7 +4133,10 @@
     "lng": 2.393028,
     "wiki_fr": "Louis Clément François Breguet",
     "wiki_en": "Louis Clément François Breguet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1804,
+    "died": 1883,
+    "age": 78
   },
   {
     "id": "Q1290386",
@@ -3384,7 +4149,10 @@
     "lng": 2.39725,
     "wiki_fr": "Eduard Wiiralt",
     "wiki_en": "Eduard Wiiralt",
-    "gender": "M"
+    "gender": "M",
+    "born": 1898,
+    "died": 1954,
+    "age": 55
   },
   {
     "id": "Q1339711",
@@ -3397,7 +4165,10 @@
     "lng": 2.393578,
     "wiki_fr": "Jacques Higelin",
     "wiki_en": "Jacques Higelin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1940,
+    "died": 2018,
+    "age": 77
   },
   {
     "id": "Q151126",
@@ -3410,7 +4181,10 @@
     "lng": 2.3906,
     "wiki_fr": "Jehanne d'Alcy",
     "wiki_en": "Jehanne d'Alcy",
-    "gender": "F"
+    "gender": "F",
+    "born": 1865,
+    "died": 1956,
+    "age": 91
   },
   {
     "id": "Q434365",
@@ -3423,7 +4197,10 @@
     "lng": 2.393778,
     "wiki_fr": "Anna Klumpke",
     "wiki_en": "Anna Elizabeth Klumpke",
-    "gender": "F"
+    "gender": "F",
+    "born": 1856,
+    "died": 1942,
+    "age": 85
   },
   {
     "id": "Q579712",
@@ -3436,7 +4213,10 @@
     "lng": 2.395568,
     "wiki_fr": "Jean Rollin",
     "wiki_en": "Jean Rollin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1938,
+    "died": 2010,
+    "age": 72
   },
   {
     "id": "Q708709",
@@ -3449,7 +4229,10 @@
     "lng": 2.392873,
     "wiki_fr": "Sébastien Érard",
     "wiki_en": "Sébastien Érard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1752,
+    "died": 1831,
+    "age": 79
   },
   {
     "id": "Q710199",
@@ -3462,7 +4245,10 @@
     "lng": 2.396005,
     "wiki_fr": "Stephen Heller",
     "wiki_en": "Stephen Heller",
-    "gender": "M"
+    "gender": "M",
+    "born": 1813,
+    "died": 1888,
+    "age": 74
   },
   {
     "id": "Q1382212",
@@ -3475,7 +4261,10 @@
     "lng": 2.3934236,
     "wiki_fr": "Yves Coppens",
     "wiki_en": "Yves Coppens",
-    "gender": "M"
+    "gender": "M",
+    "born": 1934,
+    "died": 2022,
+    "age": 87
   },
   {
     "id": "Q1393443",
@@ -3488,7 +4277,10 @@
     "lng": 2.394262,
     "wiki_fr": "Robert de Flers",
     "wiki_en": "Robert de Flers",
-    "gender": "M"
+    "gender": "M",
+    "born": 1872,
+    "died": 1927,
+    "age": 54
   },
   {
     "id": "Q1398227",
@@ -3501,7 +4293,10 @@
     "lng": 2.391542,
     "wiki_fr": "Jules Brunet",
     "wiki_en": "Jules Brunet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1838,
+    "died": 1911,
+    "age": 73
   },
   {
     "id": "Q2140000",
@@ -3514,7 +4309,10 @@
     "lng": 2.3921914,
     "wiki_fr": "Alexandre Falguière",
     "wiki_en": "Alexandre Falguière",
-    "gender": "M"
+    "gender": "M",
+    "born": 1831,
+    "died": 1900,
+    "age": 68
   },
   {
     "id": "Q262106",
@@ -3527,7 +4325,10 @@
     "lng": 2.390469,
     "wiki_fr": "Marie-Anne Lenormand",
     "wiki_en": "Marie Anne Lenormand",
-    "gender": "F"
+    "gender": "F",
+    "born": 1772,
+    "died": 1843,
+    "age": 71
   },
   {
     "id": "Q2659138",
@@ -3540,7 +4341,10 @@
     "lng": 2.393176,
     "wiki_fr": "Philippe Hériat",
     "wiki_en": "Philippe Hériat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1898,
+    "died": 1971,
+    "age": 73
   },
   {
     "id": "Q269130",
@@ -3553,7 +4357,10 @@
     "lng": 2.390039,
     "wiki_fr": "Marietta Alboni",
     "wiki_en": "Marietta Alboni",
-    "gender": "F"
+    "gender": "F",
+    "born": 1826,
+    "died": 1894,
+    "age": 68
   },
   {
     "id": "Q284702",
@@ -3566,7 +4373,10 @@
     "lng": 2.3929544,
     "wiki_fr": "Ginette Neveu",
     "wiki_en": "Ginette Neveu",
-    "gender": "F"
+    "gender": "F",
+    "born": 1919,
+    "died": 1949,
+    "age": 30
   },
   {
     "id": "Q362639",
@@ -3579,7 +4389,10 @@
     "lng": 2.393086,
     "wiki_fr": "Ferdinand Hérold (compositeur)",
     "wiki_en": "Ferdinand Hérold",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1833,
+    "age": 41
   },
   {
     "id": "Q432730",
@@ -3593,6 +4406,9 @@
     "wiki_fr": "Daniel Bensaïd",
     "wiki_en": "Daniel Bensaïd",
     "gender": "M",
+    "born": 1946,
+    "died": 2010,
+    "age": 63,
     "columbarium": true,
     "niche": "21852",
     "approximate": true
@@ -3608,7 +4424,10 @@
     "lng": 2.394975,
     "wiki_fr": "Adrien Proust",
     "wiki_en": "Adrien Proust",
-    "gender": "M"
+    "gender": "M",
+    "born": 1834,
+    "died": 1903,
+    "age": 69
   },
   {
     "id": "Q553952",
@@ -3622,6 +4441,9 @@
     "wiki_fr": "Wols",
     "wiki_en": "Wols",
     "gender": "M",
+    "born": 1913,
+    "died": 1951,
+    "age": 38,
     "columbarium": true,
     "niche": "21058",
     "approximate": true
@@ -3637,7 +4459,10 @@
     "lng": 2.393488,
     "wiki_fr": "Charles Delescluze",
     "wiki_en": "Louis Charles Delescluze",
-    "gender": "M"
+    "gender": "M",
+    "born": 1809,
+    "died": 1871,
+    "age": 61
   },
   {
     "id": "Q736805",
@@ -3650,7 +4475,10 @@
     "lng": 2.392411,
     "wiki_fr": "Nicolas Isouard",
     "wiki_en": "Nicolas Isouard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1773,
+    "died": 1818,
+    "age": 44
   },
   {
     "id": "Q911575",
@@ -3663,7 +4491,10 @@
     "lng": 2.391521,
     "wiki_fr": "Paul Baudry",
     "wiki_en": "Paul-Jacques-Aimé Baudry",
-    "gender": "M"
+    "gender": "M",
+    "born": 1828,
+    "died": 1886,
+    "age": 57
   },
   {
     "id": "Q964160",
@@ -3676,7 +4507,10 @@
     "lng": 2.390492,
     "wiki_fr": "Pierre Flourens",
     "wiki_en": "Jean Pierre Flourens",
-    "gender": "M"
+    "gender": "M",
+    "born": 1794,
+    "died": 1867,
+    "age": 73
   },
   {
     "id": "Q981928",
@@ -3689,7 +4523,10 @@
     "lng": 2.392939,
     "wiki_fr": "Jean-François de Saint-Lambert",
     "wiki_en": "Jean François de Saint-Lambert",
-    "gender": "M"
+    "gender": "M",
+    "born": 1716,
+    "died": 1803,
+    "age": 86
   },
   {
     "id": "Q1340801",
@@ -3702,7 +4539,10 @@
     "lng": 2.395211,
     "wiki_fr": "Jean-Joseph Mounier",
     "wiki_en": "Jean Joseph Mounier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1758,
+    "died": 1806,
+    "age": 47
   },
   {
     "id": "Q1382222",
@@ -3715,7 +4555,10 @@
     "lng": 2.391565,
     "wiki_fr": "Alexandre Ledru-Rollin",
     "wiki_en": "Alexandre Auguste Ledru-Rollin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1807,
+    "died": 1874,
+    "age": 67
   },
   {
     "id": "Q1391982",
@@ -3728,7 +4571,10 @@
     "lng": 2.3979632,
     "wiki_fr": "Robert Ross (journaliste)",
     "wiki_en": "Robbie Ross",
-    "gender": "M"
+    "gender": "M",
+    "born": 1869,
+    "died": 1918,
+    "age": 49
   },
   {
     "id": "Q1677931",
@@ -3741,7 +4587,10 @@
     "lng": 2.399267,
     "wiki_fr": "Jacques Canetti",
     "wiki_en": "Jacques Canetti",
-    "gender": "M"
+    "gender": "M",
+    "born": 1909,
+    "died": 1997,
+    "age": 88
   },
   {
     "id": "Q445703",
@@ -3754,7 +4603,10 @@
     "lng": 2.397108,
     "wiki_fr": "Consuelo de Saint-Exupéry",
     "wiki_en": "Consuelo de Saint-Exupéry",
-    "gender": "F"
+    "gender": "F",
+    "born": 1901,
+    "died": 1979,
+    "age": 78
   },
   {
     "id": "Q465386",
@@ -3767,7 +4619,10 @@
     "lng": 2.400025,
     "wiki_fr": "Jean Longuet",
     "wiki_en": "Jean Longuet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1876,
+    "died": 1938,
+    "age": 62
   },
   {
     "id": "Q636357",
@@ -3780,7 +4635,10 @@
     "lng": 2.390558,
     "wiki_fr": "Jean de Brunhoff",
     "wiki_en": "Jean de Brunhoff",
-    "gender": "M"
+    "gender": "M",
+    "born": 1899,
+    "died": 1937,
+    "age": 37
   },
   {
     "id": "Q658862",
@@ -3793,7 +4651,10 @@
     "lng": 2.394639,
     "wiki_fr": "Jean-François Raffaëlli",
     "wiki_en": "Jean-François Raffaëlli",
-    "gender": "M"
+    "gender": "M",
+    "born": 1850,
+    "died": 1924,
+    "age": 73
   },
   {
     "id": "Q663862",
@@ -3807,6 +4668,9 @@
     "wiki_fr": "Georges Lefebvre (historien)",
     "wiki_en": "Georges Lefebvre",
     "gender": "M",
+    "born": 1874,
+    "died": 1959,
+    "age": 85,
     "columbarium": true,
     "niche": "6404",
     "approximate": true
@@ -3822,7 +4686,10 @@
     "lng": 2.397554,
     "wiki_fr": "René Rémond",
     "wiki_en": "René Rémond",
-    "gender": "M"
+    "gender": "M",
+    "born": 1918,
+    "died": 2007,
+    "age": 88
   },
   {
     "id": "Q740374",
@@ -3835,7 +4702,10 @@
     "lng": 2.3894466,
     "wiki_fr": "Joseph Joffo",
     "wiki_en": "Joseph Joffo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1931,
+    "died": 2018,
+    "age": 87
   },
   {
     "id": "Q809420",
@@ -3848,7 +4718,10 @@
     "lng": 2.395683,
     "wiki_fr": "Prosper Enfantin",
     "wiki_en": "Barthélemy-Prosper Enfantin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1796,
+    "died": 1864,
+    "age": 68
   },
   {
     "id": "Q860169",
@@ -3861,7 +4734,10 @@
     "lng": 2.393344,
     "wiki_fr": "Charles Athanase Walckenaer",
     "wiki_en": "Charles Walckenaer",
-    "gender": "M"
+    "gender": "M",
+    "born": 1771,
+    "died": 1852,
+    "age": 80
   },
   {
     "id": "Q905267",
@@ -3874,7 +4750,10 @@
     "lng": 2.395298,
     "wiki_fr": "Gaston Tissandier",
     "wiki_en": "Gaston Tissandier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1843,
+    "died": 1899,
+    "age": 55
   },
   {
     "id": "Q920421",
@@ -3888,6 +4767,9 @@
     "wiki_fr": "Marcel Granet",
     "wiki_en": "Marcel Granet",
     "gender": "M",
+    "born": 1884,
+    "died": 1940,
+    "age": 56,
     "columbarium": true,
     "niche": "22339",
     "approximate": true
@@ -3903,7 +4785,10 @@
     "lng": 2.391286,
     "wiki_fr": "James de Rothschild",
     "wiki_en": "James Mayer de Rothschild",
-    "gender": "M"
+    "gender": "M",
+    "born": 1792,
+    "died": 1868,
+    "age": 76
   },
   {
     "id": "Q2121322",
@@ -3916,7 +4801,10 @@
     "lng": 2.3945689,
     "wiki_fr": "Ticky Holgado",
     "wiki_en": "Ticky Holgado",
-    "gender": "M"
+    "gender": "M",
+    "born": 1944,
+    "died": 2004,
+    "age": 59
   },
   {
     "id": "Q289163",
@@ -3929,7 +4817,10 @@
     "lng": 2.3923506,
     "wiki_fr": "Étienne-Gaspard Robert",
     "wiki_en": "Étienne-Gaspard Robert",
-    "gender": "M"
+    "gender": "M",
+    "born": 1763,
+    "died": 1837,
+    "age": 74
   },
   {
     "id": "Q3087491",
@@ -3942,7 +4833,10 @@
     "lng": 2.398137,
     "wiki_fr": "Stuart Merrill",
     "wiki_en": "Stuart Merrill",
-    "gender": "M"
+    "gender": "M",
+    "born": 1863,
+    "died": 1915,
+    "age": 52
   },
   {
     "id": "Q3507343",
@@ -3955,7 +4849,10 @@
     "lng": 2.3953104,
     "wiki_fr": "Sylvie Joly",
     "wiki_en": "Sylvie Joly",
-    "gender": "F"
+    "gender": "F",
+    "born": 1934,
+    "died": 2015,
+    "age": 80
   },
   {
     "id": "Q518827",
@@ -3968,7 +4865,10 @@
     "lng": 2.3970969,
     "wiki_fr": "André Gill",
     "wiki_en": "André Gill",
-    "gender": "M"
+    "gender": "M",
+    "born": 1840,
+    "died": 1885,
+    "age": 44
   },
   {
     "id": "Q523100",
@@ -3981,7 +4881,10 @@
     "lng": 2.392985,
     "wiki_fr": "André Thouin",
     "wiki_en": "André Thouin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1747,
+    "died": 1824,
+    "age": 77
   },
   {
     "id": "Q561835",
@@ -3995,6 +4898,9 @@
     "wiki_fr": "Armand Gatti",
     "wiki_en": "Armand Gatti",
     "gender": "M",
+    "born": 1924,
+    "died": 2017,
+    "age": 93,
     "columbarium": true,
     "niche": "6025",
     "approximate": true
@@ -4010,7 +4916,10 @@
     "lng": 2.392618,
     "wiki_fr": "Jean-Antoine Letronne",
     "wiki_en": "Jean-Antoine Letronne",
-    "gender": "M"
+    "gender": "M",
+    "born": 1787,
+    "died": 1848,
+    "age": 61
   },
   {
     "id": "Q705210",
@@ -4023,7 +4932,10 @@
     "lng": 2.391267,
     "wiki_fr": "Arsène Houssaye",
     "wiki_en": "Arsène Houssaye",
-    "gender": "M"
+    "gender": "M",
+    "born": 1814,
+    "died": 1896,
+    "age": 81
   },
   {
     "id": "Q957041",
@@ -4036,7 +4948,10 @@
     "lng": 2.392766666,
     "wiki_fr": "François-Antoine Habeneck",
     "wiki_en": "François Habeneck",
-    "gender": "M"
+    "gender": "M",
+    "born": 1781,
+    "died": 1849,
+    "age": 68
   },
   {
     "id": "Q964297",
@@ -4049,7 +4964,10 @@
     "lng": 2.394676,
     "wiki_fr": "Fulgence Bienvenüe",
     "wiki_en": "Fulgence Bienvenüe",
-    "gender": "M"
+    "gender": "M",
+    "born": 1852,
+    "died": 1936,
+    "age": 84
   },
   {
     "id": "Q1063936",
@@ -4062,7 +4980,10 @@
     "lng": 2.3929929,
     "wiki_fr": "Charles Chaplin (peintre)",
     "wiki_en": "Charles Joshua Chaplin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1825,
+    "died": 1891,
+    "age": 65
   },
   {
     "id": "Q1118848",
@@ -4075,7 +4996,10 @@
     "lng": 2.397222,
     "wiki_fr": "Paschal Grousset",
     "wiki_en": "Paschal Grousset",
-    "gender": "M"
+    "gender": "M",
+    "born": 1844,
+    "died": 1909,
+    "age": 65
   },
   {
     "id": "Q1235728",
@@ -4088,7 +5012,10 @@
     "lng": 2.3921506,
     "wiki_fr": "Alain Decaux",
     "wiki_en": "Alain Decaux",
-    "gender": "M"
+    "gender": "M",
+    "born": 1925,
+    "died": 2016,
+    "age": 90
   },
   {
     "id": "Q1356212",
@@ -4101,7 +5028,10 @@
     "lng": 2.392711,
     "wiki_fr": "Napoléon Henri Reber",
     "wiki_en": "Napoléon Henri Reber",
-    "gender": "M"
+    "gender": "M",
+    "born": 1807,
+    "died": 1880,
+    "age": 73
   },
   {
     "id": "Q1389040",
@@ -4114,7 +5044,10 @@
     "lng": 2.395278,
     "wiki_fr": "William Sidney Smith",
     "wiki_en": "Sidney Smith (Royal Navy officer)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1764,
+    "died": 1840,
+    "age": 75
   },
   {
     "id": "Q165910",
@@ -4128,6 +5061,9 @@
     "wiki_fr": "Pierre Dac",
     "wiki_en": "Pierre Dac",
     "gender": "M",
+    "born": 1893,
+    "died": 1975,
+    "age": 81,
     "columbarium": true,
     "niche": "4462"
   },
@@ -4142,7 +5078,10 @@
     "lng": 2.3929414,
     "wiki_fr": "Frédéric Soulié",
     "wiki_en": "Frédéric Soulié",
-    "gender": "M"
+    "gender": "M",
+    "born": 1800,
+    "died": 1847,
+    "age": 46
   },
   {
     "id": "Q255324",
@@ -4155,7 +5094,10 @@
     "lng": 2.391388888,
     "wiki_fr": "Auguste Anicet-Bourgeois",
     "wiki_en": "Auguste Anicet-Bourgeois",
-    "gender": "M"
+    "gender": "M",
+    "born": 1806,
+    "died": 1871,
+    "age": 64
   },
   {
     "id": "Q263997",
@@ -4168,7 +5110,10 @@
     "lng": 2.3931052,
     "wiki_fr": "Ewelina Hańska",
     "wiki_en": "Ewelina Hańska",
-    "gender": "F"
+    "gender": "F",
+    "born": 1805,
+    "born_circa": true,
+    "died": 1882
   },
   {
     "id": "Q275793",
@@ -4182,6 +5127,9 @@
     "wiki_fr": "Nancy Cunard",
     "wiki_en": "Nancy Cunard",
     "gender": "F",
+    "born": 1896,
+    "died": 1965,
+    "age": 69,
     "columbarium": true,
     "niche": "9016",
     "approximate": true
@@ -4197,7 +5145,10 @@
     "lng": 2.397284,
     "wiki_fr": "Maurice Audin",
     "wiki_en": "Maurice Audin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1932,
+    "died": 1957,
+    "age": 25
   },
   {
     "id": "Q386427",
@@ -4211,6 +5162,9 @@
     "wiki_fr": "Roger Blin",
     "wiki_en": "Roger Blin",
     "gender": "M",
+    "born": 1907,
+    "died": 1984,
+    "age": 76,
     "columbarium": true,
     "niche": "536",
     "approximate": true
@@ -4226,7 +5180,9 @@
     "lng": 2.395985,
     "wiki_fr": "Elvire Popesco",
     "wiki_en": "Elvira Popescu",
-    "gender": "F"
+    "gender": "F",
+    "born": 1894,
+    "died": 1993
   },
   {
     "id": "Q462124",
@@ -4239,7 +5195,10 @@
     "lng": 2.398433,
     "wiki_fr": "Blanche Delacroix",
     "wiki_en": "Caroline Lacroix",
-    "gender": "F"
+    "gender": "F",
+    "born": 1883,
+    "died": 1948,
+    "age": 64
   },
   {
     "id": "Q482162",
@@ -4252,7 +5211,10 @@
     "lng": 2.394789,
     "wiki_fr": "Amédée Achard",
     "wiki_en": "Louis Amédée Achard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1814,
+    "died": 1875,
+    "age": 60
   },
   {
     "id": "Q510334",
@@ -4265,7 +5227,10 @@
     "lng": 2.3912954,
     "wiki_fr": "Charles André Pozzo di Borgo",
     "wiki_en": "Carlo Andrea Pozzo di Borgo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1764,
+    "died": 1842,
+    "age": 77
   },
   {
     "id": "Q516823",
@@ -4278,7 +5243,10 @@
     "lng": 2.396997,
     "wiki_fr": "André Auffray",
     "wiki_en": "André Auffray",
-    "gender": "M"
+    "gender": "M",
+    "born": 1884,
+    "died": 1953,
+    "age": 69
   },
   {
     "id": "Q532852",
@@ -4291,7 +5259,10 @@
     "lng": 2.398624,
     "wiki_fr": "Piero Gobetti",
     "wiki_en": "Piero Gobetti",
-    "gender": "M"
+    "gender": "M",
+    "born": 1901,
+    "died": 1926,
+    "age": 24
   },
   {
     "id": "Q535841",
@@ -4304,7 +5275,10 @@
     "lng": 2.396943,
     "wiki_fr": "Marpessa Dawn",
     "wiki_en": "Marpessa Dawn",
-    "gender": "F"
+    "gender": "F",
+    "born": 1934,
+    "died": 2008,
+    "age": 74
   },
   {
     "id": "Q658479",
@@ -4317,7 +5291,10 @@
     "lng": 2.3998232,
     "wiki_fr": "Marcel Cachin",
     "wiki_en": "Marcel Cachin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1869,
+    "died": 1958,
+    "age": 88
   },
   {
     "id": "Q705238",
@@ -4330,7 +5307,10 @@
     "lng": 2.396036,
     "wiki_fr": "Maurice Raynaud (médecin)",
     "wiki_en": "Maurice Raynaud",
-    "gender": "M"
+    "gender": "M",
+    "born": 1834,
+    "died": 1881,
+    "age": 46
   },
   {
     "id": "Q726985",
@@ -4343,7 +5323,10 @@
     "lng": 2.400025,
     "wiki_fr": "Walery Wroblewski",
     "wiki_en": "Walery Antoni Wróblewski",
-    "gender": "M"
+    "gender": "M",
+    "born": 1836,
+    "died": 1908,
+    "age": 71
   },
   {
     "id": "Q728536",
@@ -4356,7 +5339,10 @@
     "lng": 2.394166666,
     "wiki_fr": "Alexis Thérèse Petit",
     "wiki_en": "Alexis Thérèse Petit",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1820,
+    "age": 28
   },
   {
     "id": "Q794916",
@@ -4369,7 +5355,10 @@
     "lng": 2.390878,
     "wiki_fr": "Louis Visconti",
     "wiki_en": "Louis Visconti",
-    "gender": "M"
+    "gender": "M",
+    "born": 1791,
+    "died": 1853,
+    "age": 62
   },
   {
     "id": "Q950235",
@@ -4382,7 +5371,10 @@
     "lng": 2.392907,
     "wiki_fr": "Hippolyte Carnot",
     "wiki_en": "Hippolyte Carnot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1801,
+    "died": 1888,
+    "age": 86
   },
   {
     "id": "Q983239",
@@ -4395,7 +5387,10 @@
     "lng": 2.39781,
     "wiki_fr": "Maurice Farman",
     "wiki_en": "Maurice Farman",
-    "gender": "M"
+    "gender": "M",
+    "born": 1877,
+    "died": 1964,
+    "age": 86
   },
   {
     "id": "Q993521",
@@ -4408,7 +5403,10 @@
     "lng": 2.395277,
     "wiki_fr": "Marcel Mouloudji",
     "wiki_en": "Marcel Mouloudji",
-    "gender": "M"
+    "gender": "M",
+    "born": 1922,
+    "died": 1994,
+    "age": 71
   },
   {
     "id": "Q1153056",
@@ -4421,7 +5419,10 @@
     "lng": 2.400025,
     "wiki_fr": "Paul Brousse",
     "wiki_en": "Paul Brousse",
-    "gender": "M"
+    "gender": "M",
+    "born": 1844,
+    "died": 1912,
+    "age": 68
   },
   {
     "id": "Q1309970",
@@ -4435,6 +5436,9 @@
     "wiki_fr": "Guy Hocquenghem",
     "wiki_en": "Guy Hocquenghem",
     "gender": "M",
+    "born": 1946,
+    "died": 1988,
+    "age": 41,
     "columbarium": true,
     "niche": "407",
     "approximate": true
@@ -4450,7 +5454,10 @@
     "lng": 2.389369,
     "wiki_fr": "Alexandre Darracq",
     "wiki_en": "Alexandre Darracq",
-    "gender": "M"
+    "gender": "M",
+    "born": 1855,
+    "died": 1931,
+    "age": 75
   },
   {
     "id": "Q1362889",
@@ -4463,7 +5470,10 @@
     "lng": 2.3942204,
     "wiki_fr": "James Pradier",
     "wiki_en": "James Pradier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1790,
+    "died": 1852,
+    "age": 62
   },
   {
     "id": "Q1393800",
@@ -4476,7 +5486,10 @@
     "lng": 2.398894,
     "wiki_fr": "Théo Sarapo",
     "wiki_en": "Théo Sarapo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1936,
+    "died": 1970,
+    "age": 34
   },
   {
     "id": "Q178991",
@@ -4489,7 +5502,10 @@
     "lng": 2.395752,
     "wiki_fr": "Pierre Daunou",
     "wiki_en": "Pierre Daunou",
-    "gender": "M"
+    "gender": "M",
+    "born": 1761,
+    "died": 1840,
+    "age": 78
   },
   {
     "id": "Q2476314",
@@ -4502,7 +5518,10 @@
     "lng": 2.393705,
     "wiki_fr": "Félix Pyat",
     "wiki_en": "Félix Pyat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1889,
+    "age": 78
   },
   {
     "id": "Q3292905",
@@ -4515,7 +5534,10 @@
     "lng": 2.398929,
     "wiki_fr": "Marie de Régnier",
     "wiki_en": "Marie de Régnier",
-    "gender": "F"
+    "gender": "F",
+    "born": 1875,
+    "died": 1963,
+    "age": 87
   },
   {
     "id": "Q475942",
@@ -4528,7 +5550,10 @@
     "lng": 2.398579,
     "wiki_fr": "Francesc Boix",
     "wiki_en": "Francisco Boix",
-    "gender": "M"
+    "gender": "M",
+    "born": 1920,
+    "died": 1951,
+    "age": 30
   },
   {
     "id": "Q515589",
@@ -4541,7 +5566,10 @@
     "lng": 2.3999559,
     "wiki_fr": "Jean Baptiste Clément",
     "wiki_en": "Jean-Baptiste Clément",
-    "gender": "M"
+    "gender": "M",
+    "born": 1836,
+    "died": 1903,
+    "age": 66
   },
   {
     "id": "Q564763",
@@ -4554,7 +5582,10 @@
     "lng": 2.397316,
     "wiki_fr": "Anne Jean Marie René Savary",
     "wiki_en": "Anne Jean Marie René Savary",
-    "gender": "M"
+    "gender": "M",
+    "born": 1774,
+    "died": 1833,
+    "age": 59
   },
   {
     "id": "Q633498",
@@ -4567,7 +5598,10 @@
     "lng": 2.3956028,
     "wiki_fr": "Maximilien Sébastien Foy",
     "wiki_en": "Maximilien Sébastien Foy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1775,
+    "died": 1825,
+    "age": 50
   },
   {
     "id": "Q682230",
@@ -4580,7 +5614,10 @@
     "lng": 2.3939657,
     "wiki_fr": "François-Vincent Raspail",
     "wiki_en": "François-Vincent Raspail",
-    "gender": "M"
+    "gender": "M",
+    "born": 1794,
+    "died": 1878,
+    "age": 83
   },
   {
     "id": "Q708473",
@@ -4594,6 +5631,9 @@
     "wiki_fr": "Isidore Isou",
     "wiki_en": "Isidore Isou",
     "gender": "M",
+    "born": 1925,
+    "died": 2007,
+    "age": 82,
     "columbarium": true,
     "niche": "24193",
     "approximate": true
@@ -4609,7 +5649,10 @@
     "lng": 2.393333,
     "wiki_fr": "Jacques Alexandre Law de Lauriston",
     "wiki_en": "Jacques Lauriston",
-    "gender": "M"
+    "gender": "M",
+    "born": 1768,
+    "died": 1828,
+    "age": 60
   },
   {
     "id": "Q723391",
@@ -4622,7 +5665,10 @@
     "lng": 2.391676,
     "wiki_fr": "Édouard Bureau",
     "wiki_en": "Édouard Bureau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1830,
+    "died": 1918,
+    "age": 88
   },
   {
     "id": "Q733235",
@@ -4635,7 +5681,10 @@
     "lng": 2.394572,
     "wiki_fr": "Eugène Dabit",
     "wiki_en": "Eugène Dabit",
-    "gender": "M"
+    "gender": "M",
+    "born": 1898,
+    "died": 1936,
+    "age": 37
   },
   {
     "id": "Q761853",
@@ -4648,7 +5697,10 @@
     "lng": 2.39484,
     "wiki_fr": "Louis Hersent",
     "wiki_en": "Louis Hersent",
-    "gender": "M"
+    "gender": "M",
+    "born": 1777,
+    "died": 1860,
+    "age": 83
   },
   {
     "id": "Q773855",
@@ -4661,7 +5713,10 @@
     "lng": 2.394947,
     "wiki_fr": "Alfred Stevens (peintre belge)",
     "wiki_en": "Alfred Stevens (painter)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1823,
+    "died": 1906,
+    "age": 83
   },
   {
     "id": "Q937817",
@@ -4675,6 +5730,9 @@
     "wiki_fr": "Ricciotto Canudo",
     "wiki_en": "Ricciotto Canudo",
     "gender": "M",
+    "born": 1877,
+    "died": 1923,
+    "age": 46,
     "columbarium": true,
     "approximate": true
   },
@@ -4689,7 +5747,10 @@
     "lng": 2.3909309,
     "wiki_fr": "Charles Ernest Beulé",
     "wiki_en": "Charles Ernest Beulé",
-    "gender": "M"
+    "gender": "M",
+    "born": 1826,
+    "died": 1874,
+    "age": 47
   },
   {
     "id": "Q1233361",
@@ -4702,7 +5763,10 @@
     "lng": 2.3912443,
     "wiki_fr": "Jean-François Cail",
     "wiki_en": "Jean-François Cail",
-    "gender": "M"
+    "gender": "M",
+    "born": 1804,
+    "died": 1871,
+    "age": 67
   },
   {
     "id": "Q2015151",
@@ -4715,7 +5779,10 @@
     "lng": 2.400025,
     "wiki_fr": "Benoît Malon",
     "wiki_en": "Benoît Malon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1841,
+    "died": 1893,
+    "age": 52
   },
   {
     "id": "Q2270669",
@@ -4728,7 +5795,10 @@
     "lng": 2.389904,
     "wiki_fr": "Albert Canet",
     "wiki_en": "Albert Canet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1878,
+    "died": 1930,
+    "age": 52
   },
   {
     "id": "Q25318",
@@ -4742,6 +5812,9 @@
     "wiki_fr": "Charles-Ange Laisant",
     "wiki_en": "Charles-Ange Laisant",
     "gender": "M",
+    "born": 1841,
+    "died": 1920,
+    "age": 78,
     "columbarium": true,
     "niche": "723",
     "approximate": true
@@ -4757,7 +5830,10 @@
     "lng": 2.393079,
     "wiki_fr": "Cornélie Falcon",
     "wiki_en": "Cornélie Falcon",
-    "gender": "F"
+    "gender": "F",
+    "born": 1814,
+    "died": 1897,
+    "age": 83
   },
   {
     "id": "Q290464",
@@ -4771,6 +5847,9 @@
     "wiki_fr": "Régine Crespin",
     "wiki_en": "Régine Crespin",
     "gender": "F",
+    "born": 1927,
+    "died": 2007,
+    "age": 80,
     "columbarium": true,
     "niche": "40499",
     "approximate": true
@@ -4787,6 +5866,9 @@
     "wiki_fr": "Darling Légitimus",
     "wiki_en": "Darling Légitimus",
     "gender": "F",
+    "born": 1907,
+    "died": 1999,
+    "age": 92,
     "columbarium": true,
     "niche": "16411",
     "approximate": true
@@ -4802,7 +5884,10 @@
     "lng": 2.395835,
     "wiki_fr": "John Gilchrist",
     "wiki_en": "John Gilchrist (linguist)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1759,
+    "died": 1841,
+    "age": 81
   },
   {
     "id": "Q508460",
@@ -4815,7 +5900,10 @@
     "lng": 2.39924,
     "wiki_fr": "Alice Heine",
     "wiki_en": "Alice Heine",
-    "gender": "F"
+    "gender": "F",
+    "born": 1857,
+    "died": 1925,
+    "age": 68
   },
   {
     "id": "Q5379720",
@@ -4828,7 +5916,10 @@
     "lng": 2.397108,
     "wiki_fr": "Enrique Gómez Carrillo",
     "wiki_en": "Enrique Gómez Carrillo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1873,
+    "died": 1927,
+    "age": 54
   },
   {
     "id": "Q571287",
@@ -4841,7 +5932,10 @@
     "lng": 2.393969444,
     "wiki_fr": "Pierre-Simon Girard",
     "wiki_en": "Pierre-Simon Girard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1765,
+    "died": 1836,
+    "age": 71
   },
   {
     "id": "Q586123",
@@ -4854,7 +5948,10 @@
     "lng": 2.392824,
     "wiki_fr": "Antoine Fabre d'Olivet",
     "wiki_en": "Antoine Fabre d'Olivet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1767,
+    "died": 1825,
+    "age": 57
   },
   {
     "id": "Q729065",
@@ -4868,6 +5965,9 @@
     "wiki_fr": "Jean-Luc Lagarce",
     "wiki_en": "Jean-Luc Lagarce",
     "gender": "M",
+    "born": 1957,
+    "died": 1995,
+    "age": 38,
     "columbarium": true,
     "niche": "21145",
     "approximate": true
@@ -4884,6 +5984,9 @@
     "wiki_fr": "Berta Zuckerkandl-Szeps",
     "wiki_en": "Berta Zuckerkandl",
     "gender": "F",
+    "born": 1864,
+    "died": 1945,
+    "age": 81,
     "columbarium": true,
     "niche": "13439",
     "approximate": true
@@ -4900,6 +6003,9 @@
     "wiki_fr": "Roger Apéry",
     "wiki_en": "Roger Apéry",
     "gender": "M",
+    "born": 1916,
+    "died": 1994,
+    "age": 78,
     "columbarium": true,
     "niche": "7971",
     "approximate": true
@@ -4915,7 +6021,10 @@
     "lng": 2.391606,
     "wiki_fr": "Christian Fouchet",
     "wiki_en": "Christian Fouchet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1911,
+    "died": 1974,
+    "age": 62
   },
   {
     "id": "Q116359",
@@ -4928,7 +6037,10 @@
     "lng": 2.393678,
     "wiki_fr": "Luc Bondy",
     "wiki_en": "Luc Bondy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1948,
+    "died": 2015,
+    "age": 67
   },
   {
     "id": "Q1335349",
@@ -4941,7 +6053,10 @@
     "lng": 2.3925205,
     "wiki_fr": "Mano Solo",
     "wiki_en": "Mano Solo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1963,
+    "died": 2010,
+    "age": 46
   },
   {
     "id": "Q1337281",
@@ -4954,7 +6069,10 @@
     "lng": 2.394804,
     "wiki_fr": "Stephan Sinding",
     "wiki_en": "Stephan Sinding",
-    "gender": "M"
+    "gender": "M",
+    "born": 1846,
+    "died": 1922,
+    "age": 75
   },
   {
     "id": "Q1367105",
@@ -4968,6 +6086,9 @@
     "wiki_fr": "Jérôme Savary",
     "wiki_en": "Jérôme Savary",
     "gender": "M",
+    "born": 1942,
+    "died": 2013,
+    "age": 70,
     "columbarium": true,
     "niche": "392",
     "approximate": true
@@ -4983,7 +6104,10 @@
     "lng": 2.396434,
     "wiki_fr": "Pierre Samuel",
     "wiki_en": "Pierre Samuel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1921,
+    "died": 2009,
+    "age": 87
   },
   {
     "id": "Q15064031",
@@ -4996,7 +6120,10 @@
     "lng": 2.393272,
     "wiki_fr": "Elena Andreianova",
     "wiki_en": "Elena Andreianova",
-    "gender": "F"
+    "gender": "F",
+    "born": 1819,
+    "died": 1857,
+    "age": 38
   },
   {
     "id": "Q2660806",
@@ -5009,7 +6136,10 @@
     "lng": 2.397179,
     "wiki_fr": "Mélesville",
     "wiki_en": "Mélesville",
-    "gender": "M"
+    "gender": "M",
+    "born": 1787,
+    "died": 1865,
+    "age": 77
   },
   {
     "id": "Q266561",
@@ -5022,7 +6152,10 @@
     "lng": 2.3956719,
     "wiki_fr": "René Panhard",
     "wiki_en": "René Panhard",
-    "gender": "M"
+    "gender": "M",
+    "born": 1841,
+    "died": 1908,
+    "age": 67
   },
   {
     "id": "Q323589",
@@ -5035,7 +6168,10 @@
     "lng": 2.398653,
     "wiki_fr": "Xavier Leroux",
     "wiki_en": "Xavier Leroux",
-    "gender": "M"
+    "gender": "M",
+    "born": 1863,
+    "died": 1919,
+    "age": 55
   },
   {
     "id": "Q3290990",
@@ -5048,7 +6184,10 @@
     "lng": 2.393146,
     "wiki_fr": "Maria Mauban",
     "wiki_en": "Maria Mauban",
-    "gender": "F"
+    "gender": "F",
+    "born": 1924,
+    "died": 2014,
+    "age": 90
   },
   {
     "id": "Q376099",
@@ -5062,6 +6201,9 @@
     "wiki_fr": "Alexandre Potressov",
     "wiki_en": "Alexander Potresov",
     "gender": "M",
+    "born": 1869,
+    "died": 1934,
+    "age": 64,
     "columbarium": true,
     "niche": "6562",
     "approximate": true
@@ -5078,6 +6220,9 @@
     "wiki_fr": "Florence Henri",
     "wiki_en": "Florence Henri",
     "gender": "F",
+    "born": 1893,
+    "died": 1982,
+    "age": 89,
     "columbarium": true,
     "approximate": true
   },
@@ -5093,6 +6238,9 @@
     "wiki_fr": "Marthe Richard",
     "wiki_en": "Marthe Richard",
     "gender": "F",
+    "born": 1889,
+    "died": 1982,
+    "age": 92,
     "columbarium": true,
     "niche": "5629",
     "approximate": true
@@ -5108,7 +6256,10 @@
     "lng": 2.395887,
     "wiki_fr": "Jules Dejerine",
     "wiki_en": "Joseph Jules Dejerine",
-    "gender": "M"
+    "gender": "M",
+    "born": 1849,
+    "died": 1917,
+    "age": 67
   },
   {
     "id": "Q661825",
@@ -5121,7 +6272,10 @@
     "lng": 2.3989299,
     "wiki_fr": "Christian Pineau",
     "wiki_en": "Christian Pineau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1904,
+    "died": 1995,
+    "age": 90
   },
   {
     "id": "Q70618",
@@ -5134,7 +6288,10 @@
     "lng": 2.391968,
     "wiki_fr": "Harry Kessler",
     "wiki_en": "Harry von Kessler",
-    "gender": "M"
+    "gender": "M",
+    "born": 1868,
+    "died": 1937,
+    "age": 69
   },
   {
     "id": "Q952599",
@@ -5147,7 +6304,9 @@
     "lng": 2.397261,
     "wiki_fr": "Felia Litvinne",
     "wiki_en": "Félia Litvinne",
-    "gender": "F"
+    "gender": "F",
+    "born": 1863,
+    "died": 1936
   },
   {
     "id": "Q1225382",
@@ -5160,7 +6319,10 @@
     "lng": 2.396656,
     "wiki_fr": "Pierre Jacotin",
     "wiki_en": "Pierre Jacotin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1765,
+    "died": 1827,
+    "age": 61
   },
   {
     "id": "Q1270800",
@@ -5173,7 +6335,10 @@
     "lng": 2.393938,
     "wiki_fr": "Pierre-François Percy",
     "wiki_en": "Pierre-François Percy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1754,
+    "died": 1825,
+    "age": 70
   },
   {
     "id": "Q1280412",
@@ -5186,7 +6351,10 @@
     "lng": 2.392233,
     "wiki_fr": "Jean-Georges Vibert",
     "wiki_en": "Jehan Georges Vibert",
-    "gender": "M"
+    "gender": "M",
+    "born": 1840,
+    "died": 1902,
+    "age": 61
   },
   {
     "id": "Q1285628",
@@ -5199,7 +6367,10 @@
     "lng": 2.397316666,
     "wiki_fr": "Edmond Haraucourt",
     "wiki_en": "Edmond Haraucourt",
-    "gender": "M"
+    "gender": "M",
+    "born": 1856,
+    "died": 1941,
+    "age": 85
   },
   {
     "id": "Q1344113",
@@ -5213,6 +6384,9 @@
     "wiki_fr": "Manuel Rosenthal",
     "wiki_en": "Manuel Rosenthal",
     "gender": "M",
+    "born": 1904,
+    "died": 2003,
+    "age": 98,
     "columbarium": true,
     "niche": "11929",
     "approximate": true
@@ -5228,7 +6402,10 @@
     "lng": 2.397395,
     "wiki_fr": "Tony Aubin",
     "wiki_en": "Tony Aubin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1907,
+    "died": 1981,
+    "age": 73
   },
   {
     "id": "Q1398687",
@@ -5241,7 +6418,10 @@
     "lng": 2.392873,
     "wiki_fr": "Jacques Rueff",
     "wiki_en": "Jacques Rueff",
-    "gender": "M"
+    "gender": "M",
+    "born": 1896,
+    "died": 1978,
+    "age": 81
   },
   {
     "id": "Q1442354",
@@ -5254,7 +6434,10 @@
     "lng": 2.394281,
     "wiki_fr": "Francisque Duret",
     "wiki_en": "Francisque Joseph Duret",
-    "gender": "M"
+    "gender": "M",
+    "born": 1804,
+    "died": 1865,
+    "age": 60
   },
   {
     "id": "Q1450807",
@@ -5267,7 +6450,10 @@
     "lng": 2.396092,
     "wiki_fr": "François-Antoine de Boissy d'Anglas",
     "wiki_en": "François Antoine de Boissy d'Anglas",
-    "gender": "M"
+    "gender": "M",
+    "born": 1756,
+    "died": 1826,
+    "age": 69
   },
   {
     "id": "Q201941",
@@ -5280,7 +6466,10 @@
     "lng": 2.391314,
     "wiki_fr": "Jean-Pierre Barillet-Deschamps",
     "wiki_en": "Jean-Pierre Barillet-Deschamps",
-    "gender": "M"
+    "gender": "M",
+    "born": 1824,
+    "died": 1873,
+    "age": 49
   },
   {
     "id": "Q2128339",
@@ -5293,7 +6482,10 @@
     "lng": 2.39429,
     "wiki_fr": "Mélanie Hahnemann",
     "wiki_en": "Mélanie Hahnemann",
-    "gender": "F"
+    "gender": "F",
+    "born": 1800,
+    "died": 1878,
+    "age": 78
   },
   {
     "id": "Q2196",
@@ -5306,7 +6498,10 @@
     "lng": 2.3928003,
     "wiki_fr": "Pierre Desproges",
     "wiki_en": "Pierre Desproges",
-    "gender": "M"
+    "gender": "M",
+    "born": 1939,
+    "died": 1988,
+    "age": 48
   },
   {
     "id": "Q2277482",
@@ -5319,7 +6514,10 @@
     "lng": 2.39417,
     "wiki_fr": "Charles-Guillaume Étienne",
     "wiki_en": "Charles-Guillaume Étienne",
-    "gender": "M"
+    "gender": "M",
+    "born": 1777,
+    "died": 1845,
+    "age": 68
   },
   {
     "id": "Q2443913",
@@ -5332,7 +6530,10 @@
     "lng": 2.39129,
     "wiki_fr": "Édouard Alphonse James de Rothschild",
     "wiki_en": "Édouard Alphonse James de Rothschild",
-    "gender": "M"
+    "gender": "M",
+    "born": 1868,
+    "died": 1949,
+    "age": 81
   },
   {
     "id": "Q2935120",
@@ -5345,7 +6546,10 @@
     "lng": 2.396709,
     "wiki_fr": "Camille du Gast",
     "wiki_en": "Camille du Gast",
-    "gender": "F"
+    "gender": "F",
+    "born": 1868,
+    "died": 1942,
+    "age": 73
   },
   {
     "id": "Q302693",
@@ -5358,7 +6562,10 @@
     "lng": 2.389083,
     "wiki_fr": "Alexandre Kucharski",
     "wiki_en": "Alexander Kucharsky",
-    "gender": "M"
+    "gender": "M",
+    "born": 1741,
+    "died": 1819,
+    "age": 78
   },
   {
     "id": "Q319927",
@@ -5371,7 +6578,10 @@
     "lng": 2.3995986,
     "wiki_fr": "Colonel Fabien",
     "wiki_en": "Pierre Georges",
-    "gender": "M"
+    "gender": "M",
+    "born": 1919,
+    "died": 1944,
+    "age": 25
   },
   {
     "id": "Q337152",
@@ -5385,6 +6595,9 @@
     "wiki_fr": "René Féret",
     "wiki_en": "René Féret",
     "gender": "M",
+    "born": 1945,
+    "died": 2015,
+    "age": 69,
     "columbarium": true,
     "approximate": true
   },
@@ -5399,7 +6612,10 @@
     "lng": 2.39421,
     "wiki_fr": "Hélène de Beauvoir",
     "wiki_en": "Hélène de Beauvoir",
-    "gender": "F"
+    "gender": "F",
+    "born": 1910,
+    "died": 2001,
+    "age": 91
   },
   {
     "id": "Q459331",
@@ -5412,7 +6628,10 @@
     "lng": 2.396586,
     "wiki_fr": "Madame Sans-Gêne",
     "wiki_en": "Catherine Hübscher",
-    "gender": "F"
+    "gender": "F",
+    "born": 1753,
+    "died": 1835,
+    "age": 82
   },
   {
     "id": "Q537809",
@@ -5425,7 +6644,10 @@
     "lng": 2.396608333,
     "wiki_fr": "Tsilla Chelton",
     "wiki_en": "Tsilla Chelton",
-    "gender": "F"
+    "gender": "F",
+    "born": 1919,
+    "died": 2012,
+    "age": 93
   },
   {
     "id": "Q578480",
@@ -5438,7 +6660,10 @@
     "lng": 2.39307,
     "wiki_fr": "Pierre-Jean Garat",
     "wiki_en": "Pierre-Jean Garat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1762,
+    "died": 1823,
+    "age": 60
   },
   {
     "id": "Q601266",
@@ -5451,7 +6676,10 @@
     "lng": 2.395062,
     "wiki_fr": "Louis-Antoine Garnier-Pagès",
     "wiki_en": "Louis-Antoine Garnier-Pagès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1803,
+    "died": 1878,
+    "age": 75
   },
   {
     "id": "Q691834",
@@ -5464,7 +6692,10 @@
     "lng": 2.390878,
     "wiki_fr": "Ennius Quirinus Visconti",
     "wiki_en": "Ennio Quirino Visconti",
-    "gender": "M"
+    "gender": "M",
+    "born": 1751,
+    "died": 1818,
+    "age": 66
   },
   {
     "id": "Q720216",
@@ -5477,7 +6708,10 @@
     "lng": 2.390526,
     "wiki_fr": "Théodore Duret",
     "wiki_en": "Théodore Duret",
-    "gender": "M"
+    "gender": "M",
+    "born": 1838,
+    "died": 1927,
+    "age": 88
   },
   {
     "id": "Q733836",
@@ -5490,7 +6724,10 @@
     "lng": 2.395403,
     "wiki_fr": "Édouard Lockroy",
     "wiki_en": "Édouard Lockroy",
-    "gender": "M"
+    "gender": "M",
+    "born": 1838,
+    "died": 1913,
+    "age": 75
   },
   {
     "id": "Q1122173",
@@ -5503,7 +6740,10 @@
     "lng": 2.394919444,
     "wiki_fr": "Nicolas Demidoff",
     "wiki_en": "Nikolai Nikitich Demidov",
-    "gender": "M"
+    "gender": "M",
+    "born": 1773,
+    "died": 1828,
+    "age": 54
   },
   {
     "id": "Q1630994",
@@ -5516,7 +6756,10 @@
     "lng": 2.393025,
     "wiki_fr": "Camille Pleyel",
     "wiki_en": "Camille Pleyel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1788,
+    "died": 1855,
+    "age": 66
   },
   {
     "id": "Q168405",
@@ -5529,7 +6772,10 @@
     "lng": 2.395924,
     "wiki_fr": "Olinde Rodrigues",
     "wiki_en": "Olinde Rodrigues",
-    "gender": "M"
+    "gender": "M",
+    "born": 1795,
+    "died": 1851,
+    "age": 56
   },
   {
     "id": "Q1947586",
@@ -5542,7 +6788,10 @@
     "lng": 2.396411,
     "wiki_fr": "Blanche d'Antigny",
     "wiki_en": "Blanche d'Antigny",
-    "gender": "F"
+    "gender": "F",
+    "born": 1840,
+    "died": 1874,
+    "age": 34
   },
   {
     "id": "Q202302",
@@ -5555,7 +6804,10 @@
     "lng": 2.39189,
     "wiki_fr": "Pierre Dervaux",
     "wiki_en": "Pierre Dervaux",
-    "gender": "M"
+    "gender": "M",
+    "born": 1917,
+    "died": 1992,
+    "age": 75
   },
   {
     "id": "Q2033868",
@@ -5568,7 +6820,9 @@
     "lng": 2.3962,
     "wiki_fr": "Richard Wallace (collectionneur)",
     "wiki_en": "Sir Richard Wallace, 1st Baronet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1818,
+    "died": 1890
   },
   {
     "id": "Q2299673",
@@ -5581,7 +6835,10 @@
     "lng": 2.3953961,
     "wiki_fr": "Joseph Léopold Sigisbert Hugo",
     "wiki_en": "Joseph Léopold Sigisbert Hugo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1773,
+    "died": 1828,
+    "age": 54
   },
   {
     "id": "Q2702738",
@@ -5595,6 +6852,9 @@
     "wiki_fr": "Pierre Frank",
     "wiki_en": "Pierre Frank",
     "gender": "M",
+    "born": 1905,
+    "died": 1984,
+    "age": 78,
     "columbarium": true,
     "niche": "2080",
     "approximate": true
@@ -5611,6 +6871,9 @@
     "wiki_fr": "Pierre Monatte",
     "wiki_en": "Pierre Monatte",
     "gender": "M",
+    "born": 1881,
+    "died": 1960,
+    "age": 79,
     "columbarium": true,
     "niche": "3971",
     "approximate": true
@@ -5626,7 +6889,10 @@
     "lng": 2.391731,
     "wiki_fr": "Jules Cavelier",
     "wiki_en": "Pierre-Jules Cavelier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1814,
+    "died": 1894,
+    "age": 79
   },
   {
     "id": "Q320962",
@@ -5639,7 +6905,10 @@
     "lng": 2.394981,
     "wiki_fr": "Louis Lacombe (compositeur)",
     "wiki_en": "Louis Lacombe",
-    "gender": "M"
+    "gender": "M",
+    "born": 1818,
+    "died": 1884,
+    "age": 65
   },
   {
     "id": "Q327070",
@@ -5652,7 +6921,10 @@
     "lng": 2.396054,
     "wiki_fr": "François Nicolas Benoît Haxo",
     "wiki_en": "François-Nicolas-Benoît Haxo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1774,
+    "died": 1838,
+    "age": 64
   },
   {
     "id": "Q3292975",
@@ -5666,6 +6938,9 @@
     "wiki_fr": "Marie van Zandt",
     "wiki_en": "Marie van Zandt",
     "gender": "F",
+    "born": 1858,
+    "died": 1919,
+    "age": 61,
     "columbarium": true,
     "niche": "5890",
     "approximate": true
@@ -5681,7 +6956,10 @@
     "lng": 2.39488,
     "wiki_fr": "Jean-Denis Lanjuinais",
     "wiki_en": "Jean-Denis Lanjuinais",
-    "gender": "M"
+    "gender": "M",
+    "born": 1753,
+    "died": 1827,
+    "age": 73
   },
   {
     "id": "Q354373",
@@ -5694,7 +6972,10 @@
     "lng": 2.395618,
     "wiki_fr": "Népomucène Lemercier",
     "wiki_en": "Népomucène Lemercier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1771,
+    "died": 1840,
+    "age": 69
   },
   {
     "id": "Q433343",
@@ -5707,7 +6988,10 @@
     "lng": 2.394428,
     "wiki_fr": "Auguste Nélaton",
     "wiki_en": "Auguste Nélaton",
-    "gender": "M"
+    "gender": "M",
+    "born": 1807,
+    "died": 1873,
+    "age": 66
   },
   {
     "id": "Q517027",
@@ -5720,7 +7004,10 @@
     "lng": 2.390492,
     "wiki_fr": "Gustave Flourens",
     "wiki_en": "Gustave Flourens",
-    "gender": "M"
+    "gender": "M",
+    "born": 1838,
+    "died": 1871,
+    "age": 32
   },
   {
     "id": "Q540678",
@@ -5733,7 +7020,10 @@
     "lng": 2.392371,
     "wiki_fr": "Jean-Joseph Carriès",
     "wiki_en": "Jean-Joseph Carriès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1855,
+    "died": 1894,
+    "age": 39
   },
   {
     "id": "Q569420",
@@ -5746,7 +7036,10 @@
     "lng": 2.393456,
     "wiki_fr": "Emmanuel Félix de Wimpffen",
     "wiki_en": "Emmanuel Félix de Wimpffen",
-    "gender": "M"
+    "gender": "M",
+    "born": 1811,
+    "died": 1884,
+    "age": 72
   },
   {
     "id": "Q644679",
@@ -5759,7 +7052,10 @@
     "lng": 2.396917,
     "wiki_fr": "Gustave Ferrié",
     "wiki_en": "Gustave-Auguste Ferrié",
-    "gender": "M"
+    "gender": "M",
+    "born": 1868,
+    "died": 1932,
+    "age": 63
   },
   {
     "id": "Q962352",
@@ -5772,7 +7068,10 @@
     "lng": 2.390389,
     "wiki_fr": "Ernest Archdeacon",
     "wiki_en": "Ernest Archdeacon",
-    "gender": "M"
+    "gender": "M",
+    "born": 1863,
+    "died": 1950,
+    "age": 86
   },
   {
     "id": "Q1248339",
@@ -5785,7 +7084,10 @@
     "lng": 2.394698,
     "wiki_fr": "Jean Nicolas Pierre Hachette",
     "wiki_en": "Jean Nicolas Pierre Hachette",
-    "gender": "M"
+    "gender": "M",
+    "born": 1769,
+    "died": 1834,
+    "age": 64
   },
   {
     "id": "Q1296217",
@@ -5798,7 +7100,10 @@
     "lng": 2.3962027,
     "wiki_fr": "Louis de Fontanes",
     "wiki_en": "Louis-Marcelin de Fontanes",
-    "gender": "M"
+    "gender": "M",
+    "born": 1757,
+    "died": 1821,
+    "age": 64
   },
   {
     "id": "Q1346280",
@@ -5811,7 +7116,10 @@
     "lng": 2.3929752,
     "wiki_fr": "Pierre Lachambeaudie",
     "wiki_en": "Pierre Lachambeaudie",
-    "gender": "M"
+    "gender": "M",
+    "born": 1806,
+    "died": 1872,
+    "age": 65
   },
   {
     "id": "Q1666714",
@@ -5825,6 +7133,9 @@
     "wiki_fr": "Louis Lecoin",
     "wiki_en": "Louis Lecoin",
     "gender": "M",
+    "born": 1888,
+    "died": 1971,
+    "age": 82,
     "columbarium": true,
     "niche": "12049",
     "approximate": true
@@ -5840,7 +7151,10 @@
     "lng": 2.394423,
     "wiki_fr": "Abbas Gharabaghi",
     "wiki_en": "Abbas Gharabaghi",
-    "gender": "M"
+    "gender": "M",
+    "born": 1918,
+    "died": 2000,
+    "age": 82
   },
   {
     "id": "Q2341410",
@@ -5853,7 +7167,10 @@
     "lng": 2.390977777,
     "wiki_fr": "Auguste Burdeau",
     "wiki_en": "Auguste Burdeau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1851,
+    "died": 1894,
+    "age": 43
   },
   {
     "id": "Q2383857",
@@ -5866,7 +7183,10 @@
     "lng": 2.39359,
     "wiki_fr": "Henriette Renié",
     "wiki_en": "Henriette Renié",
-    "gender": "F"
+    "gender": "F",
+    "born": 1875,
+    "died": 1956,
+    "age": 80
   },
   {
     "id": "Q245802",
@@ -5879,7 +7199,10 @@
     "lng": 2.398817,
     "wiki_fr": "Alexandre Stavisky",
     "wiki_en": "Alexandre Stavisky",
-    "gender": "M"
+    "gender": "M",
+    "born": 1886,
+    "died": 1934,
+    "age": 47
   },
   {
     "id": "Q251332",
@@ -5893,6 +7216,9 @@
     "wiki_fr": "Jane Bathori",
     "wiki_en": "Jane Bathori",
     "gender": "F",
+    "born": 1877,
+    "died": 1970,
+    "age": 92,
     "columbarium": true,
     "niche": "6954",
     "approximate": true
@@ -5908,7 +7234,10 @@
     "lng": 2.398152,
     "wiki_fr": "Bruno Coquatrix",
     "wiki_en": "Bruno Coquatrix",
-    "gender": "M"
+    "gender": "M",
+    "born": 1910,
+    "died": 1979,
+    "age": 68
   },
   {
     "id": "Q3068524",
@@ -5921,7 +7250,10 @@
     "lng": 2.392588,
     "wiki_fr": "Ferdinand Barbedienne",
     "wiki_en": "Ferdinand Barbedienne",
-    "gender": "M"
+    "gender": "M",
+    "born": 1810,
+    "died": 1892,
+    "age": 81
   },
   {
     "id": "Q326297",
@@ -5935,6 +7267,9 @@
     "wiki_fr": "Mezz Mezzrow",
     "wiki_en": "Mezz Mezzrow",
     "gender": "M",
+    "born": 1899,
+    "died": 1972,
+    "age": 72,
     "columbarium": true,
     "niche": "14572",
     "approximate": true
@@ -5950,7 +7285,10 @@
     "lng": 2.396377,
     "wiki_fr": "Léon Say",
     "wiki_en": "Léon Say",
-    "gender": "M"
+    "gender": "M",
+    "born": 1826,
+    "died": 1896,
+    "age": 69
   },
   {
     "id": "Q3301041",
@@ -5963,7 +7301,10 @@
     "lng": 2.39645,
     "wiki_fr": "Maurice Lehmann",
     "wiki_en": "Maurice Lehmann",
-    "gender": "M"
+    "gender": "M",
+    "born": 1895,
+    "died": 1974,
+    "age": 79
   },
   {
     "id": "Q3372335",
@@ -5976,7 +7317,10 @@
     "lng": 2.3998335,
     "wiki_fr": "Paul Vaillant-Couturier",
     "wiki_en": "Paul Vaillant-Couturier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1892,
+    "died": 1937,
+    "age": 45
   },
   {
     "id": "Q3379988",
@@ -5989,7 +7333,10 @@
     "lng": 2.389567,
     "wiki_fr": "Philippe Gustave Le Doulcet",
     "wiki_en": "Philippe Gustave le Doulcet, Comte de Pontécoulant",
-    "gender": "M"
+    "gender": "M",
+    "born": 1795,
+    "died": 1874,
+    "age": 79
   },
   {
     "id": "Q3490902",
@@ -6002,7 +7349,10 @@
     "lng": 2.394954,
     "wiki_fr": "Sophie Daumier",
     "wiki_en": "Sophie Daumier",
-    "gender": "F"
+    "gender": "F",
+    "born": 1934,
+    "died": 2004,
+    "age": 69
   },
   {
     "id": "Q3569177",
@@ -6015,7 +7365,10 @@
     "lng": 2.393418,
     "wiki_fr": "Willy Rizzo",
     "wiki_en": "Willy Rizzo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1922,
+    "died": 2013,
+    "age": 90
   },
   {
     "id": "Q389430",
@@ -6028,7 +7381,10 @@
     "lng": 2.3909754,
     "wiki_fr": "Jean-Pierre Dantan",
     "wiki_en": "Jean-Pierre Dantan",
-    "gender": "M"
+    "gender": "M",
+    "born": 1800,
+    "died": 1869,
+    "age": 68
   },
   {
     "id": "Q447103",
@@ -6041,7 +7397,10 @@
     "lng": 2.39738,
     "wiki_fr": "Franc-Nohain",
     "wiki_en": "Franc-Nohain",
-    "gender": "M"
+    "gender": "M",
+    "born": 1872,
+    "died": 1934,
+    "age": 61
   },
   {
     "id": "Q449880",
@@ -6055,6 +7414,9 @@
     "wiki_fr": "Alwin Nikolais",
     "wiki_en": "Alwin Nikolais",
     "gender": "M",
+    "born": 1910,
+    "died": 1993,
+    "age": 82,
     "columbarium": true,
     "niche": "6627",
     "approximate": true
@@ -6070,7 +7432,10 @@
     "lng": 2.39129,
     "wiki_fr": "Charlotte de Rothschild",
     "wiki_en": "Charlotte de Rothschild",
-    "gender": "F"
+    "gender": "F",
+    "born": 1825,
+    "died": 1899,
+    "age": 74
   },
   {
     "id": "Q517502",
@@ -6083,7 +7448,10 @@
     "lng": 2.392862,
     "wiki_fr": "Charles Philippe Lafont",
     "wiki_en": "Charles Philippe Lafont",
-    "gender": "M"
+    "gender": "M",
+    "born": 1781,
+    "died": 1839,
+    "age": 57
   },
   {
     "id": "Q549100",
@@ -6096,7 +7464,10 @@
     "lng": 2.396655555,
     "wiki_fr": "Denis Decrès",
     "wiki_en": "Denis Decrès",
-    "gender": "M"
+    "gender": "M",
+    "born": 1761,
+    "died": 1820,
+    "age": 59
   },
   {
     "id": "Q556013",
@@ -6110,6 +7481,9 @@
     "wiki_fr": "Lars Bo",
     "wiki_en": "Lars Bo",
     "gender": "M",
+    "born": 1924,
+    "died": 1999,
+    "age": 75,
     "columbarium": true,
     "niche": "18581",
     "approximate": true
@@ -6125,7 +7499,10 @@
     "lng": 2.398186111,
     "wiki_fr": "Krikor Odian",
     "wiki_en": "Krikor Odian",
-    "gender": "M"
+    "gender": "M",
+    "born": 1834,
+    "died": 1887,
+    "age": 52
   },
   {
     "id": "Q686435",
@@ -6138,7 +7515,10 @@
     "lng": 2.397855,
     "wiki_fr": "Paul Boucherot",
     "wiki_en": "Paul Boucherot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1869,
+    "died": 1943,
+    "age": 73
   },
   {
     "id": "Q893693",
@@ -6151,7 +7531,10 @@
     "lng": 2.394305,
     "wiki_fr": "Boris Kochno",
     "wiki_en": "Boris Kochno",
-    "gender": "M"
+    "gender": "M",
+    "born": 1904,
+    "died": 1990,
+    "age": 86
   },
   {
     "id": "Q924019",
@@ -6164,7 +7547,10 @@
     "lng": 2.392573,
     "wiki_fr": "Pierre Cartellier",
     "wiki_en": "Pierre Cartellier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1757,
+    "died": 1831,
+    "age": 73
   },
   {
     "id": "Q1063413",
@@ -6177,7 +7563,10 @@
     "lng": 2.3946796,
     "wiki_fr": "Charles-Joseph Panckoucke",
     "wiki_en": "Charles-Joseph Panckoucke",
-    "gender": "M"
+    "gender": "M",
+    "born": 1736,
+    "died": 1798,
+    "age": 62
   },
   {
     "id": "Q116248",
@@ -6190,7 +7579,10 @@
     "lng": 2.397081,
     "wiki_fr": "Adolphe Monod",
     "wiki_en": "Adolphe Monod",
-    "gender": "M"
+    "gender": "M",
+    "born": 1802,
+    "died": 1856,
+    "age": 54
   },
   {
     "id": "Q1247089",
@@ -6203,7 +7595,10 @@
     "lng": 2.396527777,
     "wiki_fr": "Rufino José Cuervo",
     "wiki_en": "Rufino José Cuervo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1844,
+    "died": 1911,
+    "age": 66
   },
   {
     "id": "Q1289699",
@@ -6216,7 +7611,10 @@
     "lng": 2.395579,
     "wiki_fr": "",
     "wiki_en": "Sadegh Sharafkandi",
-    "gender": "M"
+    "gender": "M",
+    "born": 1938,
+    "died": 1992,
+    "age": 54
   },
   {
     "id": "Q1347962",
@@ -6229,7 +7627,10 @@
     "lng": 2.394614,
     "wiki_fr": "Alexandre Aguado",
     "wiki_en": "Alejandro María Aguado, 1st Marquess of Marismas del Guadalquivir",
-    "gender": "M"
+    "gender": "M",
+    "born": 1784,
+    "died": 1842,
+    "age": 57
   },
   {
     "id": "Q1396982",
@@ -6243,6 +7644,9 @@
     "wiki_fr": "Michel Magne",
     "wiki_en": "Michel Magne",
     "gender": "M",
+    "born": 1930,
+    "died": 1984,
+    "age": 54,
     "columbarium": true,
     "niche": "1289",
     "approximate": true
@@ -6259,6 +7663,9 @@
     "wiki_fr": "Marie-Louise Gagneur",
     "wiki_en": "Marie-Louise Gagneur",
     "gender": "F",
+    "born": 1832,
+    "died": 1902,
+    "age": 69,
     "columbarium": true,
     "niche": "1735",
     "approximate": true
@@ -6274,7 +7681,10 @@
     "lng": 2.396723,
     "wiki_fr": "Émilie de Beauharnais",
     "wiki_en": "Émilie de Beauharnais",
-    "gender": "F"
+    "gender": "F",
+    "born": 1781,
+    "died": 1855,
+    "age": 74
   },
   {
     "id": "Q1605801",
@@ -6287,7 +7697,10 @@
     "lng": 2.389684,
     "wiki_fr": "Henri Curiel",
     "wiki_en": "Henri Curiel",
-    "gender": "M"
+    "gender": "M",
+    "born": 1914,
+    "died": 1978,
+    "age": 63
   },
   {
     "id": "Q1749290",
@@ -6300,7 +7713,10 @@
     "lng": 2.397379,
     "wiki_fr": "Maurice Le Roux",
     "wiki_en": "Maurice Le Roux",
-    "gender": "M"
+    "gender": "M",
+    "born": 1923,
+    "died": 1992,
+    "age": 69
   },
   {
     "id": "Q1893889",
@@ -6314,6 +7730,9 @@
     "wiki_fr": "Marcus Klingberg",
     "wiki_en": "Marcus Klingberg",
     "gender": "M",
+    "born": 1918,
+    "died": 2015,
+    "age": 97,
     "columbarium": true,
     "niche": "6964",
     "approximate": true
@@ -6329,7 +7748,10 @@
     "lng": 2.39201,
     "wiki_fr": "Albert Grisar (compositeur)",
     "wiki_en": "Albert Grisar",
-    "gender": "M"
+    "gender": "M",
+    "born": 1808,
+    "died": 1869,
+    "age": 60
   },
   {
     "id": "Q2086266",
@@ -6342,7 +7764,10 @@
     "lng": 2.3884129,
     "wiki_fr": "Christian Fechner",
     "wiki_en": "Christian Fechner",
-    "gender": "M"
+    "gender": "M",
+    "born": 1944,
+    "died": 2008,
+    "age": 64
   },
   {
     "id": "Q2339515",
@@ -6355,7 +7780,10 @@
     "lng": 2.3949271,
     "wiki_fr": "Frank Alamo",
     "wiki_en": "Frank Alamo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1941,
+    "died": 2012,
+    "age": 70
   },
   {
     "id": "Q2375353",
@@ -6368,7 +7796,10 @@
     "lng": 2.396889,
     "wiki_fr": "Georges Pouchet",
     "wiki_en": "Georges Pouchet",
-    "gender": "M"
+    "gender": "M",
+    "born": 1833,
+    "died": 1894,
+    "age": 61
   },
   {
     "id": "Q2386421",
@@ -6381,7 +7812,10 @@
     "lng": 2.397046,
     "wiki_fr": "Nicolas Lupot",
     "wiki_en": "Nicolas Lupot",
-    "gender": "M"
+    "gender": "M",
+    "born": 1758,
+    "died": 1824,
+    "age": 65
   },
   {
     "id": "Q2444427",
@@ -6394,7 +7828,10 @@
     "lng": 2.397464,
     "wiki_fr": "Maurice Raoul-Duval",
     "wiki_en": "Maurice Raoul-Duval",
-    "gender": "M"
+    "gender": "M",
+    "born": 1866,
+    "died": 1916,
+    "age": 50
   },
   {
     "id": "Q2477042",
@@ -6407,7 +7844,10 @@
     "lng": 2.4,
     "wiki_fr": "Gustave Lefrançais",
     "wiki_en": "Gustave Lefrançais",
-    "gender": "M"
+    "gender": "M",
+    "born": 1826,
+    "died": 1901,
+    "age": 75
   },
   {
     "id": "Q2524628",
@@ -6420,7 +7860,10 @@
     "lng": 2.393159,
     "wiki_fr": "Frédéric Bérat",
     "wiki_en": "Frédéric Bérat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1801,
+    "died": 1855,
+    "age": 54
   },
   {
     "id": "Q2601735",
@@ -6433,7 +7876,10 @@
     "lng": 2.396648,
     "wiki_fr": "Marie Dubas",
     "wiki_en": "Marie Dubas",
-    "gender": "F"
+    "gender": "F",
+    "born": 1894,
+    "died": 1972,
+    "age": 77
   },
   {
     "id": "Q285940",
@@ -6446,7 +7892,10 @@
     "lng": 2.395083333,
     "wiki_fr": "Émile Gentil",
     "wiki_en": "Émile Gentil",
-    "gender": "M"
+    "gender": "M",
+    "born": 1866,
+    "died": 1914,
+    "age": 47
   },
   {
     "id": "Q2965368",
@@ -6459,7 +7908,10 @@
     "lng": 2.391112,
     "wiki_fr": "Christian Jouanin",
     "wiki_en": "Christian Jouanin",
-    "gender": "M"
+    "gender": "M",
+    "born": 1925,
+    "died": 2014,
+    "age": 89
   },
   {
     "id": "Q3031141",
@@ -6472,7 +7924,10 @@
     "lng": 2.395308333,
     "wiki_fr": "Mariano Luis de Urquijo",
     "wiki_en": "Mariano Luis de Urquijo",
-    "gender": "M"
+    "gender": "M",
+    "born": 1769,
+    "died": 1817,
+    "age": 47
   },
   {
     "id": "Q3119817",
@@ -6485,7 +7940,10 @@
     "lng": 2.391597,
     "wiki_fr": "Guillaume Dubufe",
     "wiki_en": "Guillaume Dubufe",
-    "gender": "M"
+    "gender": "M",
+    "born": 1853,
+    "died": 1909,
+    "age": 56
   },
   {
     "id": "Q3144754",
@@ -6499,6 +7957,9 @@
     "wiki_fr": "Hélène Duc",
     "wiki_en": "Hélène Duc",
     "gender": "F",
+    "born": 1917,
+    "died": 2014,
+    "age": 97,
     "columbarium": true,
     "niche": "8742",
     "approximate": true
@@ -6514,7 +7975,10 @@
     "lng": 2.391479,
     "wiki_fr": "Hélène Lazareff",
     "wiki_en": "Hélène Gordon-Lazareff",
-    "gender": "F"
+    "gender": "F",
+    "born": 1909,
+    "died": 1988,
+    "age": 78
   },
   {
     "id": "Q323707",
@@ -6527,7 +7991,10 @@
     "lng": 2.390188888,
     "wiki_fr": "Henri Cernuschi",
     "wiki_en": "Henri Cernuschi",
-    "gender": "M"
+    "gender": "M",
+    "born": 1821,
+    "died": 1896,
+    "age": 75
   },
   {
     "id": "Q325453",
@@ -6540,7 +8007,10 @@
     "lng": 2.3949161,
     "wiki_fr": "Daniel Toscan du Plantier",
     "wiki_en": "Daniel Toscan du Plantier",
-    "gender": "M"
+    "gender": "M",
+    "born": 1941,
+    "died": 2003,
+    "age": 61
   },
   {
     "id": "Q3270709",
@@ -6554,6 +8024,9 @@
     "wiki_fr": "Léon Bary",
     "wiki_en": "Léon Bary",
     "gender": "M",
+    "born": 1880,
+    "died": 1954,
+    "age": 73,
     "columbarium": true,
     "niche": "15686",
     "approximate": true
@@ -6569,7 +8042,10 @@
     "lng": 2.394163,
     "wiki_fr": "Claude Vignon (sculptrice)",
     "wiki_en": "Marie-Noémi Cadiot",
-    "gender": "F"
+    "gender": "F",
+    "born": 1828,
+    "died": 1888,
+    "age": 59
   },
   {
     "id": "Q370457",
@@ -6582,7 +8058,10 @@
     "lng": 2.389364,
     "wiki_fr": "Jacques Hilling",
     "wiki_en": "Jacques Hilling",
-    "gender": "M"
+    "gender": "M",
+    "born": 1922,
+    "died": 1975,
+    "age": 52
   },
   {
     "id": "Q481316",
@@ -6595,7 +8074,10 @@
     "lng": 2.39751,
     "wiki_fr": "Raymond Adolphe Séré de Rivières",
     "wiki_en": "Raymond Adolphe Séré de Rivières",
-    "gender": "M"
+    "gender": "M",
+    "born": 1815,
+    "died": 1895,
+    "age": 79
   },
   {
     "id": "Q563629",
@@ -6608,7 +8090,10 @@
     "lng": 2.395178,
     "wiki_fr": "Armand Joseph Bruat",
     "wiki_en": "Armand Joseph Bruat",
-    "gender": "M"
+    "gender": "M",
+    "born": 1796,
+    "died": 1855,
+    "age": 59
   },
   {
     "id": "Q5715746",
@@ -6622,6 +8107,9 @@
     "wiki_fr": "Henri Villat",
     "wiki_en": "Henri Villat",
     "gender": "M",
+    "born": 1879,
+    "died": 1972,
+    "age": 92,
     "columbarium": true,
     "niche": "14323",
     "approximate": true
@@ -6637,7 +8125,10 @@
     "lng": 2.3933669,
     "wiki_fr": "Félix de Beaujour",
     "wiki_en": "Félix de Beaujour",
-    "gender": "M"
+    "gender": "M",
+    "born": 1765,
+    "died": 1836,
+    "age": 70
   },
   {
     "id": "Q5959091",
@@ -6650,7 +8141,10 @@
     "lng": 2.394822,
     "wiki_fr": "Étienne Serres",
     "wiki_en": "Étienne Serres",
-    "gender": "M"
+    "gender": "M",
+    "born": 1786,
+    "died": 1868,
+    "age": 81
   },
   {
     "id": "Q6130338",
@@ -6663,7 +8157,10 @@
     "lng": 2.392795,
     "wiki_fr": "Paul Kochanski",
     "wiki_en": "Paul Kochanski",
-    "gender": "M"
+    "gender": "M",
+    "born": 1887,
+    "died": 1934,
+    "age": 46
   },
   {
     "id": "Q661251",
@@ -6676,7 +8173,10 @@
     "lng": 2.3909754,
     "wiki_fr": "Antoine Laurent Dantan",
     "wiki_en": "Antoine Laurent Dantan",
-    "gender": "M"
+    "gender": "M",
+    "born": 1798,
+    "died": 1878,
+    "age": 79
   },
   {
     "id": "Q663856",
@@ -6689,7 +8189,10 @@
     "lng": 2.3953961,
     "wiki_fr": "Charles Hugo",
     "wiki_en": "Charles Hugo (writer)",
-    "gender": "M"
+    "gender": "M",
+    "born": 1826,
+    "died": 1871,
+    "age": 44
   },
   {
     "id": "Q7243837",
@@ -6702,7 +8205,10 @@
     "lng": 2.397949,
     "wiki_fr": "Prince Bojidar Karageorgevitch",
     "wiki_en": "Prince Bojidar Karageorgevitch",
-    "gender": "M"
+    "gender": "M",
+    "born": 1862,
+    "died": 1908,
+    "age": 46
   },
   {
     "id": "Q725491",
@@ -6716,6 +8222,9 @@
     "wiki_fr": "Désiré-Magloire Bourneville",
     "wiki_en": "Désiré-Magloire Bourneville",
     "gender": "M",
+    "born": 1840,
+    "died": 1909,
+    "age": 68,
     "columbarium": true,
     "niche": "5540",
     "approximate": true
@@ -6731,7 +8240,10 @@
     "lng": 2.3904574,
     "wiki_fr": "Jacques Joseph Moreau de Tours",
     "wiki_en": "Jacques-Joseph Moreau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1804,
+    "died": 1884,
+    "age": 80
   },
   {
     "id": "Q745986",
@@ -6744,7 +8256,10 @@
     "lng": 2.393438,
     "wiki_fr": "Félix Julien Jean Bigot de Préameneu",
     "wiki_en": "Félix-Julien-Jean Bigot de Préameneu",
-    "gender": "M"
+    "gender": "M",
+    "born": 1747,
+    "died": 1825,
+    "age": 78
   },
   {
     "id": "Q75234",
@@ -6757,7 +8272,9 @@
     "lng": 2.396575,
     "wiki_fr": "Frédéric-Albert Winsor",
     "wiki_en": "Frederick Albert Winsor",
-    "gender": "M"
+    "gender": "M",
+    "born": 1763,
+    "died": 1830
   },
   {
     "id": "Q78316",
@@ -6771,6 +8288,9 @@
     "wiki_fr": "Eduard Fuchs",
     "wiki_en": "Eduard Fuchs",
     "gender": "M",
+    "born": 1870,
+    "died": 1940,
+    "age": 69,
     "columbarium": true,
     "niche": "11457",
     "approximate": true
@@ -6786,6 +8306,9 @@
     "lng": 2.398773,
     "wiki_fr": "Fernand Foureau",
     "wiki_en": "Fernand Foureau",
-    "gender": "M"
+    "gender": "M",
+    "born": 1850,
+    "died": 1914,
+    "age": 63
   }
 ]

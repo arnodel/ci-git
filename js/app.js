@@ -7,7 +7,8 @@ import { columbariumIcon, createMap, createUserMarker, graveIcon } from './map.j
 import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
-import { allOccupations, labelOccupation, normalize } from './text.js';
+import { allOccupations, formatYears, labelOccupation, normalize } from './text.js';
+import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
 import { Walk } from './walk.js';
 
 const MAX_LABELS = 15;
@@ -15,6 +16,8 @@ const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
+
+const INITIAL_YEAR = 1900; // the timeline opens on its era
 
 const STAR_TIP_SEEN = 'starTipSeen'; // localStorage key
 
@@ -43,6 +46,10 @@ let lang = 'fr';
 let isMapView = true;
 let onlySaved = false;
 let onlyNearby = false;
+let span = null; // { from, to }: only show the people who were around then; see timeline.js
+let lastSpan = null; // before the filter was removed
+let lastYear = 0; // of the timeline
+let isTimelineOpen = false;
 let openGrave = null; // the grave last shown in the bottom sheet
 let showEveryone = false; // in the columbarium, whatever the search and the filters
 let listedFirst = new Set(); // ids of the people to look for in the columbarium
@@ -65,6 +72,7 @@ const occupationsOf = grave => grave[`occupation_${lang}`];
 const bestKnownFor = grave => labels[grave.id] && labels[grave.id][lang];
 const wikiTitleOf = grave => grave[`wiki_${lang}`];
 const positionOf = grave => [grave.lat, grave.lng];
+const yearsOf = grave => formatYears(grave, t('circa'));
 const nicheOf = grave => (grave.niche ? `${t('niche')} ${grave.niche}` : '');
 const placeOf = grave => (grave.columbarium ? [t('columbarium'), nicheOf(grave)].filter(Boolean).join(', ') : '');
 const stopNameOf = grave => [nameOf(grave), nicheOf(grave)].filter(Boolean).join(' · ');
@@ -76,7 +84,7 @@ function addGrave(grave) {
     card.className = 'list-card';
     card.innerHTML = `
         <div class="list-card-info">
-            <h4><span class="grave-name"></span> <span class="visited-badge">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
+            <h4><span class="grave-name"></span> <span class="dates"></span> <span class="visited-badge">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
             <p class="occupations"></p>
             <p class="place"></p>
         </div>
@@ -192,14 +200,81 @@ function updateVisibleGraves() {
     const words = searchWords();
     for (const item of items) {
         item.matches = words.every(word => item.searchText.includes(word))
+            && (!span || itinerary !== null || isAround(item.grave, span))
             && (!onlySaved || saved.has(item.grave.id))
             && (!onlyNearby || item.distance < NEARBY_DIST);
         item.card.style.display = item.matches ? 'flex' : 'none';
         item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
     }
     $('no-starred').hidden = !onlySaved || savedGraves().length > 0;
+    updateTimeline();
     renderColumbarium();
     updateMarkers();
+}
+
+// --- Timeline ---
+
+function setSpan(value) {
+    span = value;
+    updateVisibleGraves();
+}
+
+function openTimeline(open) {
+    isTimelineOpen = open;
+    if (open && !span) span = lastSpan || eraSpan(eraIndex(INITIAL_YEAR), lastYear);
+    updateVisibleGraves();
+}
+
+function clearTimeline() {
+    lastSpan = span;
+    isTimelineOpen = false;
+    setSpan(null);
+}
+
+// While it filters the graves, the timeline is either open or reduced to a tag, so that it is
+// always clear why some are missing. Itineraries suspend it, to show all their stops.
+function updateTimeline() {
+    $('btn-timeline').hidden = itinerary !== null;
+    $('btn-timeline').classList.toggle('active', span !== null);
+    $('timeline').hidden = !span || !isTimelineOpen || itinerary !== null;
+    $('timeline-tag').hidden = !span || isTimelineOpen || itinerary !== null;
+    if (!span) return;
+
+    const era = eraIndex(span.from);
+    const eraName = t(ERAS[era].name);
+    const isWholeEra = isEra(span);
+    const years = isWholeEra ? `${span.from}–${span.to}` : span.from;
+    $('timeline').classList.toggle('whole-era', isWholeEra);
+    $('timeline-era').textContent = eraName;
+    $('timeline-years').textContent = span.from < FIRST_YEAR ? '' : years;
+    $('timeline-count').textContent = `${items.filter(item => item.matches).length} ${t('alive')}`;
+    $('timeline-tag-name').textContent = isWholeEra ? eraName : span.from;
+    $('timeline-slider').value = middleOf(span);
+    $('timeline-slider').setAttribute('aria-valuetext', isWholeEra ? eraName : `${span.from}, ${eraName}`);
+    $('timeline-previous').disabled = era === 0;
+    $('timeline-next').disabled = era === ERAS.length - 1;
+    [...$('timeline-curve').children].forEach((shape, index) => shape.classList.toggle('current', isWholeEra && index === era));
+}
+
+function selectEra(step) {
+    setSpan(eraSpan(eraIndex(span.from) + step, lastYear));
+}
+
+// Draws the number of people around in each year, with a different shade for each era.
+function setUpTimeline() {
+    const graves = items.map(item => item.grave);
+    lastYear = Math.max(...graves.map(grave => grave.died || 0));
+    $('timeline-slider').min = BEFORE;
+    $('timeline-slider').max = lastYear;
+
+    const counts = countByYear(graves, lastYear);
+    const top = Math.max(...counts);
+    $('timeline-curve').setAttribute('viewBox', `0 0 ${lastYear - BEFORE} ${top}`);
+    $('timeline-curve').innerHTML = ERAS.map(({ from }, index) => {
+        const to = index + 1 < ERAS.length ? ERAS[index + 1].from : lastYear;
+        const points = counts.slice(from - BEFORE, to - BEFORE + 1).map((count, i) => `${from - BEFORE + i},${top - count}`);
+        return `<polygon class="era" points="${from - BEFORE},${top} ${points.join(' ')} ${to - BEFORE},${top}"/>`;
+    }).join('');
 }
 
 // Drawing every grave would be slow and cluttered: see selectForMap for the ones shown.
@@ -244,7 +319,7 @@ function updateMarkers() {
 }
 
 function labelContent(grave, words) {
-    const occupation = labelOccupation(bestKnownFor(grave), occupationsOf(grave), words, grave.gender);
+    const occupation = labelOccupation(bestKnownFor(grave), occupationsOf(grave), words, grave.gender, nameOf(grave));
     return { name: nameOf(grave), occupation, key: `${nameOf(grave)}\n${occupation}` };
 }
 
@@ -327,6 +402,8 @@ async function showGrave(grave) {
     openGrave = grave;
     updateGraveStatus(grave.id);
     $('sheet-name').textContent = nameOf(grave);
+    $('sheet-years').textContent = formatYears(grave, t('circa'), ' – ');
+    $('sheet-age').textContent = grave.age ? t('ageAtDeath').replace('{age}', grave.age) : '';
     $('sheet-place').textContent = `${placeOf(grave)} ›`;
     $('sheet-place').hidden = !grave.columbarium;
     $('wiki-bio').textContent = t('loading');
@@ -397,11 +474,12 @@ function columbariumRow({ grave }) {
     const row = document.createElement('div');
     row.className = 'columbarium-row';
     row.innerHTML = `
-        <div class="preview-info"><strong><span class="grave-name"></span> <span class="visited-badge">✓</span></strong><span class="occupation"></span></div>
+        <div class="preview-info"><strong><span class="grave-name"></span> <span class="dates"></span> <span class="visited-badge">✓</span></strong><span class="occupation"></span></div>
         <span class="niche-badge"></span>
         <button class="star-btn">★</button>
     `;
     row.querySelector('.grave-name').textContent = nameOf(grave);
+    row.querySelector('.dates').textContent = yearsOf(grave);
     row.querySelector('.visited-badge').hidden = !isVisited(grave.id);
     row.querySelector('.occupation').textContent = labelContent(grave, searchWords()).occupation;
     row.querySelector('.niche-badge').textContent = nicheOf(grave);
@@ -447,14 +525,17 @@ function renderPreview() {
     $('route-preview-title').textContent = `${t('routePreviewTitle')} (${previewLegs.length})`;
     $('route-preview-from').textContent = `${t(userPosition ? 'fromPosition' : 'fromEntrance')} · ${Math.round(total)} m`;
     $('route-preview-list').replaceChildren(...previewLegs.map((leg, index) => {
+        const { grave } = itemsById.get(leg.id);
         const row = document.createElement('div');
         row.className = 'preview-row';
         row.innerHTML = `
             <span class="preview-index">${index + 1}</span>
-            <div class="preview-info"><strong></strong><span>${Math.round(leg.dist)} m</span></div>
+            <div class="preview-info"><strong><span class="grave-name"></span> <span class="dates"></span></strong><span class="distance"></span></div>
             <button class="preview-remove">✕</button>
         `;
-        row.querySelector('strong').textContent = stopNameOf(itemsById.get(leg.id).grave);
+        row.querySelector('.grave-name').textContent = nameOf(grave);
+        row.querySelector('.dates').textContent = yearsOf(grave);
+        row.querySelector('.distance').textContent = [`${Math.round(leg.dist)} m`, nicheOf(grave)].filter(Boolean).join(' · ');
         row.querySelector('.preview-remove').onclick = () => {
             previewRoute(gravesOf(previewLegs.filter(other => other !== leg)));
         };
@@ -493,7 +574,7 @@ function onItineraryChange() {
     drawRoute();
     updateStopCard();
     updateRouteButton();
-    updateMarkers();
+    updateVisibleGraves(); // the timeline does not apply during an itinerary
 }
 
 // Fits the path between the next-stop card and the buttons at the bottom.
@@ -683,6 +764,14 @@ function updateLanguage() {
     $('load-error').textContent = t('loadError');
     $('sheet-directions').textContent = t('directions');
     $('btn-saved').setAttribute('aria-label', t('saved'));
+    $('btn-timeline').setAttribute('aria-label', t('timeline'));
+    $('btn-timeline').title = t('timeline');
+    $('timeline-slider').setAttribute('aria-label', t('timeline'));
+    $('timeline-clear').setAttribute('aria-label', t('clearTimeline'));
+    $('timeline-tag-clear').setAttribute('aria-label', t('clearTimeline'));
+    $('timeline-fold').setAttribute('aria-label', t('foldTimeline'));
+    $('timeline-previous').setAttribute('aria-label', t('previousEra'));
+    $('timeline-next').setAttribute('aria-label', t('nextEra'));
     $('no-starred-title').textContent = t('noStarred');
     $('no-starred-text').textContent = t('noStarredHelp');
     $('no-starred-show-all').textContent = t('showAll');
@@ -697,6 +786,7 @@ function updateLanguage() {
     $('stop-skip-btn').textContent = t('skipBtn');
     for (const { grave, card } of items) {
         card.querySelector('.grave-name').textContent = nameOf(grave);
+        card.querySelector('.dates').textContent = yearsOf(grave);
         card.querySelector('.place').textContent = placeOf(grave);
         card.querySelector('.occupations').textContent = allOccupations(bestKnownFor(grave), occupationsOf(grave), grave.gender) || '...';
     }
@@ -719,6 +809,7 @@ async function fetchJSON(url) {
 async function loadGraves() {
     try {
         (await fetchJSON('graves.json')).forEach(addGrave);
+        setUpTimeline();
         updateLanguage();
     } catch (err) {
         console.error('Unable to load the graves:', err);
@@ -738,6 +829,27 @@ async function loadNetwork() {
 // --- Events ---
 
 $('search-bar').oninput = updateVisibleGraves;
+
+$('btn-timeline').onclick = () => {
+    if (items.length > 0) openTimeline(!isTimelineOpen);
+};
+$('timeline-tag-open').onclick = () => openTimeline(true);
+$('timeline-fold').onclick = () => openTimeline(false);
+$('timeline-clear').onclick = clearTimeline;
+$('timeline-tag-clear').onclick = clearTimeline;
+$('timeline-previous').onclick = () => selectEra(-1);
+$('timeline-next').onclick = () => selectEra(1);
+$('timeline-era').onclick = () => selectEra(0);
+
+let isYearPending = false;
+$('timeline-slider').oninput = () => {
+    if (isYearPending) return; // dragging sends more events than can be drawn
+    isYearPending = true;
+    requestAnimationFrame(() => {
+        isYearPending = false;
+        if (span) setSpan(yearSpan(Number($('timeline-slider').value)));
+    });
+};
 
 $('btn-nearby').onclick = () => {
     onlyNearby = !onlyNearby;
@@ -804,7 +916,10 @@ $('close-sheet').onclick = closeSheet;
 $('close-columbarium').onclick = closeSheets;
 $('columbarium-show-all').onclick = () => openColumbarium({ everyone: true });
 
-map.on('click', closeSheets);
+map.on('click', () => {
+    closeSheets();
+    if (isTimelineOpen) openTimeline(false);
+});
 map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);

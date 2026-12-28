@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { COLUMBARIUM } from '../js/cemetery.js';
 import { labels } from '../js/labels.js';
-import { allOccupations, labelOccupation, normalize, resolveGender } from '../js/text.js';
+import { allOccupations, formatYears, labelOccupation, normalize, resolveGender } from '../js/text.js';
 
 test('normalize strips accents and case', () => {
     assert.equal(normalize('Molière'), 'moliere');
@@ -35,6 +35,31 @@ test('labelOccupation shows what the person is known for, or what is being searc
     assert.equal(labelOccupation('chanteuse', occupations, ['theatre'], 'F'), 'actrice de théâtre');
     assert.equal(labelOccupation('actrice', occupations, ['actrice'], 'F'), 'actrice');
     assert.equal(labelOccupation('chanteuse', occupations, ['dupont'], 'F'), 'chanteuse');
+});
+
+test('labelOccupation does not change while typing a name', () => {
+    const occupations = 'playwright, theatre manager, actor';
+    for (const word of ['m', 'mo', 'mol', 'man', 'act']) {
+        const expected = { man: 'theatre manager', act: 'actor' }[word] || 'playwright';
+        assert.equal(labelOccupation('playwright', occupations, [word], 'M', 'Molière'), expected, word);
+    }
+    // In the middle of a word, or in the name.
+    assert.equal(labelOccupation('playwright', occupations, ['tre'], 'M', 'Molière'), 'playwright');
+    assert.equal(labelOccupation('playwright', occupations, ['act'], 'M', 'Actarus'), 'playwright');
+});
+
+test('nobody loses their hand-written label while their name is being typed', () => {
+    const graves = JSON.parse(readFileSync(new URL('../graves.json', import.meta.url)));
+    for (const grave of graves) {
+        for (const lang of ['fr', 'en']) {
+            const name = grave[`name_${lang}`];
+            const best = labels[grave.id][lang];
+            for (let length = 1; length <= name.length; length++) {
+                const words = normalize(name.slice(0, length)).split(' ').filter(Boolean);
+                assert.equal(labelOccupation(best, grave[`occupation_${lang}`], words, grave.gender, name), best, `${name}: ${words}`);
+            }
+        }
+    }
 });
 
 test('labelOccupation falls back to the first Wikidata occupation', () => {
@@ -72,4 +97,19 @@ test('allOccupations resolves every occupation', () => {
 test('allOccupations starts with the best known one, without repeating it', () => {
     assert.equal(allOccupations('acteur', 'poète ou poétesse, acteur ou actrice', 'M'), 'acteur, poète');
     assert.equal(allOccupations('peintre', 'graveur, artiste peintre', 'M'), 'peintre, graveur');
+});
+
+test('formatYears marks what is approximate or unknown', () => {
+    assert.equal(formatYears({ born: 1810, died: 1849 }, 'v.'), '1810–1849');
+    assert.equal(formatYears({ born: 1810, died: 1849 }, 'v.', ' – '), '1810 – 1849');
+    assert.equal(formatYears({ born: 1079, born_circa: true, died: 1142 }, 'v.'), 'v.\u00a01079–1142');
+    assert.equal(formatYears({ died: 1142 }, 'v.'), '?–1142');
+});
+
+test('everyone has years of birth and death that make sense', () => {
+    const graves = JSON.parse(readFileSync(new URL('../graves.json', import.meta.url)));
+    for (const { id, born, died, age } of graves) {
+        assert.ok(born > 1000 && died > born && died - born < 110, `${id}: ${born}-${died}`);
+        if (age !== undefined) assert.ok([died - born, died - born - 1].includes(age), `${id}: ${age}`);
+    }
 });

@@ -16,6 +16,9 @@
     <div id="top-bar">
         <div class="panel-ui">
             <input type="text" id="search-bar" placeholder="Rechercher..." autocomplete="off">
+            <button id="btn-timeline">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
+            </button>
         </div>
         <button id="btn-nearby" class="icon-btn" aria-label="Autour de moi">
             <svg viewBox="0 0 24 24" style="width:20px; height:20px;">
@@ -25,6 +28,28 @@
         </button>
         <button id="btn-saved" class="icon-btn" aria-label="Favoris">★</button>
         <button id="btn-lang" class="icon-btn">FR</button>
+    </div>
+
+    <div id="timeline" hidden>
+        <div class="timeline-header">
+            <button id="timeline-previous">‹</button>
+            <div class="timeline-title">
+                <button id="timeline-era"></button>
+                <strong id="timeline-years"></strong> <span id="timeline-count"></span>
+            </div>
+            <button id="timeline-next">›</button>
+            <button id="timeline-clear">✕</button>
+        </div>
+        <svg id="timeline-curve" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <input type="range" id="timeline-slider">
+        <button id="timeline-fold"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M6 6l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div id="timeline-tag" hidden>
+        <button id="timeline-tag-open">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
+            <span id="timeline-tag-name"></span>
+        </button>
+        <button id="timeline-tag-clear">✕</button>
     </div>
 
     <div id="list-view"></div>
@@ -98,6 +123,7 @@
             <div class="sheet-title-group">
                 <span id="sheet-intro"></span>
                 <h3><span id="sheet-name">Name</span> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
+                <p id="sheet-dates"><span id="sheet-years"></span> <span id="sheet-age"></span></p>
                 <button id="sheet-place"></button>
                 <div class="sheet-actions">
                     <button id="sheet-star"></button>

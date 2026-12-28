@@ -5,8 +5,9 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 *Ci-gît* ("here lies") is the traditional opening of a French epitaph. It has nothing to do with CI, or with git.
 
 - Search graves by name or occupation, on a map or in a list
-- Read a short Wikipedia biography of each person
+- Read a short Wikipedia biography of each person, with their dates and age at death
 - See who is in the columbarium, with the number of their niche
+- Drag a timeline to see who was around in a given year, or during a whole period
 - Star the graves you want to see, and get a walking route through them
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
 - Plan and preview a visit from anywhere, starting at the main entrance
@@ -31,6 +32,7 @@ only share the location with secure sites (and `localhost`).
 | `js/routing.js` | Shortest routes over the path network |
 | `js/map.js` | Leaflet map and markers |
 | `js/selection.js` | Which graves and labels to show on the map |
+| `js/timeline.js` | Who was around in a given year or period |
 | `js/labels.js` | What each person is best known for, edited by hand |
 | `js/text.js` | Search normalisation, French occupation labels |
 | `js/i18n.js` | Interface strings |
@@ -57,6 +59,10 @@ Graves are added and updated, and the changes are listed. People who are no long
 someone, or to correct a name or a position, edit `corrections.go`. Check the new people too, as Wikidata
 does not always know that remains were moved, and add them to `js/labels.js`: a test fails until
 everyone has a label.
+
+Years of birth and death come from Wikidata too. When it has several years for the same event, "Check the
+dates of" appears in the output: put the right one in `corrections.go`. A test fails until everyone has both years.
+The age at death is only shown when the dates leave no doubt.
 
 People in the columbarium are listed with the number of their niche. Without a position of their own, they
 share the columbarium's. Niches are emptied when their concession expires, which Wikidata rarely records: check new

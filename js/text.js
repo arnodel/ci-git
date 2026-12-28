@@ -22,12 +22,17 @@ function splitOccupations(occupations) {
     return occupations ? occupations.split(',').map(o => o.trim()) : [];
 }
 
-// What to show under a name on the map: what the person is best known for, unless the
-// current search matches another of their occupations.
-export function labelOccupation(bestKnownFor, occupations, queryWords, gender) {
+const MIN_OCCUPATION_SEARCH = 3; // letters
+
+// What to show under a name on the map: what the person is best known for, unless they were
+// found by searching for another of their occupations. Words that are in their name, or too
+// short to tell, don't count: the label should not change while typing a name.
+export function labelOccupation(bestKnownFor, occupations, queryWords, gender, name = '') {
     const all = splitOccupations(occupations).map(o => resolveGender(o, gender));
     const candidates = bestKnownFor ? [bestKnownFor, ...all] : all;
-    const match = candidates.find(o => queryWords.some(word => normalize(o).includes(word)));
+    const searched = queryWords.filter(word => word.length >= MIN_OCCUPATION_SEARCH && !normalize(name).includes(word));
+    const startsWord = (occupation, word) => ` ${normalize(occupation).replace(/[^\p{L}]/gu, ' ')}`.includes(` ${word}`);
+    const match = candidates.find(o => searched.some(word => startsWord(o, word)));
     return match || candidates[0] || '';
 }
 
@@ -40,4 +45,9 @@ export function allOccupations(bestKnownFor, occupations, gender) {
         .map(o => resolveGender(o, gender))
         .filter(o => o !== bestKnownFor && o !== SYNONYMS[bestKnownFor]);
     return (bestKnownFor ? [bestKnownFor, ...others] : others).join(', ');
+}
+
+// The years of birth and death: "1810–1849", or "v. 1079–1142" when the first one is approximate.
+export function formatYears({ born, born_circa: bornCirca, died }, circa, separator = '–') {
+    return [born && bornCirca ? `${circa}\u00a0${born}` : born || '?', died || '?'].join(separator);
 }

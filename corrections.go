@@ -100,3 +100,45 @@ var names = map[string]struct{ fr, en string }{
 	"Q70326":   {"Beaumarchais", "Beaumarchais"},
 	"Q4295":    {"Pierre Abélard", "Peter Abelard"},
 }
+
+// Dates to use instead of Wikidata's, when it has several for the same event or a wrong one. Only the
+// year is given when the day is disputed, so that no age is shown.
+var birthDates = map[string]date{
+	// Wikidata has several years.
+	"Q51107":   {1858, 6, 25},  // Georges Courteline: birth register
+	"Q503318":  {1801, 2, 1},   // Jean-Baptiste Boussingault: Léonore, BnF
+	"Q862473":  {1945, 12, 21}, // Thierry Mugler: INSEE
+	"Q766768":  {1813, 9, 13},  // Auguste Maquet: Léonore
+	"Q1382222": {1807, 2, 2},   // Alexandre-Auguste Ledru-Rollin: Sycomore, BnF
+	"Q443429":  {1893, 6, 28},  // Florence Henri: BnF
+	"Q449880":  {1910, 11, 25}, // Alwin Nikolais: BnF
+	"Q1122173": {1773, 11, 20}, // Nicolas Demidov: Wikipedia
+	"Q7243837": {1862, 1, 11},  // Bojidar Karageorgevitch: Wikipedia
+	"Q315017":  {1903, 2, 17},  // Sadegh Hedayat: BnF
+
+	// Wikidata has another date.
+	"Q508460":  {1857, 2, 10},  // Alice Heine: baptism and marriage records (her tomb says 1858)
+	"Q736805":  {1773, 5, 18},  // Nicolas Isouard: Wikipedia; baptised in May 1773
+	"Q2427436": {1829, 9, 17},  // Édouard Pailleron: birth record (1834 is the traditional year)
+	"Q3569177": {1922, 10, 21}, // Willy Rizzo: INSEE (his website says 1928)
+	"Q725491":  {1840, 10, 20}, // Désiré-Magloire Bourneville: birth record
+	"Q2026063": {1918, 2, 9},   // Abbas Gharabaghi: INSEE
+
+	// Disputed.
+	"Q952599":  {year: 1863}, // Félia Litvinne: 1860 in other sources
+	"Q455878":  {year: 1894}, // Elvire Popesco: 1896 according to INSEE
+	"Q2033868": {year: 1818}, // Richard Wallace: 21 June or 26 July
+}
+
+var deathDates = map[string]date{
+	"Q82934":  {1825, 5, 19}, // Henri de Saint-Simon: BnF
+	"Q551638": {1840, 6, 19}, // Pierre-Joseph Redouté: Wikipedia
+	"Q203990": {1884, 4, 22}, // Marie Taglioni: Marseille archives
+}
+
+// People whose year of birth is approximate.
+var bornCirca = map[string]bool{
+	"Q4295":   true, // Pierre Abélard
+	"Q5656":   true, // Héloïse
+	"Q263997": true, // Ewelina Hańska
+}

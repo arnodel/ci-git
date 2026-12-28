@@ -2,9 +2,11 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -122,6 +124,47 @@ func TestAddDetails(t *testing.T) {
 	}
 	if err := addDetails([]Grave{{ID: "Q3"}}, details); err == nil {
 		t.Error("a missing person should be an error")
+	}
+}
+
+func TestAddDates(t *testing.T) {
+	claim := func(person, event, date, precision, rank string) string {
+		return fmt.Sprintf(`{"person": {"value": "http://www.wikidata.org/entity/%s"}, "event": {"value": "%s"}, "date": {"value": "%sT00:00:00Z"}, "precision": {"value": "%s"}, "rank": {"value": "http://wikiba.se/ontology#%sRank"}}`,
+			person, event, date, precision, rank)
+	}
+	dates := bindings(t, "["+strings.Join([]string{
+		// The birthday comes after the day of death.
+		claim("Q1", "birth", "1810-03-01", "11", "Normal"),
+		claim("Q1", "death", "1849-02-17", "11", "Normal"),
+		// The preferred date wins, and two days that give the same age are fine.
+		claim("Q2", "birth", "1700-01-01", "11", "Normal"),
+		claim("Q2", "birth", "1800-01-01", "11", "Preferred"),
+		claim("Q2", "death", "1850-05-01", "11", "Normal"),
+		claim("Q2", "death", "1850-01-01", "9", "Normal"),
+		claim("Q2", "death", "1850-05-03", "11", "Normal"),
+		claim("Q2", "death", "1860-05-03", "11", "Deprecated"),
+		// Only the year is known, or the days leave a doubt about the age.
+		claim("Q3", "birth", "1800-01-01", "9", "Normal"),
+		claim("Q3", "death", "1850-05-01", "11", "Normal"),
+		claim("Q4", "birth", "1800-05-02", "11", "Normal"),
+		claim("Q4", "death", "1850-05-01", "11", "Normal"),
+		claim("Q4", "death", "1850-05-03", "11", "Normal"),
+		// Different years, and a century.
+		claim("Q5", "birth", "1800-05-02", "11", "Normal"),
+		claim("Q5", "birth", "1801-05-02", "11", "Normal"),
+		claim("Q5", "death", "1900-01-01", "7", "Normal"),
+	}, ",")+"]")
+	graves := []Grave{{ID: "Q1"}, {ID: "Q2"}, {ID: "Q3"}, {ID: "Q4"}, {ID: "Q5"}}
+	addDates(graves, dates)
+	want := []Grave{
+		{ID: "Q1", Born: 1810, Died: 1849, Age: 38},
+		{ID: "Q2", Born: 1800, Died: 1850, Age: 50},
+		{ID: "Q3", Born: 1800, Died: 1850},
+		{ID: "Q4", Born: 1800, Died: 1850},
+		{ID: "Q5"},
+	}
+	if !slices.Equal(graves, want) {
+		t.Errorf("got %+v, want %+v", graves, want)
 	}
 }
 
