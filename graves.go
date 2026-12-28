@@ -263,8 +263,7 @@ type person struct {
 }
 
 func (p *person) inColumbarium() bool {
-	_, isCorrected := niches[p.id]
-	return isCorrected || slices.Contains(p.places, columbariumID)
+	return corrections[p.id].Columbarium || slices.Contains(p.places, columbariumID)
 }
 
 // parsePlaces maps the places in the cemetery to their position, or to nil if they are not a tomb
@@ -371,7 +370,8 @@ func tombPositions(elements []overpassElement) map[string]Position {
 // OpenStreetMap comes first: its tombs line up with the paths and with the map itself.
 func locateGraves(people []*person, tombs map[string]Position) (graves []Grave, unlocated int) {
 	for _, p := range people {
-		if !p.buried || p.moved || excluded[p.id] != "" {
+		correction := corrections[p.id]
+		if !p.buried || p.moved || correction.Excluded != "" {
 			continue
 		}
 		position := p.position
@@ -383,13 +383,13 @@ func locateGraves(people []*person, tombs map[string]Position) (graves []Grave, 
 				position = &tomb
 			}
 		}
-		if corrected, ok := positions[p.id]; ok {
-			position = &corrected
+		if correction.Position != nil {
+			position = correction.Position
 		}
 		grave := Grave{ID: p.id, Score: p.score}
 		if p.inColumbarium() {
 			grave.Columbarium = true
-			grave.Niche = cmp.Or(niches[p.id], p.niche)
+			grave.Niche = cmp.Or(correction.Niche, p.niche)
 			if position == nil || haversine(position.Lat, position.Lng, columbarium.Lat, columbarium.Lng) < columbariumCourtyard {
 				position = &columbarium
 				grave.Approximate = true
@@ -423,9 +423,9 @@ func addDetails(graves []Grave, bindings []wikidataBinding) error {
 		g.WikiFr = b["wikiFr"].Value
 		g.WikiEn = b["wikiEn"].Value
 		g.Gender = genders[b.entity("gender")]
-		if name, ok := names[g.ID]; ok {
-			g.NameFr, g.NameEn = name.fr, name.en
-		}
+		correction := corrections[g.ID]
+		g.NameFr = cmp.Or(correction.NameFr, g.NameFr)
+		g.NameEn = cmp.Or(correction.NameEn, g.NameEn)
 	}
 	return nil
 }
@@ -449,7 +449,7 @@ func parseDate(value, precision string) (date, bool) {
 }
 
 // addDates sets the years and ages. Wikidata sometimes has several dates for the same event: they
-// have to agree on the year, or be settled in corrections.go.
+// have to agree on the year, or be settled in corrections.json.
 func addDates(graves []Grave, bindings []wikidataBinding) {
 	type event struct{ person, name string }
 	preferred := make(map[event][]date)
@@ -477,14 +477,15 @@ func addDates(graves []Grave, bindings []wikidataBinding) {
 	for i := range graves {
 		g := &graves[i]
 		births, deaths := find(event{g.ID, "birth"}), find(event{g.ID, "death"})
-		if d, ok := birthDates[g.ID]; ok {
-			births = []date{d}
+		correction := corrections[g.ID]
+		if correction.Born != nil {
+			births = []date{*correction.Born}
 		}
-		if d, ok := deathDates[g.ID]; ok {
-			deaths = []date{d}
+		if correction.Died != nil {
+			deaths = []date{*correction.Died}
 		}
 		g.Born, g.Died = commonYear(births), commonYear(deaths)
-		g.BornCirca = bornCirca[g.ID]
+		g.BornCirca = correction.BornCirca
 		if g.Born == 0 || g.Died == 0 {
 			log.Printf("Check the dates of %s (%s): born %v, died %v", g.NameEn, g.ID, births, deaths)
 		} else if !g.BornCirca {
@@ -568,7 +569,7 @@ func mergeGraves(existing, found []Grave, people []*person) []Grave {
 		if isFound[g.ID] {
 			continue
 		}
-		if reason := excluded[g.ID]; reason != "" {
+		if reason := corrections[g.ID].Excluded; reason != "" {
 			log.Printf("Removed %s (%s): %s", g.NameEn, g.ID, reason)
 			continue
 		}

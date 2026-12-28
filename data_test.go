@@ -81,7 +81,7 @@ func TestLocateGraves(t *testing.T) {
 		{ID: "Q1", Lat: 1, Lng: 1},
 		{ID: "Q3", Lat: 2, Lng: 2},
 		{ID: "Q4", Lat: 9, Lng: 9},
-		{ID: "Q156268", Lat: positions["Q156268"].Lat, Lng: positions["Q156268"].Lng},
+		{ID: "Q156268", Lat: corrections["Q156268"].Position.Lat, Lng: corrections["Q156268"].Position.Lng},
 	}
 	if !slices.Equal(graves, want) || unlocated != 1 {
 		t.Errorf("got %+v and %d unlocated, want %+v and 1", graves, unlocated, want)
@@ -124,6 +124,29 @@ func TestAddDetails(t *testing.T) {
 	}
 	if err := addDetails([]Grave{{ID: "Q3"}}, details); err == nil {
 		t.Error("a missing person should be an error")
+	}
+}
+
+func TestCorrections(t *testing.T) {
+	for id, c := range corrections {
+		if !strings.HasPrefix(id, "Q") || c.Person == "" {
+			t.Errorf("%s: an id and the name of the person are needed", id)
+		}
+		if c.Niche != "" && !c.Columbarium {
+			t.Errorf("%s has a niche, but is not in the columbarium", id)
+		}
+		if p := c.Position; p != nil && parsePoint(fmt.Sprintf("Point(%g %g)", p.Lng, p.Lat)) == nil {
+			t.Errorf("%s: %v is not the position of a grave", id, *p)
+		}
+	}
+	parsed, err := parseCorrections([]byte(`{"Q1": {"born": "1810-03-01", "died": "1849"}}`))
+	if err != nil || *parsed["Q1"].Born != (date{1810, 3, 1}) || *parsed["Q1"].Died != (date{year: 1849}) {
+		t.Errorf("got %+v, %v", parsed, err)
+	}
+	for _, bad := range []string{`{"Q1": {"birth": "1810"}}`, `{"Q1": {"born": "March 1810"}}`, `{"Q1": {"born": "1810-03"}}`} {
+		if _, err := parseCorrections([]byte(bad)); err == nil {
+			t.Errorf("%s should be an error", bad)
+		}
 	}
 }
 

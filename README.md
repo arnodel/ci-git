@@ -39,6 +39,7 @@ only share the location with secure sites (and `localhost`).
 | `js/i18n.js` | Interface strings, and which language to use |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
 | `*.go` | Scripts generating the data files |
+| `corrections.json` | What the scripts should use instead of what the sources say, person by person |
 
 Leaflet 1.9.4 is bundled in `vendor/`.
 
@@ -55,14 +56,14 @@ Leaflet 1.9.4 is bundled in `vendor/`.
 A file is left unchanged if the request fails, returns nothing, or returns less than 80% of the existing
 entries (`-force` overrides the last check).
 
-Graves are added and updated, and the changes are listed. People who are no longer found stay on the map
+Never edit `graves.json` by hand: the change would be lost the next time. Graves are added and updated, and the changes are listed. People who are no longer found stay on the map
 ("Kept" in the output), because Wikidata is not always right: check whether they were moved. To remove
-someone, or to correct a name or a position, edit `corrections.go`. Check the new people too, as Wikidata
+someone, or to correct a name or a position, edit `corrections.json`. Check the new people too, as Wikidata
 does not always know that remains were moved, and add them to `js/labels.js`: a test fails until
 everyone has a label.
 
 Years of birth and death come from Wikidata too. When it has several years for the same event, "Check the
-dates of" appears in the output: put the right one in `corrections.go`. A test fails until everyone has both years.
+dates of" appears in the output: put the right one in `corrections.json`. A test fails until everyone has both years.
 The age at death is only shown when the dates leave no doubt.
 
 People in the columbarium are listed with the number of their niche. Without a position of their own, they
