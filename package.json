@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "stamp": "node scripts/stamp.js",
+    "site": "node scripts/site.js",
     "test": "node --test"
   }
 }

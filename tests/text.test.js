@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { COLUMBARIUM } from '../js/cemetery.js';
 import { labels } from '../js/labels.js';
-import { allOccupations, formatYears, labelOccupation, normalize, resolveGender } from '../js/text.js';
+import { allOccupations, formatDate, formatYears, labelOccupation, normalize, resolveGender } from '../js/text.js';
 
 test('normalize strips accents and case', () => {
     assert.equal(normalize('Molière'), 'moliere');
@@ -112,4 +112,9 @@ test('everyone has years of birth and death that make sense', () => {
         assert.ok(born > 1000 && died > born && died - born < 110, `${id}: ${born}-${died}`);
         if (age !== undefined) assert.ok([died - born, died - born - 1].includes(age), `${id}: ${age}`);
     }
+});
+
+test('formatDate writes the date in the language of the user', () => {
+    assert.equal(formatDate('2026-12-28', 'fr'), '28 décembre 2026');
+    assert.equal(formatDate('2026-12-28', 'en'), '28 December 2026');
 });

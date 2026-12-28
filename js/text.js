@@ -47,6 +47,12 @@ export function allOccupations(bestKnownFor, occupations, gender) {
     return (bestKnownFor ? [bestKnownFor, ...others] : others).join(', ');
 }
 
+// Like "28 décembre 2026", from "2026-12-28"
+export function formatDate(date, lang) {
+    const options = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+    return new Date(date).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', options);
+}
+
 // The years of birth and death: "1810–1849", or "v. 1079–1142" when the first one is approximate.
 export function formatYears({ born, born_circa: bornCirca, died }, circa, separator = '–') {
     return [born && bornCirca ? `${circa}\u00a0${born}` : born || '?', died || '?'].join(separator);

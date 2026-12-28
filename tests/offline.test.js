@@ -5,8 +5,17 @@ import { listFiles, stamp } from '../scripts/stamp.js';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('sw.js is up to date (if not, run "npm run stamp")', () => {
-    assert.ok(stamp(read('sw.js')) === read('sw.js'));
+test('the version and the list of files are up to date (if not, run "npm run stamp")', () => {
+    const current = [read('js/version.js'), read('sw.js')];
+    const stamped = stamp(...current, '2000-01-01');
+    assert.ok(stamped[0] === current[0] && stamped[1] === current[1]);
+});
+
+test('a change gives a new version, with a new date', () => {
+    const old = "export const VERSION = { date: '1999-12-31', code: 'abcdef0' };\n";
+    const [version, worker] = stamp(old, read('sw.js'), '2000-01-01');
+    assert.match(version, /date: '2000-01-01', code: '[0-9a-f]{7}'/);
+    assert.notEqual(worker, read('sw.js'));
 });
 
 test('everything the page and the scripts load is available offline', () => {

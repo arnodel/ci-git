@@ -43,6 +43,7 @@ only share the location with secure sites (and `localhost`).
 | `js/i18n.js` | Interface strings, and which language to use |
 | `js/offline.js` | Installation, offline use and new versions |
 | `sw.js` | Service worker: keeps the app's files, and the photos seen, on the device |
+| `js/version.js` | Version of the app, written by `npm run stamp` |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
 | `*.go` | Scripts generating the data files |
 | `corrections.json` | What the scripts should use instead of what the sources say, person by person |
@@ -56,6 +57,13 @@ Leaflet 1.9.4 is bundled in `vendor/`.
 This lists the app's files in `sw.js`, with their fingerprints. Run it after changing any of them, as the last
 step before a commit: it is how the people who already have the app get the new version. A test fails if it
 was forgotten. They are told that there is a new version, and only download the files that changed.
+
+Then push to `main`: GitHub runs the tests, and publishes the site if they pass (`.github/workflows/release.yml`).
+
+The version is shown at the bottom of the help screen, with its date and a code that depends on the content of
+the files. To find its commit:
+
+    git log -S <code> -- js/version.js
 
 On `localhost` the app is not kept offline, so that changes show up at once, except on port 8191:
 

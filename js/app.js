@@ -8,8 +8,9 @@ import { canInstallByHand, keepOffline, watchInstallation } from './offline.js';
 import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
-import { allOccupations, formatYears, labelOccupation, normalize } from './text.js';
+import { allOccupations, formatDate, formatYears, labelOccupation, normalize } from './text.js';
 import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
+import { VERSION } from './version.js';
 import { Walk } from './walk.js';
 
 const MAX_LABELS = 15;
@@ -878,6 +879,7 @@ function updateLanguage() {
     $('no-starred-show-all').textContent = t('showAll');
     $('columbarium-help').textContent = t('columbariumHelp');
     $('columbarium-show-all').textContent = t('showEveryone');
+    $('help-version').textContent = `${t('version').replace('{date}', formatDate(VERSION.date, lang))} · ${VERSION.code}`;
     $('update-text').textContent = t('updateText');
     $('update-now').textContent = t('updateNow');
     $('update-later').setAttribute('aria-label', t('close'));
