@@ -293,3 +293,33 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     width: 95%; max-width: 500px; padding: 14px 16px; border-radius: 16px;
     background: #fdecea; color: #a93226; font-size: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
 }
+
+/* Help, also shown on the first visit */
+#help {
+    width: calc(100% - 24px); max-width: 440px; max-height: calc(100dvh - 32px); padding: 0; border: none; border-radius: 20px;
+    color: #333; box-shadow: 0 8px 40px rgba(0,0,0,0.35);
+}
+#help[open] { display: flex; flex-direction: column; }
+#help::backdrop { background: rgba(0,0,0,0.45); }
+.help-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
+.lang-switch { display: flex; padding: 3px; border-radius: 17px; background: #f0f0f4; }
+.lang-switch button { border: none; border-radius: 14px; padding: 6px 13px; background: none; color: #666; font-size: 13px; font-weight: 600; cursor: pointer; }
+.lang-switch button[aria-pressed="true"] { background: white; color: #222; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+.help-content { padding: 4px 20px 12px; overflow-y: auto; font-size: 14px; line-height: 1.45; }
+.help-content h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: normal; font-style: italic; color: #222; outline: none; }
+.help-content p { margin: 4px 0 0; }
+.help-content section { display: flex; gap: 14px; margin-top: 16px; }
+.help-content section > svg, .help-star { flex-shrink: 0; width: 26px; height: 26px; margin-top: 1px; color: #4a90e2; }
+.help-content section > .help-hourglass { color: #8e44ad; }
+.help-star { font-size: 26px; line-height: 24px; text-align: center; color: #f5b041; }
+.help-content h3 { margin: 0; font-size: 15px; color: #222; }
+.help-content section p { margin-top: 2px; }
+.help-content details { border-top: 1px solid #eee; padding: 10px 0; }
+.help-content section + details { margin-top: 18px; }
+.help-content summary { font-weight: 600; color: #555; cursor: pointer; }
+.help-content a { color: #4a90e2; }
+.help-footer { padding: 12px 20px 16px; border-top: 1px solid #eee; }
+#help-start { width: 100%; border: none; border-radius: 14px; padding: 14px; background: #222; color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+.help-icons { margin: 8px 0 0; padding: 0; list-style: none; }
+.help-icons li { display: flex; gap: 12px; margin-top: 8px; }
+.help-icons svg { flex-shrink: 0; width: 20px; height: 20px; color: #555; }

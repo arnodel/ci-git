@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -27,7 +27,7 @@
             </svg>
         </button>
         <button id="btn-saved" class="icon-btn" aria-label="Favoris">★</button>
-        <button id="btn-lang" class="icon-btn">FR</button>
+        <button id="btn-help" class="icon-btn">?</button>
     </div>
 
     <div id="timeline" hidden>
@@ -141,5 +141,49 @@
         </div>
     </div>
 </div>
+
+<!-- Opens by itself on the first visit -->
+<dialog id="help" aria-labelledby="help-title">
+    <div class="help-header">
+        <div class="lang-switch">
+            <button data-lang="fr" lang="fr">Français</button>
+            <button data-lang="en" lang="en">English</button>
+        </div>
+        <button id="help-close" class="close-sheet">✕</button>
+    </div>
+    <div class="help-content">
+        <h2 id="help-title" tabindex="-1" autofocus>Ci-gît</h2>
+        <p data-text="helpIntro"></p>
+        <section>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <div><h3 data-text="helpFindTitle"></h3><p data-text="helpFind"></p></div>
+        </section>
+        <section>
+            <span class="help-star" aria-hidden="true">★</span>
+            <div><h3 data-text="helpWalkTitle"></h3><p data-text="helpWalk"></p></div>
+        </section>
+        <section>
+            <svg class="help-hourglass" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
+            <div><h3 data-text="helpTimeTitle"></h3><p data-text="helpTime"></p></div>
+        </section>
+        <details><summary data-text="helpThereTitle"></summary>
+            <ul class="help-icons">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg> <span data-text="helpNearby"></span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> <span data-text="helpLocate"></span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg> <span data-text="helpVisited"></span></li>
+            </ul>
+        </details>
+        <details><summary data-text="helpNameTitle"></summary><p data-text="helpName"></p></details>
+        <details>
+            <summary data-text="helpSourcesTitle"></summary>
+            <p>
+                <span data-text="helpSourcesPeople"></span> <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0).
+                <span data-text="helpSourcesMap"></span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).
+                <span data-text="helpSourcesBios"></span> <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA).
+            </p>
+        </details>
+    </div>
+    <div class="help-footer"><button id="help-start"></button></div>
+</dialog>
 </body>
 </html>

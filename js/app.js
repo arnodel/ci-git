@@ -1,6 +1,6 @@
 /* global L */
 import { COLUMBARIUM, MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
-import { strings } from './i18n.js';
+import { pickLanguage, strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
 import { columbariumIcon, createMap, createUserMarker, graveIcon } from './map.js';
@@ -20,7 +20,10 @@ const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line fro
 
 const INITIAL_YEAR = 1900; // the timeline opens on its era
 
-const STAR_TIP_SEEN = 'starTipSeen'; // localStorage key
+// localStorage keys
+const STAR_TIP_SEEN = 'starTipSeen';
+const HELP_SEEN = 'helpSeen';
+const LANGUAGE = 'lang';
 
 const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
 
@@ -44,7 +47,7 @@ const spots = [];
 const spotsById = new Map(); // by grave id
 let columbarium = null; // the spot of the columbarium
 
-let lang = 'fr';
+let lang = pickLanguage(localStorage.getItem(LANGUAGE), navigator.languages);
 let isMapView = true;
 let onlySaved = false;
 let onlyNearby = false;
@@ -811,7 +814,13 @@ function updateLanguage() {
     document.title = t('title');
     $('sheet-intro').textContent = t('hereLies');
     $('search-bar').placeholder = t('search');
-    $('btn-lang').textContent = lang.toUpperCase();
+    document.documentElement.lang = lang;
+    for (const element of document.querySelectorAll('#help [data-text]')) element.textContent = t(element.dataset.text);
+    for (const button of document.querySelectorAll('#help [data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
+    $('help-start').textContent = t(localStorage.getItem(HELP_SEEN) ? 'close' : 'explore');
+    $('help-close').setAttribute('aria-label', t('close'));
+    $('btn-help').setAttribute('aria-label', t('help'));
+    $('btn-help').title = t('help');
     $('load-error').textContent = t('loadError');
     $('sheet-directions').textContent = t('directions');
     $('btn-saved').setAttribute('aria-label', t('saved'));
@@ -920,10 +929,24 @@ $('btn-saved').onclick = () => {
 $('no-starred-show-all').onclick = () => setOnlySaved(false);
 $('star-tip-close').onclick = closeStarTip;
 
-$('btn-lang').onclick = () => {
-    lang = lang === 'fr' ? 'en' : 'fr';
-    updateLanguage();
+$('btn-help').onclick = () => $('help').showModal();
+$('help-close').onclick = () => $('help').close();
+$('help-start').onclick = () => $('help').close();
+$('help').onclick = e => {
+    if (e.target === $('help')) $('help').close(); // outside of its content
 };
+$('help').onclose = () => {
+    localStorage.setItem(HELP_SEEN, 'true');
+    $('help-start').textContent = t('close');
+    $('help').querySelector('.help-content').scrollTop = 0;
+};
+for (const button of document.querySelectorAll('#help [data-lang]')) {
+    button.onclick = () => {
+        lang = button.dataset.lang;
+        localStorage.setItem(LANGUAGE, lang);
+        updateLanguage();
+    };
+}
 
 $('view-toggle').onclick = () => {
     closeSheets();
@@ -976,5 +999,6 @@ map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
 updateLanguage();
+if (!localStorage.getItem(HELP_SEEN)) $('help').showModal();
 loadGraves();
 loadNetwork();

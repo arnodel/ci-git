@@ -10,6 +10,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 - Drag a timeline to see who was around in a given year, or during a whole period
 - Star the graves you want to see, and get a walking route through them
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
+- Get help, and switch language, behind the "?" button; it opens by itself on the first visit
 - Plan and preview a visit from anywhere, starting at the main entrance
 
 ## Running it
@@ -35,7 +36,7 @@ only share the location with secure sites (and `localhost`).
 | `js/timeline.js` | Who was around in a given year or period |
 | `js/labels.js` | What each person is best known for, edited by hand |
 | `js/text.js` | Search normalisation, French occupation labels |
-| `js/i18n.js` | Interface strings |
+| `js/i18n.js` | Interface strings, and which language to use |
 | `js/storage.js` | Starred and visited graves, kept in the browser |
 | `*.go` | Scripts generating the data files |
 

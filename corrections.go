@@ -99,6 +99,7 @@ var names = map[string]struct{ fr, en string }{
 	"Q2033868": {"Richard Wallace", "Richard Wallace"},
 	"Q70326":   {"Beaumarchais", "Beaumarchais"},
 	"Q4295":    {"Pierre Abélard", "Peter Abelard"},
+	"Q1393800": {"Théo Sarapo", "Théo Sarapo"},
 }
 
 // Dates to use instead of Wikidata's, when it has several for the same event or a wrong one. Only the
