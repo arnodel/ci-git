@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -15,15 +16,18 @@ const mapFile = "map.json"
 
 type mapPoint [2]float64 // latitude, longitude
 
+type mapTree [3]float64 // latitude, longitude, height in metres
+
 // MapData is what js/drawnmap.js draws. The kinds are listed there too.
 type MapData struct {
 	Wall      []mapPoint    `json:"wall"` // around the cemetery
 	Divisions []MapDivision `json:"divisions"`
-	Areas     []MapShape    `json:"areas"` // building, park, grass
-	Ways      []MapShape    `json:"ways"`  // major, street, avenue, path, lane, steps, hedge
-	Names     []MapShape    `json:"names"` // of ways, whose pieces are joined
-	Trees     []mapPoint    `json:"trees"`
+	Areas     []MapShape    `json:"areas"`  // building, park, grass
+	Ways      []MapShape    `json:"ways"`   // major, street, avenue, path, lane, steps, hedge
+	Names     []MapShape    `json:"names"`  // of ways, whose pieces are joined
 	Places    []MapPlace    `json:"places"` // metro, gate, water, toilets
+
+	Trees map[string][]mapTree `json:"trees"` // by kind: broadleaf, chestnut, plane, conifer
 }
 
 type MapDivision struct {
@@ -79,7 +83,7 @@ func generateMap(force bool) error {
 	}
 	for _, count := range [][2]int{
 		{len(data.Ways), len(existing.Ways)},
-		{len(data.Trees), len(existing.Trees)},
+		{data.treeCount(), existing.treeCount()},
 		{len(data.Divisions), len(existing.Divisions)},
 	} {
 		if err := checkSize(mapFile, count[0], count[1], force); err != nil {
@@ -89,12 +93,12 @@ func generateMap(force bool) error {
 	if err := saveCompactJSON(mapFile, data); err != nil {
 		return err
 	}
-	log.Printf("Saved %d divisions, %d ways and %d trees to %s.", len(data.Divisions), len(data.Ways), len(data.Trees), mapFile)
+	log.Printf("Saved %d divisions, %d ways and %d trees to %s.", len(data.Divisions), len(data.Ways), data.treeCount(), mapFile)
 	return nil
 }
 
 func buildMap(elements []overpassElement) (MapData, error) {
-	var data MapData
+	data := MapData{Trees: make(map[string][]mapTree)}
 	i := slices.IndexFunc(elements, func(el overpassElement) bool { return el.Tags["wikidata"] == "Q311" })
 	if i < 0 {
 		return data, errors.New("cemetery boundary not found")
@@ -164,7 +168,8 @@ func (data *MapData) addNode(el overpassElement) {
 	place := MapPlace{At: at.rounded()}
 	switch {
 	case el.Tags["natural"] == "tree":
-		data.Trees = append(data.Trees, at.rounded())
+		kind, position := treeKind(el.Tags), at.rounded()
+		data.Trees[kind] = append(data.Trees[kind], mapTree{position[0], position[1], treeHeight(el.Tags)})
 		return
 	case el.Tags["station"] == "subway":
 		place.Kind, place.Name = "metro", el.Tags["name"]
@@ -178,6 +183,39 @@ func (data *MapData) addNode(el overpassElement) {
 		return
 	}
 	data.Places = append(data.Places, place)
+}
+
+func (data *MapData) treeCount() int {
+	count := 0
+	for _, trees := range data.Trees {
+		count += len(trees)
+	}
+	return count
+}
+
+func treeKind(tags map[string]string) string {
+	genus, _, _ := strings.Cut(tags["species"], " ")
+	if genus == "" {
+		genus = tags["genus"]
+	}
+	switch {
+	case genus == "Aesculus":
+		return "chestnut"
+	case genus == "Platanus":
+		return "plane"
+	case tags["leaf_type"] == "needleleaved":
+		return "conifer"
+	}
+	return "broadleaf"
+}
+
+func treeHeight(tags map[string]string) float64 {
+	const median = 10 // for the few trees without a height
+	height, err := strconv.ParseFloat(strings.TrimSpace(strings.TrimSuffix(tags["height"], "m")), 64)
+	if err != nil || height <= 0 {
+		return median
+	}
+	return height
 }
 
 func areaKind(tags map[string]string, isInside bool) string {

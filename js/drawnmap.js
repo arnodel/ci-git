@@ -14,6 +14,10 @@ const CELL = 1024; // units: size of the squares in which trees are looked up
 
 // Widths of the paths, in metres
 const WIDTHS = { major: 13, street: 7, avenue: 5, path: 3, lane: 1.8, steps: 2.4, hedge: 1.2 };
+// Radius of the crown of a tree, as a share of its height. Only the heights are known: these are estimates.
+const CROWNS = { broadleaf: 0.24, chestnut: 0.25, plane: 0.25, conifer: 0.19 };
+const HEIGHT_STEP = 2; // metres: heights are rounded, so that trees can share drawings
+
 const WAYS_BELOW = ['street', 'major', 'lane', 'steps', 'path', 'avenue']; // drawn in this order
 
 const STYLES = {
@@ -36,7 +40,7 @@ const STYLES = {
         buildingLine: '#4f3b26',
         buildingShadow: 'rgba(79, 59, 38, 0.35)',
         tree: engravedTree,
-        treeDot: 'rgba(110, 115, 60, 0.4)',
+        treeDots: { broadleaf: 'rgba(110, 115, 60, 0.4)', chestnut: 'rgba(110, 105, 50, 0.45)', plane: 'rgba(130, 130, 70, 0.4)', conifer: 'rgba(70, 85, 50, 0.6)' },
         font: 'Georgia, "Times New Roman", serif',
         italic: true,
         names: '#4a3722',
@@ -64,7 +68,7 @@ const STYLES = {
         buildingLine: '#c98f63',
         buildingShadow: 'rgba(80, 70, 40, 0.25)',
         tree: roundTree,
-        treeDot: 'rgba(86, 145, 70, 0.55)',
+        treeDots: { broadleaf: 'rgba(86, 145, 70, 0.55)', chestnut: 'rgba(70, 130, 60, 0.6)', plane: 'rgba(125, 170, 75, 0.6)', conifer: 'rgba(40, 105, 85, 0.65)' },
         font: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         names: '#7a5f2c',
         streetNames: '#9a9184',
@@ -86,52 +90,123 @@ function random(seed) {
 
 function crown(context, radius, seed, bumps, depth) {
     context.beginPath();
-    for (let i = 0; i <= 40; i++) {
-        const angle = i / 40 * 2 * Math.PI;
+    const steps = bumps * 6;
+    for (let i = 0; i < steps; i++) {
+        const angle = i / steps * 2 * Math.PI;
         const r = radius * (1 - depth + depth * Math.abs(Math.sin(angle * bumps / 2 + seed)));
         context.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
     }
     context.closePath();
 }
 
-function engravedTree(context, radius, seed) {
+// A conifer from above
+function star(context, radius, seed, points, depth) {
+    context.beginPath();
+    for (let i = 0; i < 2 * points; i++) {
+        const angle = i / points * Math.PI + seed;
+        const r = radius * (i % 2 ? 1 - depth : 1);
+        context.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    }
+    context.closePath();
+}
+
+// Points spread evenly over a crown, for leaves or flowers
+function spread(count, seed) {
+    return Array.from({ length: count }, (_, i) => {
+        const angle = i * 2.4 + seed;
+        const distance = 0.78 * Math.sqrt((i + 0.5) / count);
+        return [Math.cos(angle) * distance, Math.sin(angle) * distance];
+    });
+}
+
+const ENGRAVED = {
+    broadleaf: ['#c3c78d', '#b7be84', '#cbca97'],
+    chestnut: ['#b3b577', '#abb072', '#bab97f'],
+    plane: ['#d3d2a0', '#cdd09c', '#d8d5a8'],
+    conifer: ['#8d9a68', '#869463', '#96a06f'],
+};
+
+function engravedTree(context, radius, kind, seed) {
     context.fillStyle = 'rgba(79, 59, 38, 0.25)';
     context.beginPath();
-    context.ellipse(radius * 0.35, radius * 0.4, radius * 0.95, radius * 0.8, 0, 0, 2 * Math.PI);
+    context.ellipse(radius * 0.25, radius * 0.3, radius * 0.95, radius * 0.88, 0, 0, 2 * Math.PI);
     context.fill();
-    crown(context, radius, seed, 7 + Math.floor(random(seed) * 3), 0.2);
-    context.fillStyle = ['#c3c78d', '#b7be84', '#cbca97'][seed % 3];
+    if (kind === 'conifer') star(context, radius, seed, 10, 0.32);
+    else if (kind === 'plane') crown(context, radius, seed, 12, 0.13);
+    else if (kind === 'chestnut') crown(context, radius, seed, 10, 0.16);
+    else crown(context, radius, seed, 7 + Math.floor(random(seed) * 3), 0.2);
+    context.fillStyle = ENGRAVED[kind][seed % 3];
     context.fill();
     context.strokeStyle = '#5a4c2a';
-    context.lineWidth = Math.max(0.5, radius * 0.09);
+    context.lineWidth = Math.min(Math.max(0.5, radius * 0.09), 1.8);
     context.stroke();
     if (radius < 5) return;
-    // Hatching on the side away from the light
+
     context.save();
     context.clip();
-    context.lineWidth = Math.max(0.4, radius * 0.06);
+    context.lineWidth = Math.min(Math.max(0.4, radius * 0.06), 1.2);
     context.beginPath();
-    for (let i = 0; i < 6; i++) {
-        const offset = radius * (0.15 + i * 0.17);
-        context.moveTo(offset + radius * 0.5, -radius * 0.55 + offset * 0.5);
-        context.lineTo(offset - radius * 0.7, radius * 0.75 + offset * 0.3);
+    if (kind === 'conifer') {
+        // Branches
+        for (let i = 0; i < 10; i++) {
+            const angle = i / 5 * Math.PI + seed;
+            context.moveTo(Math.cos(angle) * radius * 0.15, Math.sin(angle) * radius * 0.15);
+            context.lineTo(Math.cos(angle) * radius * 0.8, Math.sin(angle) * radius * 0.8);
+        }
+    } else if (kind === 'chestnut') {
+        // Bunches of leaves
+        for (const [x, y] of spread(9, seed)) {
+            const size = radius * 0.15;
+            context.moveTo(x * radius + size, y * radius);
+            context.arc(x * radius, y * radius, size, 0, Math.PI);
+        }
+    } else {
+        // Hatching on the side away from the light
+        for (let i = 0; i < 6; i++) {
+            const offset = radius * (0.15 + i * 0.17);
+            context.moveTo(offset + radius * 0.5, -radius * 0.55 + offset * 0.5);
+            context.lineTo(offset - radius * 0.7, radius * 0.75 + offset * 0.3);
+        }
     }
     context.stroke();
+    if (kind === 'plane') {
+        crown(context, radius * 0.55, seed + 1, 8, 0.18);
+        context.stroke();
+    }
     context.restore();
 }
 
-function roundTree(context, radius, seed) {
-    const [dark, main, light] = [['#5f9a4c', '#7db863', '#a5d486'], ['#6aa352', '#8bc06c', '#b2da90'], ['#4f8f52', '#6cab66', '#95c98a']][seed % 3];
+// Dark, main and light colours
+const ROUND = {
+    broadleaf: [['#5f9a4c', '#7db863', '#a5d486'], ['#6aa352', '#8bc06c', '#b2da90'], ['#589650', '#74b062', '#9ccd84']],
+    chestnut: [['#4a8544', '#619f55', '#83b970'], ['#50894a', '#68a45b', '#8abd75'], ['#457f42', '#5c9952', '#7eb46c']],
+    plane: [['#86ad4e', '#a5c768', '#c6de90'], ['#8db254', '#adcd70', '#cce298'], ['#7fa64a', '#9dc062', '#bfd98a']],
+    conifer: [['#2f6f5b', '#418a70', '#62a88b'], ['#336b52', '#468667', '#67a483'], ['#2b6858', '#3c826c', '#5ca087']],
+};
+
+function roundTree(context, radius, kind, seed) {
+    const [dark, main, light] = ROUND[kind][seed % 3];
     const disc = (x, y, r, colour) => {
         context.fillStyle = colour;
         context.beginPath();
         context.arc(x * radius, y * radius, r * radius, 0, 2 * Math.PI);
         context.fill();
     };
-    disc(0.22, 0.3, 0.95, 'rgba(50, 80, 35, 0.22)');
+    disc(0.2, 0.26, 0.95, 'rgba(50, 80, 35, 0.22)');
+    if (kind === 'conifer') {
+        [[1, dark], [0.72, main], [0.4, light]].forEach(([size, colour], i) => {
+            star(context, radius * size, seed + i * 0.3, 10, 0.28);
+            context.fillStyle = colour;
+            context.fill();
+        });
+        return;
+    }
     disc(0, 0, 0.95, dark);
     disc(-0.08, -0.1, 0.8, main);
-    if (radius > 4) disc(-0.28, -0.32, 0.36, light);
+    if (radius <= 4) return;
+    disc(-0.28, -0.32, 0.36, light);
+    if (kind === 'chestnut') for (const [x, y] of spread(8, seed)) disc(x, y, 0.075, '#fff3df'); // in flower
+    if (kind === 'plane') for (const [x, y] of spread(5, seed)) disc(x, y, 0.16, 'rgba(255, 255, 220, 0.28)');
 }
 
 // --- The map ---
@@ -161,14 +236,20 @@ export function prepareMap(data) {
         return paths;
     };
     const trees = new Map(); // by square
-    data.trees.map(toUnits).sort((a, b) => a[1] - b[1]).forEach(([x, y], i) => {
-        const key = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+    const allTrees = Object.entries(data.trees).flatMap(([kind, list]) => list.map(([lat, lng, height], i) => {
+        const [x, y] = toUnits([lat, lng]);
+        const rounded = Math.max(1, Math.round(height / HEIGHT_STEP)) * HEIGHT_STEP;
+        return { x, y, kind, height, radius: rounded * CROWNS[kind] * UNITS_PER_METRE, seed: i % 3 };
+    }));
+    for (const tree of allTrees) {
+        const key = `${Math.floor(tree.x / CELL)},${Math.floor(tree.y / CELL)}`;
         if (!trees.has(key)) trees.set(key, []);
-        trees.get(key).push([x, y, i % 9]);
-    });
+        trees.get(key).push(tree);
+    }
     return {
         origin,
         trees,
+        widestTree: Math.max(...allTrees.map(({ radius }) => radius)),
         wall: addLine(new Path2D(), data.wall, true),
         entrance: toUnits(MAIN_ENTRANCE),
         divisions: data.divisions.map(({ number, centre, line }) => ({ number, at: toUnits(centre), path: addLine(new Path2D(), line, true) })),
@@ -350,35 +431,38 @@ const DrawnLayer = L.GridLayer.extend({
 
     drawTrees(context, scale, view, zoom) {
         if (zoom < 16) return;
-        const radius = Math.max(2.9 * UNITS_PER_METRE * scale, 1.5);
-        const margin = 2 * radius;
+        const margin = 1.6 * this.widestTree * scale; // with the shadow
         const cell = value => Math.floor(value / scale / CELL);
+        const trees = [];
         for (let row = cell(view.top - margin); row <= cell(view.bottom + margin); row++) {
             for (let column = cell(view.left - margin); column <= cell(view.right + margin); column++) {
-                for (const [x, y, seed] of this.trees.get(`${column},${row}`) || []) {
-                    if (zoom < 17) {
-                        context.fillStyle = this.style.treeDot;
-                        context.beginPath();
-                        context.arc(x * scale, y * scale, radius, 0, 2 * Math.PI);
-                        context.fill();
-                        continue;
-                    }
-                    const sprite = this.treeSprite(radius, seed);
-                    const size = sprite.width / this.ratio;
-                    context.drawImage(sprite, x * scale - size / 2, y * scale - size / 2, size, size);
-                }
+                trees.push(...this.trees.get(`${column},${row}`) || []);
             }
+        }
+        // The tallest cover the others. The order is the same in every tile, or trees would be cut at the edges.
+        trees.sort((a, b) => a.height - b.height || a.x - b.x);
+        for (const { x, y, kind, radius, seed } of trees) {
+            if (zoom < 17) {
+                context.fillStyle = this.style.treeDots[kind];
+                context.beginPath();
+                context.arc(x * scale, y * scale, Math.max(radius * scale, 1), 0, 2 * Math.PI);
+                context.fill();
+                continue;
+            }
+            const sprite = this.treeSprite(Math.max(radius * scale, 1.5), kind, seed);
+            const size = sprite.width / this.ratio;
+            context.drawImage(sprite, x * scale - size / 2, y * scale - size / 2, size, size);
         }
     },
 
-    treeSprite(radius, seed) {
-        const key = `${radius.toFixed(2)},${seed}`;
+    treeSprite(radius, kind, seed) {
+        const key = `${radius.toFixed(2)},${kind},${seed}`;
         if (!this.sprites.has(key)) {
-            const size = Math.ceil(radius * 3.2 * this.ratio);
+            const size = Math.ceil(radius * 2.6 * this.ratio);
             const sprite = createCanvas(size);
             const context = sprite.getContext('2d');
             context.setTransform(this.ratio, 0, 0, this.ratio, size / 2, size / 2);
-            this.style.tree(context, radius * (0.8 + 0.35 * random(seed + 3)), seed);
+            this.style.tree(context, radius, kind, seed);
             this.sprites.set(key, sprite);
         }
         return this.sprites.get(key);
@@ -451,7 +535,7 @@ const DrawnLayer = L.GridLayer.extend({
             const size = { 16: 10, 17: 14, 18: 19, 19: 26, 20: 34 }[zoom];
             for (const { number, at } of this.divisions) {
                 const [x, y] = at.map(value => value * scale);
-                place({ glyphs: [{ text: number, x, y, angle: 0 }], colour: style.numbers, font: `${style.numberWeight} ${size}px ${style.font}` }, [boxAround(x, y, size * 1.2, size)]);
+                place({ glyphs: [{ text: number, x, y, angle: 0 }], colour: style.numbers, hasHalo: true, font: `${style.numberWeight} ${size}px ${style.font}` }, [boxAround(x, y, size * 1.2, size)]);
             }
         }
 

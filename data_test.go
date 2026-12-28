@@ -256,11 +256,28 @@ func TestBuildMap(t *testing.T) {
 	if len(data.Divisions) != 1 || data.Divisions[0].Number != "7" || data.Divisions[0].Centre != (mapPoint{0.25, 0.25}) {
 		t.Errorf("got divisions %+v", data.Divisions)
 	}
-	if len(data.Areas) != 1 || len(data.Trees) != 1 || len(data.Places) != 1 || data.Places[0].Name != "Porte B" {
+	if len(data.Areas) != 1 || data.treeCount() != 1 || len(data.Places) != 1 || data.Places[0].Name != "Porte B" {
 		t.Errorf("got %+v, %+v and %+v", data.Areas, data.Trees, data.Places)
 	}
 	if _, err := buildMap(nil); err == nil {
 		t.Error("a missing boundary should be an error")
+	}
+}
+
+func TestTrees(t *testing.T) {
+	for _, test := range []struct {
+		tags   map[string]string
+		kind   string
+		height float64
+	}{
+		{map[string]string{"species": "Aesculus hippocastanum", "leaf_type": "broadleaved", "height": "14.5"}, "chestnut", 14.5},
+		{map[string]string{"genus": "Platanus", "height": "20 m"}, "plane", 20},
+		{map[string]string{"species": "Taxus baccata", "leaf_type": "needleleaved"}, "conifer", 10},
+		{map[string]string{"height": "tall"}, "broadleaf", 10},
+	} {
+		if kind, height := treeKind(test.tags), treeHeight(test.tags); kind != test.kind || height != test.height {
+			t.Errorf("%v: got %s, %g m", test.tags, kind, height)
+		}
 	}
 }
 
