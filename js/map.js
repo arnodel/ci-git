@@ -1,4 +1,5 @@
 /* global L */
+import { createDrawnLayer, prepareMap } from './drawnmap.js';
 
 // The map cannot be panned outside the cemetery's surroundings.
 const BOUNDS = [[48.850, 2.380], [48.870, 2.410]];
@@ -11,14 +12,45 @@ export function createMap(elementId) {
         minZoom: 14,
     }).setView([48.861, 2.395], 16);
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        detectRetina: true,
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
-
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     return map;
+}
+
+// Our own map, in the styles that the user can choose from. The first one is the default.
+export class Background {
+    constructor(map) {
+        this.map = map;
+        this.layers = { engraving: createDrawnLayer('engraving'), garden: createDrawnLayer('garden') };
+        this.isReady = false;
+    }
+
+    get styles() { return Object.keys(this.layers); }
+
+    setData(data) {
+        const geometry = prepareMap(data);
+        for (const layer of Object.values(this.layers)) layer.setGeometry(geometry);
+        this.isReady = true;
+    }
+
+    setEntranceName(name) {
+        for (const layer of Object.values(this.layers)) layer.setEntranceName(name);
+    }
+
+    show(style) {
+        for (const [name, layer] of Object.entries(this.layers)) {
+            if (name === style) layer.addTo(this.map);
+            else layer.remove();
+            this.map.getContainer().classList.toggle(`style-${name}`, name === style);
+        }
+    }
+
+    // Fills a canvas with a sample of a style.
+    drawSample(style, canvas, position, zoom) {
+        const layer = this.layers[style];
+        canvas.width = canvas.clientWidth * layer.ratio;
+        canvas.height = canvas.clientHeight * layer.ratio;
+        layer.drawSample(canvas, position, zoom);
+    }
 }
 
 export function graveIcon(isSaved, isVisited) {

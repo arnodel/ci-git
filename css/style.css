@@ -315,7 +315,11 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 .help-content h3 { margin: 0; font-size: 15px; color: #222; }
 .help-content section p { margin-top: 2px; }
 .help-content details { border-top: 1px solid #eee; padding: 10px 0; }
-.help-content section + details { margin-top: 18px; }
+.help-content .help-styles-title { margin-top: 18px; }
+.help-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 16px; }
+.help-styles button { padding: 0 0 6px; overflow: hidden; border: 2px solid #ddd; border-radius: 12px; background: white; color: #555; font-size: 13px; font-weight: 600; cursor: pointer; }
+.help-styles button[aria-pressed="true"] { border-color: #222; color: #222; }
+.help-styles canvas { display: block; width: 100%; height: 70px; margin-bottom: 5px; background: #eee; }
 .help-content summary { font-weight: 600; color: #555; cursor: pointer; }
 .help-content a { color: #4a90e2; }
 .help-footer { padding: 12px 20px 16px; border-top: 1px solid #eee; }
@@ -323,3 +327,15 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 .help-icons { margin: 8px 0 0; padding: 0; list-style: none; }
 .help-icons li { display: flex; gap: 12px; margin-top: 8px; }
 .help-icons svg { flex-shrink: 0; width: 20px; height: 20px; color: #555; }
+
+/* The colours of the map's style */
+.style-engraving.leaflet-container { background: #e9dcc0; }
+.style-garden.leaflet-container { background: #f0ece3; }
+.style-engraving .marker-label { border-color: #8a6f4d; background: #fdf8ea; color: #3a2a18; font-family: Georgia, "Times New Roman", serif; }
+.style-engraving .marker-label .label-occ { color: #7a6243; font-style: italic; }
+.style-engraving .leaflet-tooltip-top.marker-label::before { border-top-color: #fdf8ea; }
+.style-engraving .marker-dot { border-color: #fdf8ea; background: #5b4630; }
+.style-garden .marker-label { border-color: #b9c9a6; }
+.style-garden .marker-dot { background: #5d6b52; }
+.style-engraving .marker-dot.starred, .style-garden .marker-dot.starred { background: #f5b041; }
+.style-engraving .marker-dot.visited, .style-garden .marker-dot.visited { border-color: #2ecc71; }

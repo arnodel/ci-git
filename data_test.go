@@ -219,6 +219,59 @@ func TestBuildNetwork(t *testing.T) {
 	}
 }
 
+func TestBuildMap(t *testing.T) {
+	way := func(id int64, tags map[string]string, points ...overpassGeomPoint) overpassElement {
+		return overpassElement{Type: "way", ID: id, Tags: tags, Geom: points}
+	}
+	square := func(size float64) []overpassGeomPoint {
+		return []overpassGeomPoint{{0, 0}, {0, size}, {size, size}, {size, 0}, {0, 0}}
+	}
+	wall := way(1, map[string]string{"wikidata": "Q311"}, square(1)...)
+	data, err := buildMap([]overpassElement{
+		wall,
+		wall,
+		way(2, map[string]string{"cemetery": "sector", "ref": "7"}, square(0.5)...),
+		way(3, map[string]string{"highway": "service", "name": "Chemin A"}, overpassGeomPoint{0.1, 0.1}, overpassGeomPoint{0.2, 0.1}),
+		way(4, map[string]string{"highway": "steps", "name": "Chemin A"}, overpassGeomPoint{0.3, 0.1}, overpassGeomPoint{0.2, 0.1}),
+		way(5, map[string]string{"highway": "footway"}, overpassGeomPoint{0.3, 0.3}, overpassGeomPoint{0.4, 0.3}),
+		way(6, map[string]string{"highway": "footway"}, overpassGeomPoint{3, 3}, overpassGeomPoint{4, 3}),
+		way(7, map[string]string{"highway": "primary"}, overpassGeomPoint{3, 3}, overpassGeomPoint{4, 3}),
+		way(8, map[string]string{"building": "yes"}, square(0.2)...),
+		{Type: "node", ID: 1, Lat: 0.5, Lon: 0.5, Tags: map[string]string{"natural": "tree"}},
+		{Type: "node", ID: 2, Lat: 1, Lon: 0.5, Tags: map[string]string{"barrier": "gate", "name": "porte B"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var kinds []string
+	for _, way := range data.Ways {
+		kinds = append(kinds, way.Kind)
+	}
+	if want := []string{"path", "steps", "lane", "major"}; !slices.Equal(kinds, want) {
+		t.Errorf("got ways %v, want %v", kinds, want)
+	}
+	if len(data.Names) != 1 || len(data.Names[0].Line) != 3 {
+		t.Errorf("the pieces of a path should be joined, got %+v", data.Names)
+	}
+	if len(data.Divisions) != 1 || data.Divisions[0].Number != "7" || data.Divisions[0].Centre != (mapPoint{0.25, 0.25}) {
+		t.Errorf("got divisions %+v", data.Divisions)
+	}
+	if len(data.Areas) != 1 || len(data.Trees) != 1 || len(data.Places) != 1 || data.Places[0].Name != "Porte B" {
+		t.Errorf("got %+v, %+v and %+v", data.Areas, data.Trees, data.Places)
+	}
+	if _, err := buildMap(nil); err == nil {
+		t.Error("a missing boundary should be an error")
+	}
+}
+
+func TestJoinLines(t *testing.T) {
+	a, b, c, d := mapPoint{0, 0}, mapPoint{0, 1}, mapPoint{0, 2}, mapPoint{0, 3}
+	got := joinLines([][]mapPoint{{c, d}, {a, b}, {c, b}, {{5, 5}, {6, 6}}})
+	if len(got) != 2 || len(got[0]) != 4 {
+		t.Errorf("got %v", got)
+	}
+}
+
 func TestCheckSize(t *testing.T) {
 	for _, c := range []struct {
 		count, existing int

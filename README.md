@@ -4,6 +4,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 
 *Ci-gît* ("here lies") is the traditional opening of a French epitaph. It has nothing to do with CI, or with git.
 
+- Find your way on a hand-drawn style map, as an old engraving or as a garden
 - Search graves by name or occupation, on a map or in a list
 - Read a short Wikipedia biography of each person, with their dates and age at death
 - See who is in the columbarium, with the number of their niche
@@ -31,7 +32,9 @@ only share the location with secure sites (and `localhost`).
 | `js/walk.js` | Imaginary walk, to preview an itinerary |
 | `js/cemetery.js` | Main entrance, columbarium, and whether the user is at the cemetery |
 | `js/routing.js` | Shortest routes over the path network |
-| `js/map.js` | Leaflet map and markers |
+| `js/map.js` | Leaflet map, its background and markers |
+| `js/drawnmap.js` | Draws the background from `map.json`, in two styles |
+| `js/lettering.js` | Writes names along the paths |
 | `js/selection.js` | Which graves and labels to show on the map |
 | `js/timeline.js` | Who was around in a given year or period |
 | `js/labels.js` | What each person is best known for, edited by hand |
@@ -52,6 +55,7 @@ Leaflet 1.9.4 is bundled in `vendor/`.
 
     go run . graves   # graves.json, from Wikidata and OpenStreetMap
     go run . paths    # network.json, from OpenStreetMap
+    go run . map      # map.json, from OpenStreetMap
 
 A file is left unchanged if the request fails, returns nothing, or returns less than 80% of the existing
 entries (`-force` overrides the last check).
@@ -75,5 +79,5 @@ people against the [list on Wikipedia](https://fr.wikipedia.org/wiki/Liste_de_pe
 
 - Graves: [Wikidata](https://www.wikidata.org) (CC0)
 - Some niche numbers: [Wikipedia](https://fr.wikipedia.org/wiki/Liste_de_personnalités_au_columbarium_du_Père-Lachaise) (CC BY-SA)
-- Positions of most graves, paths and map tiles: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
+- Positions of most graves, paths and map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL)
 - Biographies: [Wikipedia](https://www.wikipedia.org) (CC BY-SA)

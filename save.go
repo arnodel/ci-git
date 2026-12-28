@@ -43,6 +43,19 @@ func saveJSON(path string, v any) error {
 	if err != nil {
 		return err
 	}
+	return replaceFile(path, data)
+}
+
+// saveCompactJSON is for long lists of numbers.
+func saveCompactJSON(path string, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return replaceFile(path, data)
+}
+
+func replaceFile(path string, data []byte) error {
 	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0644); err != nil {
 		return err

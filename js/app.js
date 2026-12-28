@@ -3,7 +3,7 @@ import { COLUMBARIUM, MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
 import { pickLanguage, strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
-import { columbariumIcon, createMap, createUserMarker, graveIcon } from './map.js';
+import { Background, columbariumIcon, createMap, createUserMarker, graveIcon } from './map.js';
 import { PathNetwork, distance } from './routing.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
@@ -26,6 +26,7 @@ const INITIAL_YEAR = 1900; // the timeline opens on its era
 const STAR_TIP_SEEN = 'starTipSeen';
 const HELP_SEEN = 'helpSeen';
 const LANGUAGE = 'lang';
+const MAP_STYLE = 'mapStyle';
 
 const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
 
@@ -35,6 +36,7 @@ const MAP_ICON = '<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l
 const $ = id => document.getElementById(id);
 
 const map = createMap('map');
+const background = new Background(map);
 const saved = new StoredSet('itinerary');
 const visited = new StoredSet('visited');
 
@@ -834,6 +836,7 @@ function updateLanguage() {
     $('sheet-intro').textContent = t('hereLies');
     $('search-bar').placeholder = t('search');
     document.documentElement.lang = lang;
+    background.setEntranceName(t('mainEntrance'));
     for (const element of document.querySelectorAll('#help [data-text]')) element.textContent = t(element.dataset.text);
     for (const button of document.querySelectorAll('#help [data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
     $('help-start').textContent = t(localStorage.getItem(HELP_SEEN) ? 'close' : 'explore');
@@ -877,6 +880,27 @@ function updateLanguage() {
     if ($('bottom-sheet').classList.contains('open')) showGrave(openGrave);
 }
 
+// --- Help ---
+
+const SAMPLE = [48.86052, 2.39478]; // near Molière
+
+function openHelp() {
+    $('help').showModal();
+    drawMapSamples();
+}
+
+function drawMapSamples() {
+    if (!background.isReady) return;
+    for (const canvas of document.querySelectorAll('#help canvas')) background.drawSample(canvas.parentElement.dataset.style, canvas, SAMPLE, 18);
+}
+
+function setMapStyle(chosen) {
+    const style = background.styles.includes(chosen) ? chosen : background.styles[0];
+    localStorage.setItem(MAP_STYLE, style);
+    background.show(style);
+    for (const button of document.querySelectorAll('#help [data-style]')) button.setAttribute('aria-pressed', button.dataset.style === style);
+}
+
 // --- Data ---
 
 async function fetchJSON(url) {
@@ -893,6 +917,15 @@ async function loadGraves() {
     } catch (err) {
         console.error('Unable to load the graves:', err);
         $('load-error').hidden = false;
+    }
+}
+
+async function loadMap() {
+    try {
+        background.setData(await fetchJSON('map.json'));
+        if ($('help').open) drawMapSamples();
+    } catch (err) {
+        console.error('Unable to load the map:', err); // the graves and the itineraries still work
     }
 }
 
@@ -951,7 +984,8 @@ $('btn-saved').onclick = () => {
 $('no-starred-show-all').onclick = () => setOnlySaved(false);
 $('star-tip-close').onclick = closeStarTip;
 
-$('btn-help').onclick = () => $('help').showModal();
+$('btn-help').onclick = openHelp;
+for (const button of document.querySelectorAll('#help [data-style]')) button.onclick = () => setMapStyle(button.dataset.style);
 $('help-close').onclick = () => $('help').close();
 $('help-start').onclick = () => $('help').close();
 $('help').onclick = e => {
@@ -1021,6 +1055,8 @@ map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
 updateLanguage();
-if (!localStorage.getItem(HELP_SEEN)) $('help').showModal();
+setMapStyle(localStorage.getItem(MAP_STYLE));
+if (!localStorage.getItem(HELP_SEEN)) openHelp();
 loadGraves();
+loadMap();
 loadNetwork();
