@@ -15,6 +15,7 @@ const MAX_LABELS = 15;
 const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
+const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when zoomed in
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
 const INITIAL_YEAR = 1900; // the timeline opens on its era
@@ -37,7 +38,8 @@ const items = [];
 const itemsById = new Map();
 
 // What can be drawn on the map, most famous first: { items, position, marker, labelKey }
-// Each spot stands for one grave, or for everyone in the columbarium without a better position.
+// Each spot stands for the people sharing a grave, or for everyone in the columbarium without a
+// better position.
 const spots = [];
 const spotsById = new Map(); // by grave id
 let columbarium = null; // the spot of the columbarium
@@ -113,22 +115,41 @@ function addGrave(grave) {
 
 function addToMap(item) {
     const { grave } = item;
-    const spot = grave.approximate ? columbarium : addSpot(positionOf(grave), () => showGraveAlone(grave));
+    const position = positionOf(grave);
+    const spot = grave.approximate ? columbarium : spotAt(position) || addSpot(position, openSpot);
     spot.items.push(item);
     spotsById.set(grave.id, spot);
 }
 
+function spotAt(position) {
+    return spots.find(spot => spot !== columbarium && distance(spot.position, position) < SAME_PLACE_DIST);
+}
+
 function addSpot(position, onClick) {
     const spot = { items: [], position, marker: L.marker(position), labelKey: null };
-    spot.marker.on('click', onClick);
+    spot.marker.on('click', () => onClick(spot));
     spots.push(spot);
     return spot;
 }
 
+// The people that a spot currently stands for: the next stops during an itinerary, otherwise
+// those who match the search and the filters.
+function shownAt(spot) {
+    const stops = itinerary && itinerary.stopIds;
+    const stopsHere = stops ? spot.items.filter(item => stops.has(item.grave.id)) : [];
+    const matching = spot.items.filter(item => item.matches);
+    return [stopsHere, matching, spot.items].find(list => list.length > 0);
+}
+
+// Opens the most famous person there; the sheet links to the others.
+function openSpot(spot) {
+    showGraveAlone(shownAt(spot)[0].grave);
+}
+
 function updateSpotIcon(spot) {
-    const { items: [{ grave }], marker } = spot;
+    const { marker } = spot;
     const isSaved = spot.items.some(item => saved.has(item.grave.id));
-    marker.setIcon(spot === columbarium ? columbariumIcon(isSaved) : graveIcon(isSaved, isVisited(grave.id)));
+    marker.setIcon(spot === columbarium ? columbariumIcon(isSaved) : graveIcon(isSaved, spot.items.some(item => isVisited(item.grave.id))));
     marker.setZIndexOffset(isSaved ? 1000 : 0);
 }
 
@@ -275,6 +296,13 @@ function setUpTimeline() {
         const points = counts.slice(from - BEFORE, to - BEFORE + 1).map((count, i) => `${from - BEFORE + i},${top - count}`);
         return `<polygon class="era" points="${from - BEFORE},${top} ${points.join(' ')} ${to - BEFORE},${top}"/>`;
     }).join('');
+
+    $('timeline-axis').replaceChildren(...[1800, 1900, 2000].map(century => {
+        const mark = document.createElement('span');
+        mark.textContent = century;
+        mark.style.left = `${(century - BEFORE) / (lastYear - BEFORE) * 100}%`;
+        return mark;
+    }));
 }
 
 // Drawing every grave would be slow and cluttered: see selectForMap for the ones shown.
@@ -306,7 +334,7 @@ function updateMarkers() {
     const candidates = [...selected]
         .filter(spot => !stops || isStop(spot))
         .map(spot => {
-            const content = spot === columbarium ? columbariumLabel() : labelContent(spot.items[0].grave, words);
+            const content = spot === columbarium ? columbariumLabel() : spotLabel(spot, words);
             return { item: spot, content, box: labelBox(spot, content) };
         });
     const labelled = selectLabels(candidates, MAX_LABELS);
@@ -323,6 +351,14 @@ function labelContent(grave, words) {
     return { name: nameOf(grave), occupation, key: `${nameOf(grave)}\n${occupation}` };
 }
 
+// Two people sharing a grave are both named; more are counted.
+function spotLabel(spot, words) {
+    const [first, ...others] = shownAt(spot).map(item => item.grave);
+    if (others.length === 0) return labelContent(first, words);
+    const alsoThere = others.length === 1 ? `& ${nameOf(others[0])}` : `+ ${others.length} ${t('others')}`;
+    return { name: nameOf(first), alsoThere, key: `${nameOf(first)}\n${alsoThere}` };
+}
+
 // Names the person there when the search or the filters leave only one.
 function columbariumLabel() {
     const matching = items.filter(item => item.grave.columbarium && item.matches);
@@ -330,9 +366,10 @@ function columbariumLabel() {
     return { name: t('columbarium'), occupation: detail, key: `${t('columbarium')}\n${detail}` };
 }
 
-function labelElement({ name, occupation }) {
+function labelElement({ name, occupation, alsoThere }) {
     const element = document.createElement('div');
     element.append(name);
+    if (alsoThere) element.append(document.createElement('br'), alsoThere);
     if (occupation) {
         const span = document.createElement('span');
         span.className = 'label-occ';
@@ -404,6 +441,7 @@ async function showGrave(grave) {
     $('sheet-name').textContent = nameOf(grave);
     $('sheet-years').textContent = formatYears(grave, t('circa'), ' – ');
     $('sheet-age').textContent = grave.age ? t('ageAtDeath').replace('{age}', grave.age) : '';
+    renderAlsoHere(grave);
     $('sheet-place').textContent = `${placeOf(grave)} ›`;
     $('sheet-place').hidden = !grave.columbarium;
     $('wiki-bio').textContent = t('loading');
@@ -424,6 +462,19 @@ async function showGrave(grave) {
         $('wiki-link').href = summary.content_urls.desktop.page;
         $('wiki-link').style.display = 'inline-block';
     }
+}
+
+// Links to the other people in the same grave.
+function renderAlsoHere(grave) {
+    const spot = spotsById.get(grave.id);
+    const others = spot === columbarium ? [] : spot.items.map(item => item.grave).filter(other => other !== grave);
+    $('sheet-also').hidden = others.length === 0;
+    $('sheet-also').replaceChildren(t('alsoHere'), ...others.map(other => {
+        const link = document.createElement('button');
+        link.textContent = `${nameOf(other)} ›`;
+        link.onclick = () => showGrave(other);
+        return link;
+    }));
 }
 
 async function fetchWikiSummary(title, wikiLang) {
