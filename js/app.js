@@ -6,9 +6,10 @@ import { labels } from './labels.js';
 import { Background, columbariumIcon, createMap, createUserMarker, graveIcon, leaveRoomForPanel } from './map.js';
 import { canInstallByHand, keepOffline, watchInstallation } from './offline.js';
 import { PathNetwork, distance } from './routing.js';
+import { Progress } from './progress.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
-import { allOccupations, formatDate, formatDistance, formatYears, labelOccupation, normalize } from './text.js';
+import { formatDate, formatDistance, formatYears, labelOccupation, normalize } from './text.js';
 import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
 import { VERSION } from './version.js';
 import { Walk } from './walk.js';
@@ -19,22 +20,18 @@ const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
 const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when zoomed in
-const RESULTS_PADDING = { top: 120, bottom: 90, side: 60 }; // pixels, to clear the buttons
 const DOT_MARGIN = 20; // pixels: closer to the side of the screen, a dot is easily missed
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
 const INITIAL_YEAR = 1900; // the timeline opens on its era
 
 // localStorage keys
-const STAR_TIP_SEEN = 'starTipSeen';
 const WELCOME_SEEN = 'helpSeen';
 const LANGUAGE = 'lang';
 const MAP_STYLE = 'mapStyle';
 
+const TOAST_TIME = 5000; // milliseconds
 const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
-
-const LIST_ICON = '<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
-const MAP_ICON = '<svg viewBox="0 0 24 24"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v16M15 1v16" stroke="currentColor" stroke-width="2"/></svg>';
 
 const BIOS = { fr: 'bios-fr.json', en: 'bios-en.json' };
 
@@ -44,8 +41,10 @@ const map = createMap('map');
 const background = new Background(map);
 const saved = new StoredSet('itinerary');
 const visited = new StoredSet('visited');
+const progress = new Progress('walk');
+const wideScreen = matchMedia('(min-width: 800px)'); // with a column on the left, and the map always visible; also in style.css
 
-// One entry per grave, most famous first: { grave, card, searchText, matches, distance }
+// One entry per grave, most famous first: { grave, row, searchText, matches, distance }
 const items = [];
 const itemsById = new Map();
 
@@ -57,14 +56,14 @@ const spotsById = new Map(); // by grave id
 let columbarium = null; // the spot of the columbarium
 
 let lang = pickLanguage(localStorage.getItem(LANGUAGE), navigator.languages);
-let isMapView = true;
-let onlySaved = false;
+let tab = 'map'; // or 'list', 'walks', 'own'
 let onlyNearby = false;
 let span = null; // { from, to }: only show the people who were around then; see timeline.js
 let lastSpan = null; // before the filter was removed
 let lastYear = 0; // of the timeline
 let isTimelineOpen = false;
 let openGrave = null; // the grave last shown in the bottom sheet
+let selectedSpot = null; // where it is, while the sheet is open
 let showEveryone = false; // in the columbarium, whatever the search and the filters
 let listedFirst = new Set(); // ids of the people to look for in the columbarium
 
@@ -75,10 +74,14 @@ let userMarker = null;
 
 let network = null;
 let networkFailed = false;
+const OWN_WALK = 'own'; // its id among the ready-made walks
 let isPlanning = false; // a walk is shown before starting it
 let plannedWalk = null; // the ready-made walk it comes from, or null for the user's own
-let previewLegs = [];
-let itinerary = null;
+let plannedLegs = [];
+let itinerary = null; // when walking
+let walkingStops = []; // ids of all its stops, in order, with those already done
+let isSingleGrave = false; // only showing the way to a grave, which is not a walk
+let isStopListOpen = false;
 let routeLine = null;
 let preview = null; // imaginary walk in progress: { walk, marker, reached, frame }
 
@@ -92,40 +95,188 @@ const yearsOf = grave => formatYears(grave, t('circa'));
 const nicheOf = grave => (grave.niche ? `${t('niche')} ${grave.niche}` : '');
 const placeOf = grave => (grave.columbarium ? [t('columbarium'), nicheOf(grave)].filter(Boolean).join(', ') : '');
 const reasonOf = grave => (reasons[grave.id] ? reasons[grave.id][lang] : '');
-const stopNameOf = grave => [nameOf(grave), nicheOf(grave)].filter(Boolean).join(' · ');
+const joined = (...parts) => parts.filter(Boolean).join(' · ');
 
-// --- Graves: cards, markers and labels ---
+// --- Screens ---
 
-function addGrave(grave) {
-    const card = document.createElement('div');
-    card.className = 'list-card';
-    card.innerHTML = `
-        <div class="list-card-info">
-            <h4><span class="grave-name"></span> <span class="dates"></span> <span class="visited-badge">✓</span> <span class="dist-badge" style="display:none;"></span></h4>
-            <p class="occupations"></p>
-            <p class="place"></p>
+// Everything on the screen follows from the current tab, unless a walk is planned or followed.
+function currentScreen() {
+    if (itinerary) return 'walking';
+    return isPlanning ? 'plan' : tab;
+}
+
+// Call when something that changes the screen has changed.
+function showScreen() {
+    const screen = currentScreen();
+    $('app-wrapper').dataset.screen = screen;
+    for (const button of document.querySelectorAll('#tabs button')) {
+        if (button.dataset.tab === tab) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    }
+    $('own-empty').hidden = items.length === 0 || savedGraves().length > 0;
+    updateCoveredHeight();
+    updateRoomForPanels();
+}
+
+function showTab(name, { keepSheet = false } = {}) {
+    if (!keepSheet) closeSheets();
+    if (tab === 'walks') endWelcome();
+    const isSame = tab === name && !isPlanning;
+    tab = name;
+    isPlanning = false;
+    if (name === 'walks') {
+        renderWalks();
+        $('walks').scrollTop = 0;
+    }
+    if (name === 'list' && isSame) $('list-view').scrollTop = 0;
+    onWalkChange();
+    if (name === 'own') openOwnWalk();
+}
+
+function endWelcome() {
+    localStorage.setItem(WELCOME_SEEN, 'true');
+    $('walks').classList.remove('welcome');
+}
+
+const isOpen = id => $(id).classList.contains('open');
+
+// The height taken by the tabs and the panel at the bottom: the buttons and the credits go above.
+function updateCoveredHeight() {
+    const { plan, walking, tabs } = Object.fromEntries(['plan', 'walking', 'tabs'].map(id => [id, $(id).offsetHeight]));
+    const covered = wideScreen.matches ? 0 : { plan: plan + tabs, walking }[currentScreen()] ?? tabs;
+    $('app-wrapper').style.setProperty('--covered', `${covered}px`);
+}
+
+// The cemetery can only be moved up when a panel would hide the south of it.
+function updateRoomForPanels() {
+    leaveRoomForPanel(map, isPlanning || itinerary !== null || isOpen('bottom-sheet') || isOpen('columbarium'));
+}
+
+// What the panels leave of the map, in pixels from each side, with room for a label above a dot
+function mapMargins() {
+    if (wideScreen.matches) return { left: 490, top: 70, right: 70, bottom: 40 };
+    const screen = currentScreen();
+    const isOnWalk = screen === 'plan' || screen === 'walking';
+    const sheet = ['bottom-sheet', 'columbarium'].find(isOpen);
+    const sheetHeight = sheet ? parseFloat(getComputedStyle($(sheet)).maxHeight) : 0; // it grows once the biography is there
+    const panelHeight = isOnWalk ? $(screen).offsetHeight : 0;
+    const tabsHeight = screen === 'walking' ? 0 : $('tabs').offsetHeight;
+    return { left: 45, top: isOnWalk ? 55 : 165, right: 45, bottom: tabsHeight + Math.max(sheetHeight, panelHeight) + 20 };
+}
+
+function showOnMap(coords, maxZoom = 18) {
+    const { left, top, right, bottom } = mapMargins();
+    map.fitBounds(coords, { paddingTopLeft: [left, top], paddingBottomRight: [right, bottom], maxZoom });
+}
+
+// Moves the map only if a place is hidden, or too far away to be told from its neighbours.
+function revealOnMap(position, minZoom = 0) {
+    const { left, top, right, bottom } = mapMargins();
+    const { x: width, y: height } = map.getSize();
+    const { x, y } = map.latLngToContainerPoint(position);
+    const isVisible = x > left && x < width - right && y > top && y < height - bottom;
+    if (isVisible && map.getZoom() >= minZoom) return;
+    const zoom = Math.max(map.getZoom(), minZoom);
+    const free = L.point((left + width - right) / 2, (top + Math.max(top, height - bottom)) / 2);
+    const centre = map.project(position, zoom).subtract(free).add(map.getSize().divideBy(2));
+    map.setView(map.unproject(centre, zoom), zoom);
+}
+
+// --- Messages ---
+
+let answer = null; // to the question being asked
+
+// Resolves to whether the user agreed. With only one button, it is just a message.
+function ask(text, yes, { canCancel = true } = {}) {
+    if (answer) answer(false);
+    $('message-text').textContent = text;
+    $('message-yes').textContent = yes;
+    $('message-no').hidden = !canCancel;
+    if (!$('message').open) $('message').showModal();
+    return new Promise(resolve => {
+        answer = isYes => {
+            answer = null;
+            $('message').close();
+            resolve(isYes);
+        };
+    });
+}
+
+const tell = text => ask(text, t('ok'), { canCancel: false });
+
+let toastTimer = 0;
+
+// A short message that goes away by itself, with something to do about it
+function showToast(text, action = '', onAction = null) {
+    clearTimeout(toastTimer);
+    $('toast-text').textContent = text;
+    $('toast-action').textContent = action;
+    $('toast-action').hidden = !action;
+    $('toast-action').onclick = () => {
+        hideToast();
+        onAction();
+    };
+    $('toast').hidden = false;
+    toastTimer = setTimeout(hideToast, TOAST_TIME);
+}
+
+function hideToast() {
+    $('toast').hidden = true;
+}
+
+// --- Graves: rows, markers and labels ---
+
+// People are shown in the same way in every list. A tap opens their biography.
+function personRow(grave, { index = '', detail = '', extra = '', onClick }) {
+    const row = document.createElement('div');
+    row.className = 'person';
+    row.dataset.id = grave.id;
+    row.innerHTML = `
+        <span class="person-index"></span>
+        <div class="person-info">
+            <strong><span class="person-name"></span> <span class="dates"></span> <span class="visited-badge">✓</span></strong>
+            <p class="person-detail"></p>
+            <p class="person-extra"></p>
         </div>
-        <button class="star-btn">★</button>
+        <button class="star-btn"></button>
     `;
-    card.onclick = () => showGraveAlone(grave);
-    card.querySelector('.star-btn').onclick = e => {
+    row.querySelector('.person-index').textContent = index;
+    row.querySelector('.person-name').textContent = nameOf(grave);
+    row.querySelector('.dates').textContent = yearsOf(grave);
+    row.querySelector('.person-detail').textContent = detail;
+    row.querySelector('.person-extra').textContent = extra;
+    row.onclick = onClick;
+    row.querySelector('.star-btn').onclick = e => {
         e.stopPropagation();
         toggleSaved(grave.id);
     };
-    $('list-view').appendChild(card);
+    updateRowStatus(row);
+    return row;
+}
 
+function updateRowStatus(row) {
+    const { id } = row.dataset;
+    const star = row.querySelector('.star-btn');
+    star.classList.toggle('saved', saved.has(id));
+    star.textContent = saved.has(id) ? '★' : '☆';
+    star.setAttribute('aria-label', t(saved.has(id) ? 'removeStar' : 'addStar').slice(2));
+    row.querySelector('.visited-badge').hidden = !isVisited(id);
+}
+
+function addGrave(grave) {
     const searchText = normalize([
         grave.name_fr, grave.name_en, grave.occupation_fr, grave.occupation_en,
         ...Object.values(labels[grave.id] || {}),
         ...(grave.columbarium ? ['columbarium', grave.niche] : []),
     ].join(' '));
-    const item = { grave, card, searchText, matches: true, distance: Infinity };
+    const item = { grave, row: personRow(grave, { onClick: () => showGraveAlone(grave) }), searchText, matches: true, distance: Infinity };
+    $('list-view').append(item.row);
     items.push(item);
     itemsById.set(grave.id, item);
     // The columbarium is as famous as the most famous person in it, wherever they are drawn.
     if (grave.columbarium && !columbarium) columbarium = addSpot(COLUMBARIUM, () => openColumbarium());
     addToMap(item);
-    updateGraveStatus(grave.id);
+    updateSpotIcon(spotsById.get(grave.id));
 }
 
 function addToMap(item) {
@@ -150,7 +301,7 @@ function addSpot(position, onClick) {
 // The stops of the walk being planned or followed, or null.
 function currentStops() {
     if (itinerary) return itinerary.stopIds;
-    return isPlanning ? new Set(previewLegs.map(leg => leg.id)) : null;
+    return isPlanning ? new Set(plannedLegs.map(leg => leg.id)) : null;
 }
 
 // The people that a spot currently stands for: the next stops during a walk, otherwise
@@ -170,8 +321,21 @@ function openSpot(spot) {
 function updateSpotIcon(spot) {
     const { marker } = spot;
     const isSaved = spot.items.some(item => saved.has(item.grave.id));
-    marker.setIcon(spot === columbarium ? columbariumIcon(isSaved) : graveIcon(isSaved, spot.items.some(item => isVisited(item.grave.id))));
-    marker.setZIndexOffset(isSaved ? 1000 : 0);
+    const isSelected = spot === selectedSpot;
+    marker.setIcon(spot === columbarium
+        ? columbariumIcon({ isSaved, isSelected })
+        : graveIcon({ isSaved, isSelected, isVisited: spot.items.some(item => isVisited(item.grave.id)) }));
+    marker.setZIndexOffset(isSelected ? 1500 : isSaved ? 1000 : 0);
+}
+
+// Makes the grave whose biography is open stand out; null when there is none.
+function selectSpot(spot) {
+    const previous = selectedSpot;
+    if (spot === previous) return;
+    selectedSpot = spot;
+    if (previous) updateSpotIcon(previous);
+    if (spot) updateSpotIcon(spot);
+    updateMarkers();
 }
 
 function isVisited(id) {
@@ -180,14 +344,11 @@ function isVisited(id) {
 
 // Reflects the starred and visited status of a grave everywhere it appears.
 function updateGraveStatus(id) {
-    const { card } = itemsById.get(id);
-    const isSaved = saved.has(id);
     updateSpotIcon(spotsById.get(id));
-    card.querySelector('.star-btn').classList.toggle('saved', isSaved);
-    card.querySelector('.visited-badge').style.display = isVisited(id) ? 'inline' : 'none';
+    for (const row of document.querySelectorAll(`.person[data-id="${id}"]`)) updateRowStatus(row);
     if (openGrave && openGrave.id === id) {
-        $('sheet-star').classList.toggle('saved', isSaved);
-        $('sheet-star').textContent = t(isSaved ? 'removeStar' : 'addStar');
+        $('sheet-star').classList.toggle('saved', saved.has(id));
+        $('sheet-star').textContent = t(saved.has(id) ? 'removeStar' : 'addStar');
         $('sheet-visited').classList.toggle('visited', isVisited(id));
     }
 }
@@ -198,48 +359,30 @@ function savedGraves() {
 }
 
 function toggleSaved(id) {
-    saved.toggle(id);
-    updateGraveStatus(id);
-    updateVisibleGraves();
-    updateWalksButton();
-    if (isPlanning && !plannedWalk) previewRoute(savedGraves());
-    else renderPreview();
-    if (saved.has(id)) {
-        showStarTip();
-        keepPhotos();
+    const isAdded = !saved.has(id);
+    setSaved([id], isAdded);
+    if (isPlanning && !plannedWalk) {
+        planRoute(savedGraves());
+        if (!isAdded) showToast(t('removed'), t('undo'), () => { if (!saved.has(id)) toggleSaved(id); });
+    } else if (isAdded && !isPlanning && !itinerary) {
+        if (tab === 'own') openOwnWalk();
+        else showToast(t('added'), t('see'), () => showTab('own'));
     }
 }
 
-// Explains what stars are for the first time one is used, when it is most useful.
-function showStarTip() {
-    if (itinerary || isPlanning || !$('star-tip').hidden || localStorage.getItem(STAR_TIP_SEEN)) return;
-    openStarTip('starTip');
-}
-
-let starTip = 'starTip'; // or 'addStopsTip'
-
-function openStarTip(tip) {
-    starTip = tip;
-    updateStarTip();
-    $('star-tip').hidden = false;
-}
-
-function updateStarTip() {
-    $('star-tip').classList.toggle('about-walks', starTip === 'addStopsTip');
-    $('star-tip-title').textContent = t(`${starTip}Title`);
-    $('star-tip-text').textContent = t(starTip);
-}
-
-function closeStarTip() {
-    if ($('star-tip').hidden) return;
-    $('star-tip').hidden = true;
-    localStorage.setItem(STAR_TIP_SEEN, 'true');
-}
-
-function setOnlySaved(value) {
-    onlySaved = value;
-    $('btn-saved').classList.toggle('active', onlySaved);
-    updateVisibleGraves();
+// The starred graves are the user's own walk.
+function setSaved(ids, isSaved) {
+    for (const id of ids) {
+        saved.set(id, isSaved);
+        updateGraveStatus(id);
+    }
+    const count = savedGraves().length;
+    $('own-count').textContent = count;
+    $('own-count').hidden = count === 0;
+    $('own-empty').hidden = count > 0;
+    updateMarkers();
+    if (isPlanning) renderPlan();
+    if (isSaved) keepPhotos();
 }
 
 function toggleVisited(id) {
@@ -256,24 +399,39 @@ function searchWords() {
     return normalize($('search-bar').value).split(' ').filter(Boolean);
 }
 
-// Applies the search and the filters to the list and the map.
+// Applies the search and the filters to the list and the map. Walks suspend them, to show all
+// their stops.
 function updateVisibleGraves() {
     const words = searchWords();
+    const isFiltering = currentStops() === null;
     for (const item of items) {
-        item.matches = words.every(word => item.searchText.includes(word))
-            && (!span || currentStops() !== null || isAround(item.grave, span))
-            && (!onlySaved || saved.has(item.grave.id))
-            && (!onlyNearby || item.distance < NEARBY_DIST);
-        item.card.style.display = item.matches ? 'flex' : 'none';
-        item.card.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
+        item.matches = !isFiltering || (words.every(word => item.searchText.includes(word))
+            && (!span || isAround(item.grave, span))
+            && (!onlyNearby || item.distance < NEARBY_DIST));
+        item.row.hidden = !item.matches;
+        item.row.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
+        if (item.matches) updateListRow(item, words);
     }
-    $('no-starred').hidden = !onlySaved || savedGraves().length > 0;
-    updateTimeline();
+    $('no-results').hidden = items.length === 0 || items.some(item => item.matches);
+    $('search-clear').hidden = $('search-bar').value === '';
+    updateFilters();
     renderColumbarium();
     updateMarkers();
 }
 
-// --- Timeline ---
+function updateListRow({ grave, row, distance: metres }, words) {
+    row.querySelector('.person-detail').textContent = labelContent(grave, words).occupation;
+    row.querySelector('.person-extra').textContent = joined(userPosition && formatDistance(metres, lang), placeOf(grave));
+}
+
+function clearFilters() {
+    $('search-bar').value = '';
+    onlyNearby = false;
+    if (span) clearTimeline();
+    else updateVisibleGraves();
+}
+
+// --- Filters: period and distance ---
 
 function setSpan(value) {
     span = value;
@@ -292,16 +450,20 @@ function clearTimeline() {
     setSpan(null);
 }
 
-// While it filters the graves, the timeline is either open or reduced to a tag, so that it is
-// always clear why some are missing. Walks suspend it, to show all their stops.
-function updateTimeline() {
-    const isOnWalk = currentStops() !== null;
-    $('btn-timeline').hidden = isOnWalk;
-    $('btn-timeline').classList.toggle('active', span !== null);
-    $('timeline').hidden = !span || !isTimelineOpen || isOnWalk;
-    $('timeline-tag').hidden = !span || isTimelineOpen || isOnWalk;
-    if (!span) return;
+// A filter is always shown while it applies, so that it is clear why some graves are missing.
+function updateFilters() {
+    const isOpenOnTop = span !== null && isTimelineOpen;
+    $('timeline').hidden = !isOpenOnTop;
+    $('filters').hidden = isOpenOnTop;
+    $('app-wrapper').classList.toggle('timeline-open', isOpenOnTop);
+    $('filter-nearby').classList.toggle('active', onlyNearby);
+    $('filter-nearby').classList.toggle('waiting', onlyNearby && !userPosition);
+    $('filter-period').classList.toggle('active', span !== null);
+    $('filter-period-name').textContent = t('period');
+    if (span) updateTimeline();
+}
 
+function updateTimeline() {
     const era = eraIndex(span.from);
     const eraName = t(ERAS[era].name);
     const isWholeEra = isEra(span);
@@ -310,7 +472,7 @@ function updateTimeline() {
     $('timeline-era').textContent = eraName;
     $('timeline-years').textContent = span.from < FIRST_YEAR ? '' : years;
     $('timeline-count').textContent = `${items.filter(item => item.matches).length} ${t('alive')}`;
-    $('timeline-tag-name').textContent = isWholeEra ? eraName : span.from;
+    $('filter-period-name').textContent = isWholeEra ? eraName : span.from;
     $('timeline-slider').value = middleOf(span);
     $('timeline-slider').setAttribute('aria-valuetext', isWholeEra ? eraName : `${span.from}, ${eraName}`);
     $('timeline-previous').disabled = era === 0;
@@ -346,21 +508,24 @@ function setUpTimeline() {
     }));
 }
 
+function showNearby(isOn) {
+    onlyNearby = isOn;
+    if (onlyNearby && !userPosition) startTracking(); // the filter applies once the position is known
+    if (onlyNearby && userPosition) revealOnMap(userPosition, 18);
+    updateVisibleGraves();
+}
+
 // Moves the map to the graves found, unless some of them can already be seen.
 function showResults() {
-    if (itinerary || searchWords().length === 0) return;
+    if (searchWords().length === 0) return;
     const found = spots.filter(spot => spot.items.some(item => item.matches)).map(spot => spot.position);
     const { x: width, y: height } = map.getSize();
+    const { left, top, bottom } = mapMargins();
     const isInSight = position => {
         const { x, y } = map.latLngToContainerPoint(position);
-        return x > DOT_MARGIN && x < width - DOT_MARGIN && y > RESULTS_PADDING.top && y < height - RESULTS_PADDING.bottom;
+        return x > left - DOT_MARGIN && x < width - DOT_MARGIN && y > top && y < height - bottom;
     };
-    if (found.length === 0 || found.some(isInSight)) return;
-    map.fitBounds(found, {
-        paddingTopLeft: [RESULTS_PADDING.side, RESULTS_PADDING.top],
-        paddingBottomRight: [RESULTS_PADDING.side, RESULTS_PADDING.bottom],
-        maxZoom: Math.max(map.getZoom(), 17),
-    });
+    if (found.length > 0 && !found.some(isInSight)) showOnMap(found, Math.max(map.getZoom(), 17));
 }
 
 // Drawing every grave would be slow and cluttered: see selectForMap for the ones shown.
@@ -368,10 +533,10 @@ function updateMarkers() {
     const words = searchWords();
     const stops = currentStops();
     const isStop = spot => stops !== null && spot.items.some(({ grave }) => stops.has(grave.id));
-    const isPinned = spot => isStop(spot) || spot.items.some(({ grave }) => saved.has(grave.id));
+    const isPinned = spot => spot === selectedSpot || isStop(spot) || spot.items.some(({ grave }) => saved.has(grave.id));
     const view = map.getBounds();
     const { x: width, y: height } = map.getSize();
-    const selected = selectForMap(spots.filter(spot => isStop(spot) || spot.items.some(item => item.matches)), {
+    const selected = selectForMap(spots.filter(spot => spot === selectedSpot || isStop(spot) || spot.items.some(item => item.matches)), {
         limit: Math.round(width * height / SCREEN_AREA_PER_DOT),
         isPinned,
         isInView: ({ position }) => view.contains(position),
@@ -381,16 +546,17 @@ function updateMarkers() {
         if (selected.has(spot)) {
             spot.marker.addTo(map);
             // During a walk only its stops stand out, to keep the route visible.
-            spot.marker.setOpacity(stops && !isStop(spot) ? 0.5 : 1);
+            spot.marker.setOpacity(stops && !isStop(spot) && spot !== selectedSpot ? 0.5 : 1);
         } else {
             setLabel(spot, null);
             spot.marker.remove();
         }
     }
 
-    // Pinned graves get their label first, then the most famous ones.
+    // The selected grave gets its label first, then the pinned ones, then the most famous.
     const candidates = [...selected]
-        .filter(spot => !stops || isStop(spot))
+        .filter(spot => !stops || isStop(spot) || spot === selectedSpot)
+        .sort((a, b) => (b === selectedSpot) - (a === selectedSpot))
         .map(spot => {
             const content = spot === columbarium ? columbariumLabel() : spotLabel(spot, words);
             return { item: spot, content, box: labelBox(spot, content) };
@@ -483,12 +649,7 @@ function setLabel(spot, content) {
 }
 
 function updateDistances() {
-    for (const item of items) {
-        item.distance = distance(userPosition, positionOf(item.grave));
-        const badge = item.card.querySelector('.dist-badge');
-        badge.textContent = `${Math.round(item.distance)}m`;
-        badge.style.display = 'inline-block';
-    }
+    for (const item of items) item.distance = distance(userPosition, positionOf(item.grave));
 }
 
 // --- Bottom sheet ---
@@ -512,7 +673,13 @@ async function showGrave(grave) {
     $('wiki-img').style.display = 'none';
     $('wiki-img').removeAttribute('src');
     $('wiki-link').style.display = 'none';
+    if (tab === 'walks' && !isPlanning && !itinerary) endWelcome();
     $('bottom-sheet').classList.add('open');
+    $('bottom-sheet').querySelector('.panel-content').scrollTop = 0;
+    if (isTimelineOpen) openTimeline(false); // leaves more room for the map
+    selectSpot(spotsById.get(grave.id));
+    updateRoomForPanels();
+    if (!preview && (wideScreen.matches || currentScreen() !== 'list')) revealOnMap(selectedSpot.position);
 
     const requestedLang = lang;
     const bio = (await loadBios(lang))[grave.id];
@@ -524,6 +691,12 @@ async function showGrave(grave) {
         $('wiki-link').href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(wikiTitleOf(grave).replace(/ /g, '_'))}`;
         $('wiki-link').style.display = 'inline-block';
     }
+}
+
+// From the list, where the map is hidden
+function seeOnMap() {
+    showTab('map', { keepSheet: true });
+    revealOnMap(selectedSpot.position, 17);
 }
 
 // Links to the other people in the same grave.
@@ -564,11 +737,13 @@ async function keepPhotos() {
 
 function closeSheet() {
     $('bottom-sheet').classList.remove('open');
+    selectSpot(null);
+    updateRoomForPanels();
 }
 
 function closeSheets() {
-    closeSheet();
     $('columbarium').classList.remove('open');
+    closeSheet();
 }
 
 // --- Columbarium ---
@@ -578,8 +753,11 @@ function openColumbarium({ everyone = false, stops = [] } = {}) {
     listedFirst = new Set([...savedGraves().map(grave => grave.id), ...stops]);
     closeSheet();
     $('columbarium').classList.add('open');
+    if (isTimelineOpen) openTimeline(false);
+    updateRoomForPanels();
     renderColumbarium();
     $('columbarium-content').scrollTop = 0;
+    if (currentScreen() !== 'list') revealOnMap(COLUMBARIUM);
 }
 
 // Lists the people matching the search and the filters. The order does not change while it is open.
@@ -593,270 +771,255 @@ function renderColumbarium() {
     $('columbarium-title').textContent = `${t('columbarium')} (${shown.length})`;
     $('columbarium-show-all').hidden = shown.length === everyone.length;
     $('columbarium-list').replaceChildren(
-        ...[...shown.filter(isFirst), ...shown.filter(item => !isFirst(item))].map(columbariumRow),
+        ...[...shown.filter(isFirst), ...shown.filter(item => !isFirst(item))].map(({ grave }) => personRow(grave, {
+            detail: labelContent(grave, searchWords()).occupation,
+            extra: nicheOf(grave),
+            onClick: () => showGrave(grave),
+        })),
     );
 }
 
-function columbariumRow({ grave }) {
-    const row = document.createElement('div');
-    row.className = 'columbarium-row';
-    row.innerHTML = `
-        <div class="preview-info"><strong><span class="grave-name"></span> <span class="dates"></span> <span class="visited-badge">✓</span></strong><span class="occupation"></span></div>
-        <span class="niche-badge"></span>
-        <button class="star-btn">★</button>
-    `;
-    row.querySelector('.grave-name').textContent = nameOf(grave);
-    row.querySelector('.dates').textContent = yearsOf(grave);
-    row.querySelector('.visited-badge').hidden = !isVisited(grave.id);
-    row.querySelector('.occupation').textContent = labelContent(grave, searchWords()).occupation;
-    row.querySelector('.niche-badge').textContent = nicheOf(grave);
-    row.querySelector('.niche-badge').hidden = !grave.niche;
-    row.querySelector('.star-btn').classList.toggle('saved', saved.has(grave.id));
-    row.querySelector('.star-btn').onclick = e => {
-        e.stopPropagation();
-        toggleSaved(grave.id);
-    };
-    row.onclick = () => showGrave(grave);
-    return row;
-}
-
-// --- Itineraries ---
+// --- Planning a walk ---
 
 function canRoute() {
-    if (!network) alert(t(networkFailed ? 'networkError' : 'loadingNetwork'));
-    return network !== null;
+    if (networkFailed) tell(t('networkError'));
+    return !networkFailed;
 }
 
 // Routes start from the user, or from the main entrance when they are not at the cemetery.
-function routeTo(graves) {
-    return network.route(userPosition || MAIN_ENTRANCE, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
+function routeTo(graves, defaultStart = MAIN_ENTRANCE) {
+    return network.route(userPosition || defaultStart, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
 }
 
-const gravesOf = legs => legs.map(leg => itemsById.get(leg.id).grave);
+const graveOf = id => itemsById.get(id).grave;
+const gravesOf = legs => legs.map(leg => graveOf(leg.id));
 
-function startRouteTo(grave) {
-    const legs = routeTo([grave]);
-    plannedWalk = null;
-    if (legs.length === 0) alert(t('noRoute'));
-    else startItinerary(legs);
+const plannedId = () => (plannedWalk ? plannedWalk.id : OWN_WALK);
+const stopsOf = walk => (walk ? walk.stops.filter(id => itemsById.has(id)).map(graveOf) : savedGraves());
+
+// Shows a walk before starting it: a ready-made one, or the user's own when null.
+function planWalk(walk) {
+    if (!canRoute()) return;
+    plannedWalk = walk;
+    $('plan-list').scrollTop = 0;
+    planRoute(stopsOf(walk));
 }
 
-// Shows a walk before starting it. The app picks the order of the stops.
-function previewRoute(graves) {
-    previewLegs = routeTo(graves);
-    isPlanning = previewLegs.length > 0;
-    $('route-preview').classList.toggle('open', isPlanning);
-    leaveRoomForPanel(map, isPlanning);
-    renderPreview();
-    if (isPlanning) setMapView(true);
-    onItineraryChange();
-    if (isPlanning) showOnMap(previewLegs.flatMap(leg => leg.coords));
+// The app picks the order of the stops.
+function planRoute(graves) {
+    plannedLegs = routeTo(graves);
+    isPlanning = plannedLegs.length > 0;
+    if (isPlanning) renderPlan();
+    onWalkChange();
+    if (isPlanning) showOnMap(plannedLegs.flatMap(leg => leg.coords));
 }
 
-function renderPreview() {
+// Without any starred grave, the tab explains how to make a walk.
+async function openOwnWalk() {
+    await dataLoaded;
+    if (tab === 'own' && !itinerary && savedGraves().length > 0) planWalk(null);
+}
+
+const doneInPlan = () => progress.doneAmong(plannedId(), plannedLegs.map(leg => leg.id));
+
+function renderPlan() {
     const isOwn = plannedWalk === null;
-    $('route-preview').classList.toggle('own', isOwn);
-    const areAllSaved = previewLegs.every(leg => saved.has(leg.id));
-    $('route-preview-add').hidden = !isOwn;
-    $('route-preview-clear').hidden = !isOwn;
-    $('route-preview-add-all').hidden = isOwn;
-    $('route-preview-add-all').disabled = areAllSaved;
-    $('route-preview-add-all').textContent = t(areAllSaved ? 'allAdded' : 'addAll');
-    $('route-preview-make-own').hidden = isOwn;
-    $('route-preview-make-own').disabled = areAllSaved && savedGraves().length === previewLegs.length;
-    const total = previewLegs.reduce((sum, leg) => sum + leg.dist, 0);
-    $('route-preview-title').textContent = `${plannedWalk ? plannedWalk.name[lang] : t('ownWalk')} (${previewLegs.length})`;
-    $('route-preview-from').textContent = `${t(userPosition ? 'fromPosition' : 'fromEntrance')} · ${formatDistance(total, lang)}`;
-    $('route-preview-list').replaceChildren(...previewLegs.map((leg, index) => {
-        const { grave } = itemsById.get(leg.id);
-        const row = document.createElement('div');
-        row.className = 'preview-row';
-        row.innerHTML = `
-            <span class="preview-index">${index + 1}</span>
-            <div class="preview-info"><strong><span class="grave-name"></span> <span class="dates"></span></strong><p class="reason"></p><span class="distance"></span></div>
-            <button class="star-btn">★</button>
-            <button class="preview-remove">✕</button>
-        `;
-        row.querySelector('.grave-name').textContent = nameOf(grave);
-        row.querySelector('.dates').textContent = yearsOf(grave);
-        row.querySelector('.reason').textContent = reasonOf(grave);
-        row.querySelector('.distance').textContent = [formatDistance(leg.dist, lang), nicheOf(grave)].filter(Boolean).join(' · ');
-        row.onclick = () => showGrave(grave);
-        // The user can take people out of their own walk, or pick some from a ready-made one.
-        row.querySelector('.preview-remove').hidden = !isOwn;
-        row.querySelector('.star-btn').hidden = isOwn;
-        row.querySelector('.star-btn').classList.toggle('saved', saved.has(grave.id));
-        for (const button of row.querySelectorAll('button')) {
-            button.onclick = e => {
-                e.stopPropagation();
-                toggleSaved(grave.id);
-            };
-        }
-        return row;
-    }));
+    const areAllSaved = plannedLegs.every(leg => saved.has(leg.id));
+    $('plan-back').hidden = isOwn;
+    $('plan-add').hidden = !isOwn;
+    $('plan-clear').hidden = !isOwn;
+    $('plan-add-all').hidden = isOwn;
+    $('plan-add-all').disabled = areAllSaved;
+    $('plan-add-all').textContent = t(areAllSaved ? 'allAdded' : 'addAll');
+    $('plan-make-own').hidden = isOwn;
+    $('plan-make-own').disabled = areAllSaved && savedGraves().length === plannedLegs.length;
+
+    const done = doneInPlan().length;
+    $('plan-preview').hidden = done > 0;
+    $('plan-restart').hidden = done === 0;
+    $('plan-start').textContent = done > 0 ? `${t('resume')} · ${plannedLegs.length - done} ${t('remaining')}` : t('start');
+
+    const total = plannedLegs.reduce((sum, leg) => sum + leg.dist, 0);
+    $('plan-title').textContent = plannedWalk ? plannedWalk.name[lang] : t('ownWalk');
+    $('plan-summary').textContent = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${t(userPosition ? 'fromPosition' : 'fromEntrance')}`;
+    $('plan-list').replaceChildren(...plannedLegs.map((leg, index) => stopRow(graveOf(leg.id), index, formatDistance(leg.dist, lang))));
 }
 
-function closePreview() {
-    if (!isPlanning) return;
-    isPlanning = false;
-    $('route-preview').classList.remove('open');
-    leaveRoomForPanel(map, false);
-    onItineraryChange();
-}
-
-// The starred graves are the user's own walk. Adds all the stops of a ready-made one.
-function addAllToOwnWalk() {
-    setSaved(previewLegs.map(leg => leg.id), true);
-    renderPreview();
-    updateWalksButton();
-    updateMarkers();
-    keepPhotos();
+function stopRow(grave, index, dist = '') {
+    return personRow(grave, { index: index + 1, detail: reasonOf(grave), extra: joined(dist, nicheOf(grave)), onClick: () => showGrave(grave) });
 }
 
 // Replaces the user's own walk with a ready-made one, and shows it.
-function makeOwnWalk() {
-    const stops = new Set(previewLegs.map(leg => leg.id));
-    const others = savedGraves().map(grave => grave.id).filter(id => !stops.has(id));
-    if (others.length > 0 && !confirm(t('replaceOwnConfirm'))) return;
+async function makeOwnWalk() {
+    const stops = plannedLegs.map(leg => leg.id);
+    const others = savedGraves().map(grave => grave.id).filter(id => !stops.includes(id));
+    if (others.length > 0 && !await ask(t('replaceOwnConfirm'), t('replace'))) return;
     setSaved(others, false);
     setSaved(stops, true);
-    keepPhotos();
-    showOwnWalk();
+    showTab('own');
 }
 
-function clearOwnWalk() {
-    if (!confirm(t('clearOwnConfirm'))) return;
-    closePreview();
+async function clearOwnWalk() {
+    if (!await ask(t('clearOwnConfirm'), t('removeAll'))) return;
+    isPlanning = false;
     setSaved(savedGraves().map(grave => grave.id), false);
-    updateVisibleGraves();
-    updateWalksButton();
-}
-
-function setSaved(ids, isSaved) {
-    for (const id of ids) {
-        saved.set(id, isSaved);
-        updateGraveStatus(id);
-    }
-}
-
-function showOwnWalk() {
-    plannedWalk = null;
-    $('route-preview-list').scrollTop = 0;
-    previewRoute(savedGraves());
+    onWalkChange();
 }
 
 // Goes back to the map, to choose other graves.
 function lookForStops() {
-    const coords = previewLegs.flatMap(leg => leg.coords);
-    closePreview();
-    setOnlySaved(false);
+    const coords = plannedLegs.flatMap(leg => leg.coords);
+    showTab('map');
     showOnMap(coords);
-    openStarTip('addStopsTip');
+    showToast(t('addStopsHint'));
 }
 
-function startItinerary(legs) {
+// --- Walking ---
+
+// Starts or resumes the planned walk. Without a GPS position, resumes from the last stop.
+function startPlannedWalk() {
+    const done = doneInPlan();
+    const remaining = gravesOf(plannedLegs).filter(grave => !done.includes(grave.id));
+    const lastDone = [...progress.done].filter(id => done.includes(id)).at(-1);
+    startWalking(routeTo(remaining, lastDone && positionOf(graveOf(lastDone))), { done });
+}
+
+function startWalking(legs, { done = [], single = false } = {}) {
     itinerary = new Itinerary(network, legs);
+    walkingStops = [...done, ...legs.map(leg => leg.id)];
+    isSingleGrave = single;
+    isStopListOpen = false;
+    isPlanning = false;
     closeSheets();
-    setMapView(true);
-    onItineraryChange();
-    showOnMap(itinerary.coords);
-    startTracking({ optional: true });
+    onWalkChange();
+    showOnMap(single ? itinerary.coords : itinerary.legs[0].coords);
+    if (!preview) startTracking({ optional: true });
 }
 
-function stopItinerary() {
+function startRouteTo(grave) {
+    const legs = routeTo([grave]);
+    if (legs.length === 0) tell(t('noRoute'));
+    else startWalking(legs, { single: true });
+}
+
+// A walk that was going on when the app was closed
+function resumeWalk() {
+    const walk = walks.find(({ id }) => id === progress.walk) || null;
+    if (!progress.isActive || networkFailed || (!walk && progress.walk !== OWN_WALK)) return;
+    tab = walk ? 'walks' : 'own';
+    planWalk(walk);
+    if (isPlanning) startPlannedWalk();
+}
+
+// The walk can be resumed later from where it was left.
+function quitWalking() {
+    if (preview) {
+        stopPreview();
+        return;
+    }
     itinerary = null;
-    onItineraryChange();
+    if (isSingleGrave) {
+        showTab('map');
+        return;
+    }
+    if (progress.done.size > 0) progress.save(progress.walk, progress.done, false);
+    else progress.clear();
+    closeSheets();
+    planWalk(plannedWalk);
+}
+
+function finishWalking() {
+    showToast(t(isSingleGrave ? 'arrived' : 'finished'));
+    if (!isSingleGrave) progress.clear();
+    itinerary = null;
+    if (isSingleGrave) onWalkChange();
+    else planWalk(plannedWalk);
 }
 
 function advanceItinerary() {
     itinerary.advance(userPosition);
-    onItineraryChange();
+    if (itinerary.finished) {
+        finishWalking();
+        return;
+    }
+    onWalkChange();
     // Without a GPS position to follow, show the way to the next stop instead.
-    if (itinerary && !userPosition) showOnMap(itinerary.legs[0].coords);
+    if (!userPosition) showOnMap(itinerary.legs[0].coords);
 }
 
 // Call when a walk is planned, started or stopped, or when its stops have changed.
-function onItineraryChange() {
-    if (itinerary && itinerary.finished) itinerary = null;
-    drawRoute();
+function onWalkChange() {
+    if (itinerary && !preview && !isSingleGrave) {
+        progress.save(plannedId(), walkingStops.filter(id => !itinerary.stopIds.has(id)), true);
+    }
     updateStopCard();
-    updateWalksButton();
+    renderWalkingStops();
+    showScreen();
+    drawRoute();
     updateUpdateNotice();
-    updateVisibleGraves(); // the timeline does not apply during a walk
-}
-
-// Fits the path between the next-stop card and the buttons at the bottom, or in what the list of
-// stops leaves of the map.
-function showOnMap(coords) {
-    const top = isPlanning ? 85 : $('current-stop-card').offsetHeight + 115;
-    const bottom = isPlanning ? $('route-preview').offsetHeight + 15 : 100;
-    map.fitBounds(coords, { paddingTopLeft: [40, top], paddingBottomRight: [40, bottom], maxZoom: 18 });
+    updateVisibleGraves(); // the filters do not apply during a walk
 }
 
 function drawRoute() {
     if (routeLine) routeLine.remove();
     routeLine = null;
-    if (!itinerary && !isPlanning) return;
-    const coords = itinerary ? itinerary.coords : previewLegs.flatMap(leg => leg.coords);
+    const coords = itinerary ? itinerary.coords : isPlanning ? plannedLegs.flatMap(leg => leg.coords) : [];
+    if (coords.length === 0) return;
     const position = preview ? preview.walk.position : userPosition;
     if (position && distance(position, coords[0]) <= MAX_CONNECTOR_DIST) coords.unshift(position);
     routeLine = L.polyline(coords, { color: '#4a90e2', weight: 5, opacity: 0.85 }).addTo(map);
 }
 
 function updateStopCard() {
-    $('current-stop-card').classList.toggle('active', itinerary !== null);
-    if (!itinerary) return;
-    $('stop-label').textContent = t(preview ? 'walkNextStop' : 'nextStop');
-    $('stop-name').textContent = stopNameOf(itemsById.get(itinerary.currentStopId).grave);
-    $('stop-reason').textContent = reasonOf(itemsById.get(itinerary.currentStopId).grave);
-    $('stop-dist').textContent = formatDistance(itinerary.remainingDistance, lang);
-    $('stop-actions').hidden = preview !== null;
+    if (!itinerary || itinerary.finished) return;
+    const grave = graveOf(itinerary.currentStopId);
+    const title = t(preview ? 'previewing' : isSingleGrave ? 'goingTo' : 'nextStop');
+    const number = walkingStops.length - itinerary.legs.length + 1;
+    $('stop-label').textContent = isSingleGrave ? title : `${title} · ${number}/${walkingStops.length}`;
+    $('stop-name').textContent = nameOf(grave);
+    $('stop-reason').textContent = reasonOf(grave);
+    $('stop-distance').textContent = joined(formatDistance(itinerary.remainingDistance, lang), nicheOf(grave));
+    $('walking-list').hidden = isSingleGrave;
+    $('stop-skip').hidden = isSingleGrave || preview !== null;
+    $('stop-visited').hidden = preview !== null;
 }
 
-// The same button offers the walks and cancels the current one.
-function updateWalksButton() {
-    const button = $('btn-walks');
-    const isActive = itinerary !== null || preview !== null;
-    const savedCount = savedGraves().length;
-    button.classList.toggle('cancel', isActive);
-    if (isActive) button.textContent = t(preview ? 'walkStop' : 'cancelRoute');
-    else button.textContent = savedCount > 0 ? `${t('walks')} ★ ${savedCount}` : t('walks');
+function renderWalkingStops() {
+    $('walking-stops').hidden = !isStopListOpen;
+    $('walking-list').textContent = t(isStopListOpen ? 'hideStops' : 'stops');
+    if (!itinerary || !isStopListOpen) return;
+    $('walking-stops').replaceChildren(...walkingStops.map((id, index) => {
+        const row = stopRow(graveOf(id), index);
+        row.classList.toggle('done', !itinerary.stopIds.has(id));
+        row.classList.toggle('current', id === itinerary.currentStopId);
+        return row;
+    }));
+}
+
+function toggleStopList() {
+    isStopListOpen = !isStopListOpen;
+    renderWalkingStops();
+    if (isStopListOpen) $('walking-stops').querySelector('.current')?.scrollIntoView({ block: 'nearest' });
 }
 
 // --- Choice of a walk ---
 
-function openWalks() {
-    const isWelcome = !localStorage.getItem(WELCOME_SEEN);
-    $('walks').classList.toggle('welcome', isWelcome);
-    renderWalks();
-    $('walks').showModal();
-    $('walks').querySelector('.help-content').scrollTop = 0;
-}
-
 function renderWalks() {
-    const savedCount = savedGraves().length;
-    const own = savedCount > 0 ? [walkCard(null, t('ownWalk'), t('ownWalkAbout'), `${savedCount} ★`)] : [];
-    $('walks-list').replaceChildren(...own, ...walks.map(walk => walkCard(
-        walk,
-        walk.name[lang],
-        walk.about[lang],
-        `${walk.stops.length} ${t('graves')} · ${formatDistance(walk.length * 1000, lang)}`,
-    )));
-    $('own-walk-help').hidden = savedCount > 0;
-}
-
-// The user's own walk goes through the starred graves.
-function walkCard(walk, name, about, size) {
-    const card = document.createElement('button');
-    card.className = walk ? 'walk-card' : 'walk-card own';
-    for (const [className, text] of [['walk-name', name], ['walk-size', size], ['walk-about', about]]) {
-        const span = document.createElement('span');
-        span.className = className;
-        span.textContent = text;
-        card.append(span);
-    }
-    card.onclick = () => chooseWalk(walk, card);
-    return card;
+    $('walks-list').replaceChildren(...walks.map(walk => {
+        const card = document.createElement('button');
+        card.className = 'walk-card';
+        const done = progress.doneAmong(walk.id, walk.stops).length;
+        const size = `${walk.stops.length} ${t('graves')} · ${formatDistance(walk.length * 1000, lang)}`;
+        const texts = { 'walk-name': walk.name[lang], 'walk-size': done > 0 ? `${t('inProgress')} · ${done}/${walk.stops.length}` : size, 'walk-about': walk.about[lang] };
+        for (const [className, text] of Object.entries(texts)) {
+            const span = document.createElement('span');
+            span.className = className;
+            span.textContent = text;
+            card.append(span);
+        }
+        card.onclick = () => chooseWalk(walk, card);
+        return card;
+    }));
 }
 
 // On a first visit, the graves and the paths may still be loading.
@@ -864,27 +1027,19 @@ async function chooseWalk(walk, card) {
     card.classList.add('waiting');
     await dataLoaded;
     card.classList.remove('waiting');
-    if (!$('walks').open) return; // closed meanwhile
-    $('walks').close();
-    if (!canRoute()) return;
+    if (currentScreen() !== 'walks') return; // left meanwhile
+    endWelcome();
     closeSheets();
-    if (!walk) {
-        showOwnWalk();
-        return;
-    }
-    plannedWalk = walk;
-    $('route-preview-list').scrollTop = 0;
-    previewRoute(walk.stops.filter(id => itemsById.has(id)).map(id => itemsById.get(id).grave));
+    planWalk(walk);
 }
 
+// --- Preview ---
+
 // Plays the itinerary with an imaginary walker. Nothing is recorded as visited.
-function startWalk(legs) {
+function startPreview(legs) {
     const walk = new Walk(legs);
     preview = { walk, marker: createUserMarker(walk.position, 'imaginary').addTo(map), reached: new Set(), frame: null };
-    itinerary = new Itinerary(network, legs);
-    setMapView(true);
-    onItineraryChange();
-    showOnMap(legs[0].coords);
+    startWalking(legs);
 
     let lastFrame = performance.now();
     let sinceUpdate = 0;
@@ -896,7 +1051,7 @@ function startWalk(legs) {
         const { legIndex } = walk;
         walk.tick(elapsed);
         preview.marker.setLatLng(walk.position);
-        if (itinerary && (sinceUpdate >= WALK_UPDATE_INTERVAL || walk.legIndex !== legIndex)) {
+        if (!itinerary.finished && (sinceUpdate >= WALK_UPDATE_INTERVAL || walk.legIndex !== legIndex)) {
             sinceUpdate = 0;
             moveAlongItinerary(walk.position, id => {
                 preview.reached.add(id);
@@ -905,30 +1060,32 @@ function startWalk(legs) {
         }
         if (walk.legIndex !== legIndex && walk.legIndex < legs.length) showOnMap(legs[walk.legIndex].coords);
 
-        if (walk.finished) stopWalk();
+        if (walk.finished) stopPreview();
         else preview.frame = requestAnimationFrame(animate);
     };
     preview.frame = requestAnimationFrame(animate);
 }
 
-// Ends the imaginary walk and goes back to the itinerary it was previewing.
-function stopWalk() {
+// Ends the imaginary walk and goes back to the plan.
+function stopPreview() {
     const { marker, reached, frame } = preview;
     cancelAnimationFrame(frame);
     marker.remove();
     preview = null;
+    itinerary = null;
     reached.forEach(updateGraveStatus);
     closeSheets();
-    stopItinerary();
-    previewRoute(gravesOf(previewLegs));
+    planWalk(plannedWalk);
 }
 
 // Updates the itinerary for a new position, real or imaginary. Returns the ids of the stops reached.
 function moveAlongItinerary(position, onReached) {
     const reached = itinerary.moveTo(position);
     reached.forEach(onReached);
-    if (reached.length > 0) {
-        onItineraryChange();
+    if (itinerary.finished && !preview) {
+        finishWalking();
+    } else if (reached.length > 0) {
+        onWalkChange();
     } else {
         drawRoute();
         updateStopCard();
@@ -964,7 +1121,7 @@ function onPosition({ latlng, accuracy }) {
     const isFirst = !userPosition;
     userPosition = position;
     updateDistances();
-    if (onlyNearby) updateVisibleGraves();
+    updateVisibleGraves(); // the list shows the distances
     if (isFirst) {
         userMarker = createUserMarker(userPosition).addTo(map);
         onFirstPosition();
@@ -975,21 +1132,24 @@ function onPosition({ latlng, accuracy }) {
         const reached = moveAlongItinerary(userPosition, markVisited);
         // Finding someone's niche takes their number, even once their stop is ticked off.
         const inColumbarium = reached.filter(id => itemsById.get(id).grave.columbarium);
-        const isOpen = $('columbarium').classList.contains('open');
-        if (inColumbarium.length > 0 && !isOpen) openColumbarium({ everyone: true, stops: inColumbarium });
+        if (inColumbarium.length > 0 && !isOpen('columbarium')) openColumbarium({ everyone: true, stops: inColumbarium });
     }
 }
 
 // Anything planned from the main entrance is planned again from where the user is.
 function onFirstPosition() {
     if (preview) return; // stopping the imaginary walk plans the route again
-    if (isPlanning) previewRoute(gravesOf(previewLegs));
-    if (itinerary) {
-        itinerary = new Itinerary(network, routeTo(gravesOf(itinerary.legs)));
-        onItineraryChange();
-        showOnMap([userPosition, ...itinerary.coords]);
+    if (isPlanning) {
+        planRoute(gravesOf(plannedLegs));
+    } else if (itinerary) {
+        const legs = routeTo(gravesOf(itinerary.legs));
+        const done = walkingStops.filter(id => !itinerary.stopIds.has(id));
+        walkingStops = [...done, ...legs.map(leg => leg.id)];
+        itinerary = new Itinerary(network, legs);
+        onWalkChange();
+        showOnMap([userPosition, ...itinerary.legs[0].coords]);
     } else {
-        map.setView(userPosition, 18);
+        revealOnMap(userPosition, 18);
     }
 }
 
@@ -1002,80 +1162,45 @@ function onPositionError({ code }) {
 
 function giveUpLocation(reason) {
     stopTracking();
-    if (onlyNearby) {
-        onlyNearby = false;
-        $('btn-nearby').classList.remove('active');
-        updateVisibleGraves();
-    }
-    if (!isLocationOptional) alert(t(reason));
+    if (onlyNearby) showNearby(false);
+    if (!isLocationOptional) tell(t(reason));
 }
 
-// --- Views and language ---
-
-function setMapView(showMap) {
-    isMapView = showMap;
-    $('list-view').classList.toggle('active', !isMapView);
-    updateViewToggle();
-}
-
-function updateViewToggle() {
-    $('view-toggle').innerHTML = `${isMapView ? LIST_ICON : MAP_ICON} <span>${isMapView ? t('list') : t('map')}</span>`;
-}
+// --- Language ---
 
 function updateLanguage() {
     document.title = t('title');
-    $('sheet-intro').textContent = t('hereLies');
-    $('search-bar').placeholder = t('search');
     document.documentElement.lang = lang;
     background.setEntranceName(t('mainEntrance'));
-    for (const element of document.querySelectorAll('dialog [data-text]')) element.textContent = t(element.dataset.text);
-    for (const button of document.querySelectorAll('dialog [data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
-    $('help-close').setAttribute('aria-label', t('close'));
-    $('walks-close').setAttribute('aria-label', t('close'));
-    $('btn-help').setAttribute('aria-label', t('help'));
-    $('btn-help').title = t('help');
+    for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
+    for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
+    const names = {
+        'btn-help': 'help', 'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back',
+        'timeline-slider': 'timeline', 'timeline-clear': 'clearFilter', 'timeline-fold': 'foldTimeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
+        'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter', 'sheet-visited': 'visited',
+        'help-close': 'close', 'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
+    };
+    for (const [id, name] of Object.entries(names)) {
+        $(id).setAttribute('aria-label', t(name));
+        if (id !== 'search-bar') $(id).title = t(name);
+    }
+    $('search-bar').placeholder = t('search');
+    $('sheet-intro').textContent = t('hereLies');
     $('load-error').textContent = t('loadError');
-    $('sheet-directions').textContent = t('directions');
-    $('btn-saved').setAttribute('aria-label', t('saved'));
-    $('btn-timeline').setAttribute('aria-label', t('timeline'));
-    $('btn-timeline').title = t('timeline');
-    $('timeline-slider').setAttribute('aria-label', t('timeline'));
-    $('timeline-clear').setAttribute('aria-label', t('clearTimeline'));
-    $('timeline-tag-clear').setAttribute('aria-label', t('clearTimeline'));
-    $('timeline-fold').setAttribute('aria-label', t('foldTimeline'));
-    $('timeline-previous').setAttribute('aria-label', t('previousEra'));
-    $('timeline-next').setAttribute('aria-label', t('nextEra'));
-    $('no-starred-title').textContent = t('noStarred');
-    $('no-starred-text').textContent = t('noStarredHelp');
-    $('no-starred-show-all').textContent = t('showAll');
-    $('columbarium-help').textContent = t('columbariumHelp');
-    $('columbarium-show-all').textContent = t('showEveryone');
+    $('filter-nearby-name').textContent = t('nearby');
+    $('filter-nearby-toggle').title = t('nearby');
     $('help-version').textContent = `${t('version').replace('{date}', formatDate(VERSION.date, lang))} · ${VERSION.code}`;
     $('update-text').textContent = t('updateText');
     $('update-now').textContent = t('updateNow');
-    $('update-later').setAttribute('aria-label', t('close'));
-    updateStarTip();
-    $('star-tip-close').textContent = t('starTipClose');
-    $('route-preview-start').textContent = t('startItinerary');
-    $('route-preview-walk').textContent = t('walkStart');
-    $('route-preview-add').textContent = t('addStops');
-    $('route-preview-clear').textContent = t('clearOwn');
-    $('route-preview-make-own').textContent = t('makeOwn');
-    $('stop-visited-btn').textContent = t('visitedBtn');
-    $('stop-skip-btn').textContent = t('skipBtn');
-    for (const { grave, card } of items) {
-        card.querySelector('.grave-name').textContent = nameOf(grave);
-        card.querySelector('.dates').textContent = yearsOf(grave);
-        card.querySelector('.place').textContent = placeOf(grave);
-        card.querySelector('.occupations').textContent = allOccupations(bestKnownFor(grave), occupationsOf(grave), grave.gender) || '...';
+    for (const { grave, row } of items) {
+        row.querySelector('.person-name').textContent = nameOf(grave);
+        row.querySelector('.dates').textContent = yearsOf(grave);
+        updateRowStatus(row);
     }
-    updateViewToggle();
-    updateWalksButton();
     renderWalks();
-    updateStopCard();
-    updateVisibleGraves();
-    renderPreview();
-    if ($('bottom-sheet').classList.contains('open')) showGrave(openGrave);
+    if (isPlanning) renderPlan();
+    onWalkChange();
+    if (isOpen('bottom-sheet')) showGrave(openGrave);
 }
 
 // --- Help ---
@@ -1104,9 +1229,9 @@ function setMapStyle(chosen) {
 
 let startUpdate = null; // when there is a new version
 
-// Updating reloads the page, which would lose the itinerary.
+// Updating reloads the page: not in the middle of a walk.
 function updateUpdateNotice() {
-    $('update').hidden = !startUpdate || Boolean(itinerary);
+    $('update').hidden = !startUpdate || itinerary !== null;
 }
 
 // --- Data ---
@@ -1122,6 +1247,7 @@ async function loadGraves() {
         (await fetchJSON('graves.json')).forEach(addGrave);
         setUpTimeline();
         updateLanguage();
+        setSaved([], false); // counts the starred graves
         keepPhotos();
     } catch (err) {
         console.error('Unable to load the graves:', err);
@@ -1149,19 +1275,26 @@ async function loadNetwork() {
 
 // --- Events ---
 
+for (const button of document.querySelectorAll('#tabs button')) button.onclick = () => showTab(button.dataset.tab);
+
 $('search-bar').oninput = () => {
-    closeStarTip(); // it would cover the first results
+    $('list-view').scrollTop = 0;
     updateVisibleGraves();
     showResults();
 };
-
-$('btn-timeline').onclick = () => {
-    if (items.length > 0) openTimeline(!isTimelineOpen);
+$('search-clear').onclick = () => {
+    $('search-bar').value = '';
+    updateVisibleGraves();
+    $('search-bar').focus();
 };
-$('timeline-tag-open').onclick = () => openTimeline(true);
+$('no-results-clear').onclick = clearFilters;
+
+$('filter-period-open').onclick = () => { if (items.length > 0) openTimeline(true); };
+$('filter-period-clear').onclick = clearTimeline;
+$('filter-nearby-toggle').onclick = () => showNearby(!onlyNearby);
+$('filter-nearby-clear').onclick = () => showNearby(false);
 $('timeline-fold').onclick = () => openTimeline(false);
 $('timeline-clear').onclick = clearTimeline;
-$('timeline-tag-clear').onclick = clearTimeline;
 $('timeline-previous').onclick = () => selectEra(-1);
 $('timeline-next').onclick = () => selectEra(1);
 $('timeline-era').onclick = () => selectEra(0);
@@ -1176,24 +1309,6 @@ $('timeline-slider').oninput = () => {
     });
 };
 
-$('btn-nearby').onclick = () => {
-    onlyNearby = !onlyNearby;
-    $('btn-nearby').classList.toggle('active', onlyNearby);
-    if (onlyNearby && !userPosition) {
-        startTracking(); // the filter applies once the position is known
-        return;
-    }
-    if (onlyNearby) map.setView(userPosition, 18);
-    updateVisibleGraves();
-};
-
-$('btn-saved').onclick = () => {
-    closeStarTip();
-    setOnlySaved(!onlySaved);
-};
-$('no-starred-show-all').onclick = () => setOnlySaved(false);
-$('star-tip-close').onclick = closeStarTip;
-
 $('wiki-img').onload = () => { $('wiki-img').style.display = 'block'; };
 
 $('update-now').onclick = () => startUpdate();
@@ -1202,24 +1317,22 @@ $('update-later').onclick = () => {
     updateUpdateNotice();
 };
 
+$('message-yes').onclick = () => answer(true);
+$('message-no').onclick = () => answer(false);
+$('message').oncancel = e => { // with the Escape key, or Android's back button
+    e.preventDefault();
+    answer(false);
+};
+
 $('btn-help').onclick = openHelp;
+$('walks-help').onclick = openHelp;
 for (const button of document.querySelectorAll('#help [data-style]')) button.onclick = () => setMapStyle(button.dataset.style);
 $('help-close').onclick = () => $('help').close();
 $('help-start').onclick = () => $('help').close();
-$('walks-close').onclick = () => $('walks').close();
-$('walks-explore').onclick = () => $('walks').close();
-$('walks-help').onclick = () => {
-    $('walks').close();
-    openHelp();
-};
-$('walks').onclick = e => {
-    if (e.target === $('walks')) $('walks').close(); // outside of its content
-};
-$('walks').onclose = () => localStorage.setItem(WELCOME_SEEN, 'true');
 $('help').onclick = e => {
     if (e.target === $('help')) $('help').close(); // outside of its content
 };
-for (const button of document.querySelectorAll('dialog [data-lang]')) {
+for (const button of document.querySelectorAll('[data-lang]')) {
     button.onclick = () => {
         lang = button.dataset.lang;
         localStorage.setItem(LANGUAGE, lang);
@@ -1227,45 +1340,41 @@ for (const button of document.querySelectorAll('dialog [data-lang]')) {
     };
 }
 
-$('view-toggle').onclick = () => {
-    closeSheets();
-    setMapView(!isMapView);
+$('btn-locate').onclick = () => {
+    if (userPosition && isTracking) map.setView(userPosition, Math.max(map.getZoom(), 17));
+    else if (isTracking) stopTracking();
+    else startTracking();
 };
 
-$('btn-locate').onclick = () => (isTracking ? stopTracking() : startTracking());
+$('own-empty-walks').onclick = () => showTab('walks');
+$('own-empty-map').onclick = () => showTab('map');
 
-$('btn-walks').onclick = () => {
-    closeStarTip();
-    if (preview) stopWalk();
-    else if (itinerary) stopItinerary();
-    else openWalks();
+$('plan-back').onclick = () => showTab('walks');
+$('plan-add').onclick = lookForStops;
+$('plan-add-all').onclick = () => setSaved(plannedLegs.map(leg => leg.id), true);
+$('plan-make-own').onclick = makeOwnWalk;
+$('plan-clear').onclick = clearOwnWalk;
+$('plan-start').onclick = startPlannedWalk;
+$('plan-restart').onclick = () => {
+    progress.clear();
+    startPlannedWalk();
 };
+$('plan-preview').onclick = () => startPreview(plannedLegs);
 
-$('route-preview-close').onclick = closePreview;
-$('route-preview-add').onclick = lookForStops;
-$('route-preview-add-all').onclick = addAllToOwnWalk;
-$('route-preview-make-own').onclick = makeOwnWalk;
-$('route-preview-clear').onclick = clearOwnWalk;
-$('route-preview-start').onclick = () => {
-    closePreview();
-    startItinerary(previewLegs);
-};
-$('route-preview-walk').onclick = () => {
-    closePreview();
-    startWalk(previewLegs);
-};
-
-$('stop-visited-btn').onclick = () => {
+$('walking-quit').onclick = quitWalking;
+$('walking-list').onclick = toggleStopList;
+$('stop-card').onclick = () => { if (!itinerary.finished) showGrave(graveOf(itinerary.currentStopId)); };
+$('stop-visited').onclick = () => {
     markVisited(itinerary.currentStopId);
     advanceItinerary();
 };
-$('stop-skip-btn').onclick = advanceItinerary;
+$('stop-skip').onclick = advanceItinerary;
 
 $('sheet-star').onclick = () => toggleSaved(openGrave.id);
 $('sheet-visited').onclick = () => toggleVisited(openGrave.id);
-$('sheet-directions').onclick = () => {
-    if (preview) stopWalk();
-    closePreview();
+$('sheet-see').onclick = seeOnMap;
+$('sheet-directions').onclick = async () => {
+    await dataLoaded;
     if (canRoute()) startRouteTo(openGrave);
 };
 $('sheet-place').onclick = () => openColumbarium({ everyone: true });
@@ -1281,10 +1390,18 @@ map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
+const panelSizes = new ResizeObserver(updateCoveredHeight);
+for (const id of ['plan', 'walking', 'tabs']) panelSizes.observe($(id));
+wideScreen.onchange = updateCoveredHeight;
+
+const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
+if (!localStorage.getItem(WELCOME_SEEN)) {
+    $('walks').classList.add('welcome');
+    tab = 'walks';
+}
 updateLanguage();
 setMapStyle(localStorage.getItem(MAP_STYLE));
-if (!localStorage.getItem(WELCOME_SEEN)) openWalks();
-const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
+dataLoaded.then(resumeWalk);
 loadMap();
 
 $('help-install-ios').hidden = !canInstallByHand();

@@ -12,6 +12,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 - Choose a ready-made walk, or star the graves you want to see and get a route through them. A ready-made walk can
   be the start of your own
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
+- Leave a walk at any time, and resume it later from the same stop
 - Get help, and switch language, behind the "?" button. The first visit starts with the choice of a walk
 - Install it on a phone, and use it without a connection
 - Plan and preview a visit from anywhere, starting at the main entrance
@@ -31,6 +32,7 @@ only share the location with secure sites (and `localhost`).
 | --- | --- |
 | `js/app.js` | User interface and state |
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
+| `js/progress.js` | The walk in progress, kept in the browser to be resumed |
 | `js/walk.js` | Imaginary walk, to preview an itinerary |
 | `js/walks.js` | Ready-made walks, and why to stop at each grave, edited by hand |
 | `js/cemetery.js` | Main entrance, columbarium, and whether the user is at the cemetery |

@@ -61,20 +61,20 @@ export class Background {
     }
 }
 
-export function graveIcon(isSaved, isVisited) {
+export function graveIcon({ isSaved, isVisited, isSelected }) {
     const size = isSaved ? 20 : 16;
     return L.divIcon({
         className: 'custom-marker-wrapper',
-        html: `<div class="marker-dot${isSaved ? ' starred' : ''}${isVisited ? ' visited' : ''}"></div>`,
+        html: `<div class="marker-dot${isSaved ? ' starred' : ''}${isVisited ? ' visited' : ''}${isSelected ? ' selected' : ''}"></div>`,
         iconSize: [size, size],
         iconAnchor: [size / 2, size / 2],
     });
 }
 
-export function columbariumIcon(isSaved) {
+export function columbariumIcon({ isSaved, isSelected }) {
     return L.divIcon({
         className: 'custom-marker-wrapper',
-        html: `<div class="columbarium-marker${isSaved ? ' starred' : ''}"><i></i><i></i><i></i><i></i></div>`,
+        html: `<div class="columbarium-marker${isSaved ? ' starred' : ''}${isSelected ? ' selected' : ''}"><i></i><i></i><i></i><i></i></div>`,
         iconSize: [22, 22],
         iconAnchor: [11, 11],
     });

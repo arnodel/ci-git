@@ -16,24 +16,31 @@
 </head>
 <body>
 
-<div id="app-wrapper">
+<!-- data-screen says what is shown: map, list, walks, own (an empty walk), plan or walking. See showScreen. -->
+<div id="app-wrapper" data-screen="map">
+    <div id="map"></div>
+
     <div id="top-bar">
-        <div class="panel-ui">
-            <input type="text" id="search-bar" placeholder="Rechercher..." autocomplete="off">
-            <button id="btn-timeline">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
-            </button>
+        <div id="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21"/></svg>
+            <input type="text" id="search-bar" autocomplete="off">
+            <button id="search-clear" hidden>✕</button>
         </div>
-        <button id="btn-nearby" class="icon-btn" aria-label="Autour de moi">
-            <svg viewBox="0 0 24 24" style="width:20px; height:20px;">
-                <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
-                <circle cx="12" cy="12" r="4" fill="currentColor"/>
-            </svg>
+        <button id="btn-help">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.5a4 4 0 1 1 6 3.4c-1.3.8-2 1.6-2 3.1"/><path d="M12 19.5v.01" stroke-width="3"/></svg>
         </button>
-        <button id="btn-saved" class="icon-btn" aria-label="Favoris">★</button>
-        <button id="btn-help" class="icon-btn">
-            <svg viewBox="0 0 24 24" style="width:22px; height:22px;" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.5a4 4 0 1 1 6 3.4c-1.3.8-2 1.6-2 3.1"/><path d="M12 19.5v.01" stroke-width="3"/></svg>
-        </button>
+    </div>
+
+    <!-- The filters all look the same, and say when they are hiding some of the graves -->
+    <div id="filters">
+        <div id="filter-period" class="filter">
+            <button id="filter-period-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg> <span id="filter-period-name"></span></button>
+            <button id="filter-period-clear" class="filter-clear">✕</button>
+        </div>
+        <div id="filter-nearby" class="filter">
+            <button id="filter-nearby-toggle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg> <span id="filter-nearby-name"></span></button>
+            <button id="filter-nearby-clear" class="filter-clear">✕</button>
+        </div>
     </div>
 
     <div id="timeline" hidden>
@@ -51,29 +58,40 @@
         <div id="timeline-axis" aria-hidden="true"></div>
         <button id="timeline-fold"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M6 6l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div id="timeline-tag" hidden>
-        <button id="timeline-tag-open">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
-            <span id="timeline-tag-name"></span>
-        </button>
-        <button id="timeline-tag-clear">✕</button>
+
+    <div id="list-view" class="page"></div>
+
+    <!-- Where a first visit starts, with a word of welcome -->
+    <div id="walks" class="page">
+        <div class="lang-switch welcome-only">
+            <button data-lang="fr" lang="fr">Français</button>
+            <button data-lang="en" lang="en">English</button>
+        </div>
+        <h1 class="welcome-only app-name">Ci-gît</h1>
+        <p class="welcome-only" data-text="welcome"></p>
+        <h2 data-text="walksTitle"></h2>
+        <div id="walks-list"></div>
+        <p data-text="ownWalkHelp"></p>
+        <button id="walks-help" class="link" data-text="howItWorks"></button>
     </div>
 
-    <div id="list-view"></div>
-    <div id="map"></div>
     <div id="load-error" role="alert" hidden></div>
 
-    <div id="no-starred" hidden>
-        <strong id="no-starred-title"></strong>
-        <p id="no-starred-text"></p>
-        <button id="no-starred-show-all"></button>
+    <div id="no-results" class="notice" hidden>
+        <strong data-text="noResults"></strong>
+        <button id="no-results-clear" class="btn main" data-text="showAll"></button>
     </div>
 
-    <div id="star-tip" role="status" hidden>
-        <strong id="star-tip-title"></strong>
-        <p id="star-tip-text"></p>
-        <button id="star-tip-close"></button>
+    <div id="own-empty" class="notice">
+        <strong data-text="ownEmpty"></strong>
+        <p data-text="ownEmptyHelp"></p>
+        <button id="own-empty-walks" class="btn main" data-text="ownEmptyWalks"></button>
+        <button id="own-empty-map" class="btn" data-text="ownEmptyMap"></button>
     </div>
+
+    <button id="btn-locate">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+    </button>
 
     <div id="update" role="status" hidden>
         <span id="update-text"></span>
@@ -81,107 +99,106 @@
         <button id="update-later">✕</button>
     </div>
 
-    <div id="bottom-bar">
-        <button id="view-toggle"></button>
-        <button id="btn-walks"></button>
-    </div>
-
-    <button id="btn-locate" aria-label="Locate me">
-        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
-    </button>
-
-    <div id="current-stop-card">
-        <div class="stop-info">
-            <span class="stop-label" id="stop-label"></span>
-            <strong id="stop-name"></strong>
-            <span id="stop-reason"></span>
-            <span class="stop-dist" id="stop-dist"></span>
-        </div>
-        <div id="stop-actions" class="stop-actions">
-            <button id="stop-visited-btn"></button>
-            <button id="stop-skip-btn"></button>
-        </div>
-    </div>
-
-    <div id="route-preview">
-        <div class="route-preview-header">
+    <!-- A walk before starting it: ready-made, or the user's own -->
+    <div id="plan" class="panel">
+        <div class="panel-header">
+            <button id="plan-back" class="round">‹</button>
             <div>
-                <h3 id="route-preview-title">Balade</h3>
-                <span id="route-preview-from"></span>
+                <h2 id="plan-title"></h2>
+                <p id="plan-summary"></p>
             </div>
-            <button id="route-preview-close">✕</button>
         </div>
-        <div id="route-preview-list" class="route-preview-list"></div>
-        <div class="route-preview-changes">
+        <div id="plan-list" class="panel-content"></div>
+        <div class="panel-changes">
             <!-- For a ready-made walk -->
-            <button id="route-preview-add-all"></button>
-            <button id="route-preview-make-own"></button>
+            <button id="plan-add-all" class="link"></button>
+            <button id="plan-make-own" class="link" data-text="makeOwn"></button>
             <!-- For the user's own walk -->
-            <button id="route-preview-add"></button>
-            <button id="route-preview-clear"></button>
+            <button id="plan-add" class="link" data-text="addStops"></button>
+            <button id="plan-clear" class="link" data-text="clearOwn"></button>
         </div>
-        <div class="route-preview-footer">
-            <button id="route-preview-walk"></button>
-            <button id="route-preview-start"></button>
+        <div class="panel-footer">
+            <button id="plan-preview" class="btn" data-text="walkStart"></button>
+            <button id="plan-restart" class="btn" data-text="restart"></button>
+            <button id="plan-start" class="btn main"></button>
         </div>
     </div>
 
-    <div id="columbarium" class="sheet">
-        <div class="sheet-header">
-            <div class="sheet-title-group">
-                <h3 id="columbarium-title"></h3>
-                <p id="columbarium-help"></p>
+    <!-- During a walk, there is nothing else on the map -->
+    <div id="walking" class="panel">
+        <div class="walking-header">
+            <span id="stop-label"></span>
+            <button id="walking-quit" class="link" data-text="quit"></button>
+        </div>
+        <button id="stop-card">
+            <span id="stop-name"></span>
+            <span id="stop-reason"></span>
+            <span id="stop-distance"></span>
+        </button>
+        <div id="walking-stops" class="panel-content" hidden></div>
+        <div class="panel-footer">
+            <button id="walking-list" class="btn"></button>
+            <button id="stop-skip" class="btn" data-text="skip"></button>
+            <button id="stop-visited" class="btn main" data-text="visitedBtn"></button>
+        </div>
+    </div>
+
+    <div id="columbarium" class="panel sheet">
+        <div class="panel-header">
+            <div>
+                <h2 id="columbarium-title"></h2>
+                <p data-text="columbariumHelp"></p>
             </div>
-            <button id="close-columbarium" class="close-sheet">✕</button>
+            <button id="close-columbarium" class="round">✕</button>
         </div>
-        <div id="columbarium-content" class="sheet-content">
+        <div id="columbarium-content" class="panel-content">
             <div id="columbarium-list"></div>
-            <button id="columbarium-show-all"></button>
+            <button id="columbarium-show-all" class="btn main" data-text="showEveryone"></button>
         </div>
     </div>
 
-    <div id="bottom-sheet" class="sheet">
-        <div class="sheet-header">
-            <div class="sheet-title-group">
+    <div id="bottom-sheet" class="panel sheet">
+        <div class="panel-header">
+            <div>
                 <span id="sheet-intro"></span>
-                <h3><span id="sheet-name">Name</span> <button id="sheet-visited" class="star-btn visited-btn">✓</button></h3>
+                <h2><span id="sheet-name"></span> <button id="sheet-visited">✓</button></h2>
                 <p id="sheet-dates"><span id="sheet-years"></span> <span id="sheet-age"></span></p>
                 <p id="sheet-also"></p>
-                <button id="sheet-place"></button>
+                <button id="sheet-place" class="link"></button>
                 <div class="sheet-actions">
-                    <button id="sheet-star"></button>
-                    <button id="sheet-directions"></button>
+                    <button id="sheet-star" class="btn"></button>
+                    <button id="sheet-directions" class="btn" data-text="directions"></button>
+                    <button id="sheet-see" class="btn" data-text="seeOnMap"></button>
                 </div>
             </div>
-            <button id="close-sheet" class="close-sheet">✕</button>
+            <button id="close-sheet" class="round">✕</button>
         </div>
-        <div class="sheet-content">
+        <div class="panel-content">
             <img id="wiki-img" crossorigin="anonymous" alt="">
             <p id="wiki-bio"></p>
             <a id="wiki-link" target="_blank" rel="noopener">Wikipedia (CC BY-SA)</a>
         </div>
     </div>
+
+    <nav id="tabs">
+        <button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 20l-5-3V4l5 3 6-3 5 3v13l-5-3-6 3zM9 7v13M15 4v13"/></svg><span data-text="map"></span></button>
+        <button data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01"/></svg><span data-text="list"></span></button>
+        <button data-tab="walks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg><span data-text="walks"></span></button>
+        <button data-tab="own"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.7 5.5 6 .9-4.3 4.2 1 6L12 17.3 6.6 20.100l1-6L3.3 9.900l6-.9z"/></svg><span data-text="ownWalk"></span><b id="own-count" hidden></b></button>
+    </nav>
+
+    <div id="toast" role="status" hidden>
+        <span id="toast-text"></span>
+        <button id="toast-action"></button>
+    </div>
 </div>
 
-<!-- Opens by itself on the first visit, with a word of welcome -->
-<dialog id="walks" class="panel-dialog" aria-labelledby="walks-title">
-    <div class="help-header">
-        <div class="lang-switch welcome-only">
-            <button data-lang="fr" lang="fr">Français</button>
-            <button data-lang="en" lang="en">English</button>
-        </div>
-        <h2 id="walks-title" data-text="walksTitle"></h2>
-        <button id="walks-close" class="close-sheet">✕</button>
-    </div>
-    <div class="help-content">
-        <h2 class="welcome-only app-name" tabindex="-1" autofocus>Ci-gît</h2>
-        <p class="welcome-only" data-text="welcome"></p>
-        <div id="walks-list"></div>
-        <p id="own-walk-help" data-text="ownWalkHelp"></p>
-    </div>
-    <div class="help-footer welcome-only">
-        <button id="walks-explore" class="wide-button" data-text="explore"></button>
-        <button id="walks-help" data-text="howItWorks"></button>
+<!-- Questions and messages -->
+<dialog id="message" class="panel-dialog" aria-labelledby="message-text">
+    <p id="message-text"></p>
+    <div class="panel-footer">
+        <button id="message-no" class="btn" data-text="cancel"></button>
+        <button id="message-yes" class="btn main"></button>
     </div>
 </dialog>
 
@@ -191,7 +208,7 @@
             <button data-lang="fr" lang="fr">Français</button>
             <button data-lang="en" lang="en">English</button>
         </div>
-        <button id="help-close" class="close-sheet">✕</button>
+        <button id="help-close" class="round">✕</button>
     </div>
     <div class="help-content">
         <h2 id="help-title" class="app-name" tabindex="-1" autofocus>Ci-gît</h2>
@@ -215,7 +232,7 @@
                 <p data-text="offline"></p>
                 <p id="help-install-ios" data-text="installIOS" hidden></p>
                 <p id="help-offline-ready" data-text="offlineReady" hidden></p>
-                <button id="help-install-button" data-text="install" hidden></button>
+                <button id="help-install-button" class="btn main" data-text="install" hidden></button>
             </div>
         </section>
         <h3 class="help-styles-title" data-text="mapStyle"></h3>
@@ -241,7 +258,7 @@
         </details>
         <p id="help-version"></p>
     </div>
-    <div class="help-footer"><button id="help-start" class="wide-button" data-text="close"></button></div>
+    <div class="panel-footer"><button id="help-start" class="btn main" data-text="close"></button></div>
 </dialog>
 </body>
 </html>
