@@ -51,12 +51,14 @@
                 <strong id="timeline-years"></strong> <span id="timeline-count"></span>
             </div>
             <button id="timeline-next">›</button>
-            <button id="timeline-clear">✕</button>
         </div>
         <svg id="timeline-curve" preserveAspectRatio="none" aria-hidden="true"></svg>
         <input type="range" id="timeline-slider">
         <div id="timeline-axis" aria-hidden="true"></div>
-        <button id="timeline-fold"><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M6 6l6-4 6 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="timeline-actions">
+            <button id="timeline-clear" class="btn" data-text="allPeriods"></button>
+            <button id="timeline-done" class="btn main" data-text="done"></button>
+        </div>
     </div>
 
     <div id="list-view" class="page"></div>
@@ -101,21 +103,21 @@
 
     <!-- A walk before starting it: ready-made, or the user's own -->
     <div id="plan" class="panel">
-        <div class="panel-header">
-            <button id="plan-back" class="round">‹</button>
-            <div>
-                <h2 id="plan-title"></h2>
-                <p id="plan-summary"></p>
+        <div id="plan-top">
+            <button id="plan-fold" aria-controls="plan-list"></button>
+            <div class="panel-header">
+                <button id="plan-back" class="round">‹</button>
+                <div>
+                    <h2 id="plan-title"></h2>
+                    <p id="plan-summary"></p>
+                </div>
+                <button id="plan-clear" class="btn" data-text="clearOwn"></button>
             </div>
         </div>
         <div id="plan-list" class="panel-content"></div>
-        <div class="panel-changes">
-            <!-- For a ready-made walk -->
+        <div id="plan-changes" class="panel-changes">
             <button id="plan-add-all" class="link"></button>
             <button id="plan-make-own" class="link" data-text="makeOwn"></button>
-            <!-- For the user's own walk -->
-            <button id="plan-add" class="link" data-text="addStops"></button>
-            <button id="plan-clear" class="link" data-text="clearOwn"></button>
         </div>
         <div class="panel-footer">
             <button id="plan-preview" class="btn" data-text="walkStart"></button>

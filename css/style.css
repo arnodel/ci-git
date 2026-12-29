@@ -36,6 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
     font-size: 15px; font-weight: 600; white-space: nowrap;
 }
 .btn.main { background: var(--ink); color: white; }
+.btn:disabled { opacity: 0.4; cursor: default; }
 .link { border: none; padding: 7px 0; background: none; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: #c9bda5; text-underline-offset: 3px; }
 .link:disabled { color: var(--faint); text-decoration: none; cursor: default; }
 .round { flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%; padding: 0; background: var(--soft); color: var(--ink); line-height: 1; }
@@ -89,7 +90,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 /* Timeline, below the search bar: who was around in a given year */
 #timeline {
     position: absolute; top: 71px; left: var(--column); z-index: 1000;
-    width: var(--column-width); padding: 8px 12px 4px; border-radius: 16px;
+    width: var(--column-width); padding: 8px 12px 12px; border-radius: 16px;
     background: var(--paper); box-shadow: var(--shadow);
 }
 #timeline[hidden] { display: none; }
@@ -99,7 +100,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
     background: var(--soft); color: #555; font-size: 20px; line-height: 1; cursor: pointer;
 }
 .timeline-header > button:disabled { opacity: 0.35; }
-.timeline-header #timeline-clear { font-size: 13px; margin-left: 6px; }
 .timeline-title { flex-grow: 1; min-width: 0; text-align: center; font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Goes from a year to the whole era. The text stays in the same place either way. */
 #timeline-era {
@@ -132,8 +132,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 /* No year in particular: the thumb is only there to be dragged */
 .whole-era #timeline-slider::-webkit-slider-thumb { background: white; border-color: var(--purple); }
 .whole-era #timeline-slider::-moz-range-thumb { background: white; border-color: var(--purple); }
-#timeline-fold { display: block; width: 100%; height: 17px; padding: 0; border: none; background: none; color: #999; cursor: pointer; }
-#timeline-fold svg { width: 24px; height: 8px; }
+.timeline-actions { display: flex; gap: 8px; margin-top: 10px; }
+.timeline-actions .btn { flex: 1 1 auto; padding: 10px 12px; }
 
 /* --- The button on the map. It stays above the panels, as the credits do. --- */
 .leaflet-bottom { bottom: var(--covered, 58px) !important; }
@@ -149,7 +149,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 /* --- Full pages: the list and the walks. On a wide screen, a column next to the map. --- */
 .page { position: absolute; top: 0; bottom: var(--tabs); left: 0; z-index: 500; width: 100%; overflow-y: auto; background: var(--paper); }
 #list-view { display: flex; flex-direction: column; padding: 118px 18px 20px; }
-.timeline-open #list-view { padding-top: 215px; }
+.timeline-open #list-view { padding-top: 250px; }
 #walks { padding: 20px 18px 24px; font-size: 15px; line-height: 1.45; }
 #walks h2 { margin: 6px 60px 14px 0; font-size: 24px; }
 #walks.welcome h2 { margin: 18px 0 10px; font-size: 19px; }
@@ -200,13 +200,22 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .panel-header h2 { margin: 0; font-size: 22px; line-height: 1.2; }
 .panel-header p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; }
 .panel-content { flex-grow: 1; min-height: 0; padding: 4px 20px; overflow-y: auto; overscroll-behavior: contain; }
-.panel-changes { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding: 3px 20px 0; }
+.panel-changes { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding: 0 20px; }
+.panel-changes .link { padding: 12px 0; }
 .panel-footer { display: flex; gap: 8px; padding: 6px 20px 12px; }
+.panel-changes[hidden] + .panel-footer { border-top: 1px solid var(--line); padding-top: 10px; }
 .panel-footer .btn { flex-grow: 1; }
 .panel-footer .btn.main { flex-grow: 3; }
 
 #plan { max-height: max(50vh, 340px); max-height: max(50dvh, 340px); }
-#plan .panel-header { padding-bottom: 10px; }
+#plan .panel-header { padding: 0 20px 10px; }
+#plan-top { flex-shrink: 0; touch-action: none; }
+#plan-fold { display: block; width: 100%; height: 22px; border: none; padding: 0; background: none; }
+#plan-fold::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5c9b1; }
+#plan-clear { flex-shrink: 0; padding: 12px 14px; font-size: 14px; }
+.person.removed .person-info { opacity: 0.5; }
+.person.removed .person-name { text-decoration: line-through; }
+@media (max-width: 799px) { #plan.folded :is(#plan-list, #plan-changes, #plan-clear) { display: none; } }
 
 #walking { max-height: 62vh; max-height: 62dvh; }
 .walking-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 0; }
@@ -248,10 +257,10 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .notice strong { color: var(--ink); font-family: var(--serif); font-size: 20px; }
 .notice p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; }
 .notice .btn { white-space: normal; }
-.timeline-open #no-results { top: 225px; }
+.timeline-open #no-results { top: 250px; }
 
 #toast {
-    position: absolute; top: 70px; left: 50%; z-index: 2900; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 20px); min-height: 44px;
+    position: absolute; bottom: calc(var(--below-toast, 58px) + 14px); left: 50%; z-index: 2900; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 20px); min-height: 44px;
     transform: translateX(-50%); border-radius: 22px; padding: 0 18px; background: var(--ink); color: white; font-size: 14px; white-space: nowrap; box-shadow: var(--shadow);
 }
 #toast button { border: none; padding: 12px 0 12px 14px; background: none; color: var(--gold); font-weight: 700; }
@@ -356,7 +365,10 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
     .page { border-right: 1px solid var(--line); }
     .panel { border-radius: 0 20px 0 0; }
     .sheet { max-height: 60dvh; }
+    #toast { left: calc(50% + 205px); bottom: 84px; }
     #plan { max-height: calc(100dvh - 100px); }
+    #plan-top { padding-top: 16px; }
+    #plan-fold { display: none; }
     [data-screen="walking"] #walking { border-radius: 0 20px 0 0; }
     #app-wrapper[data-screen] #btn-locate { display: flex; }
     #app-wrapper[data-screen] .leaflet-control-zoom { display: block; }

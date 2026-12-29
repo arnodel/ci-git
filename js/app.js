@@ -23,6 +23,7 @@ const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when
 const DOT_MARGIN = 20; // pixels: closer to the side of the screen, a dot is easily missed
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
 
+const MIN_SWIPE = 25; // pixels
 const INITIAL_YEAR = 1900; // the timeline opens on its era
 
 // localStorage keys
@@ -78,6 +79,8 @@ const OWN_WALK = 'own'; // its id among the ready-made walks
 let isPlanning = false; // a walk is shown before starting it
 let plannedWalk = null; // the ready-made walk it comes from, or null for the user's own
 let plannedLegs = [];
+const removedStops = new Map(); // from the user's own walk since it was opened: id -> place in the list
+let isPlanFolded = false; // to see more of the map
 let itinerary = null; // when walking
 let walkingStops = []; // ids of all its stops, in order, with those already done
 let isSingleGrave = false; // only showing the way to a grave, which is not a walk
@@ -119,6 +122,7 @@ function showScreen() {
 }
 
 function showTab(name, { keepSheet = false } = {}) {
+    hideToast();
     if (!keepSheet) closeSheets();
     if (tab === 'walks') endWelcome();
     const isSame = tab === name && !isPlanning;
@@ -145,11 +149,15 @@ function updateCoveredHeight() {
     const { plan, walking, tabs } = Object.fromEntries(['plan', 'walking', 'tabs'].map(id => [id, $(id).offsetHeight]));
     const covered = wideScreen.matches ? 0 : { plan: plan + tabs, walking }[currentScreen()] ?? tabs;
     $('app-wrapper').style.setProperty('--covered', `${covered}px`);
+    // The short messages stay above everything, as they come from buttons in the panels too
+    const sheet = Math.max(0, ...['bottom-sheet', 'columbarium'].filter(isOpen).map(id => $(id).offsetHeight + tabs));
+    $('app-wrapper').style.setProperty('--below-toast', `${wideScreen.matches ? 0 : Math.max(covered, sheet)}px`);
 }
 
 // The cemetery can only be moved up when a panel would hide the south of it.
 function updateRoomForPanels() {
     leaveRoomForPanel(map, isPlanning || itinerary !== null || isOpen('bottom-sheet') || isOpen('columbarium'));
+    updateCoveredHeight();
 }
 
 // What the panels leave of the map, in pixels from each side, with room for a label above a dot
@@ -360,10 +368,12 @@ function savedGraves() {
 
 function toggleSaved(id) {
     const isAdded = !saved.has(id);
+    const isOwnPlan = isPlanning && !plannedWalk;
+    if (isAdded) removedStops.delete(id);
+    else if (isOwnPlan) removedStops.set(id, planRows().indexOf(id));
     setSaved([id], isAdded);
-    if (isPlanning && !plannedWalk) {
+    if (isOwnPlan) {
         planRoute(savedGraves());
-        if (!isAdded) showToast(t('removed'), t('undo'), () => { if (!saved.has(id)) toggleSaved(id); });
     } else if (isAdded && !isPlanning && !itinerary) {
         if (tab === 'own') openOwnWalk();
         else showToast(t('added'), t('see'), () => showTab('own'));
@@ -536,7 +546,7 @@ function updateMarkers() {
     const isPinned = spot => spot === selectedSpot || isStop(spot) || spot.items.some(({ grave }) => saved.has(grave.id));
     const view = map.getBounds();
     const { x: width, y: height } = map.getSize();
-    const selected = selectForMap(spots.filter(spot => spot === selectedSpot || isStop(spot) || spot.items.some(item => item.matches)), {
+    const selected = selectForMap(spots.filter(spot => spot === selectedSpot || isStop(spot) || (!isPlanning && spot.items.some(item => item.matches))), {
         limit: Math.round(width * height / SCREEN_AREA_PER_DOT),
         isPinned,
         isInView: ({ position }) => view.contains(position),
@@ -545,7 +555,7 @@ function updateMarkers() {
     for (const spot of spots) {
         if (selected.has(spot)) {
             spot.marker.addTo(map);
-            // During a walk only its stops stand out, to keep the route visible.
+            // Before a walk only its stops are shown. During it they stand out, to keep the route visible.
             spot.marker.setOpacity(stops && !isStop(spot) && spot !== selectedSpot ? 0.5 : 1);
         } else {
             setLabel(spot, null);
@@ -801,6 +811,8 @@ const stopsOf = walk => (walk ? walk.stops.filter(id => itemsById.has(id)).map(g
 function planWalk(walk) {
     if (!canRoute()) return;
     plannedWalk = walk;
+    removedStops.clear();
+    foldPlan(false);
     $('plan-list').scrollTop = 0;
     planRoute(stopsOf(walk));
 }
@@ -808,10 +820,29 @@ function planWalk(walk) {
 // The app picks the order of the stops.
 function planRoute(graves) {
     plannedLegs = routeTo(graves);
-    isPlanning = plannedLegs.length > 0;
+    isPlanning = plannedLegs.length + removedStops.size > 0;
     if (isPlanning) renderPlan();
     onWalkChange();
-    if (isPlanning) showOnMap(plannedLegs.flatMap(leg => leg.coords));
+    showPlanOnMap();
+}
+
+function showPlanOnMap() {
+    if (isPlanning && plannedLegs.length > 0) showOnMap(plannedLegs.flatMap(leg => leg.coords));
+}
+
+// Only on narrow screens, where the panel hides a good part of the map
+function foldPlan(isFolded) {
+    isPlanFolded = isFolded;
+    $('plan').classList.toggle('folded', isFolded);
+    $('plan-fold').setAttribute('aria-expanded', !isFolded);
+}
+
+// The ids in the list of the planned walk. Those just removed stay at the same place, to be able
+// to put them back.
+function planRows() {
+    const ids = plannedLegs.map(leg => leg.id).filter(id => !removedStops.has(id));
+    for (const [id, index] of [...removedStops].sort((a, b) => a[1] - b[1])) ids.splice(index, 0, id);
+    return ids;
 }
 
 // Without any starred grave, the tab explains how to make a walk.
@@ -826,27 +857,38 @@ function renderPlan() {
     const isOwn = plannedWalk === null;
     const areAllSaved = plannedLegs.every(leg => saved.has(leg.id));
     $('plan-back').hidden = isOwn;
-    $('plan-add').hidden = !isOwn;
-    $('plan-clear').hidden = !isOwn;
-    $('plan-add-all').hidden = isOwn;
+    const isEmpty = plannedLegs.length === 0; // everyone was just removed
+    $('plan-clear').hidden = !isOwn || isEmpty;
+    $('plan-changes').hidden = isOwn;
     $('plan-add-all').disabled = areAllSaved;
     $('plan-add-all').textContent = t(areAllSaved ? 'allAdded' : 'addAll');
-    $('plan-make-own').hidden = isOwn;
     $('plan-make-own').disabled = areAllSaved && savedGraves().length === plannedLegs.length;
 
     const done = doneInPlan().length;
     $('plan-preview').hidden = done > 0;
     $('plan-restart').hidden = done === 0;
+    $('plan-start').disabled = isEmpty;
+    $('plan-preview').disabled = isEmpty;
     $('plan-start').textContent = done > 0 ? `${t('resume')} · ${plannedLegs.length - done} ${t('remaining')}` : t('start');
 
     const total = plannedLegs.reduce((sum, leg) => sum + leg.dist, 0);
     $('plan-title').textContent = plannedWalk ? plannedWalk.name[lang] : t('ownWalk');
-    $('plan-summary').textContent = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${t(userPosition ? 'fromPosition' : 'fromEntrance')}`;
-    $('plan-list').replaceChildren(...plannedLegs.map((leg, index) => stopRow(graveOf(leg.id), index, formatDistance(leg.dist, lang))));
+    $('plan-summary').textContent = isEmpty ? t('ownEmpty') : `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${t(userPosition ? 'fromPosition' : 'fromEntrance')}`;
+    $('plan-list').replaceChildren(...planRows().map(id => {
+        if (removedStops.has(id)) return removedRow(graveOf(id));
+        const index = plannedLegs.findIndex(leg => leg.id === id);
+        return stopRow(graveOf(id), index, formatDistance(plannedLegs[index].dist, lang));
+    }));
 }
 
 function stopRow(grave, index, dist = '') {
     return personRow(grave, { index: index + 1, detail: reasonOf(grave), extra: joined(dist, nicheOf(grave)), onClick: () => showGrave(grave) });
+}
+
+function removedRow(grave) {
+    const row = personRow(grave, { detail: t('removed'), onClick: () => showGrave(grave) });
+    row.classList.add('removed');
+    return row;
 }
 
 // Replaces the user's own walk with a ready-made one, and shows it.
@@ -864,14 +906,6 @@ async function clearOwnWalk() {
     isPlanning = false;
     setSaved(savedGraves().map(grave => grave.id), false);
     onWalkChange();
-}
-
-// Goes back to the map, to choose other graves.
-function lookForStops() {
-    const coords = plannedLegs.flatMap(leg => leg.coords);
-    showTab('map');
-    showOnMap(coords);
-    showToast(t('addStopsHint'));
 }
 
 // --- Walking ---
@@ -1175,8 +1209,8 @@ function updateLanguage() {
     for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
     for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
     const names = {
-        'btn-help': 'help', 'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back',
-        'timeline-slider': 'timeline', 'timeline-clear': 'clearFilter', 'timeline-fold': 'foldTimeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
+        'btn-help': 'help', 'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops',
+        'timeline-slider': 'timeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
         'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter', 'sheet-visited': 'visited',
         'help-close': 'close', 'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
     };
@@ -1293,11 +1327,20 @@ $('filter-period-open').onclick = () => { if (items.length > 0) openTimeline(tru
 $('filter-period-clear').onclick = clearTimeline;
 $('filter-nearby-toggle').onclick = () => showNearby(!onlyNearby);
 $('filter-nearby-clear').onclick = () => showNearby(false);
-$('timeline-fold').onclick = () => openTimeline(false);
+$('timeline-done').onclick = () => openTimeline(false);
 $('timeline-clear').onclick = clearTimeline;
 $('timeline-previous').onclick = () => selectEra(-1);
 $('timeline-next').onclick = () => selectEra(1);
 $('timeline-era').onclick = () => selectEra(0);
+
+// A tap next to the timeline only closes it: it must not also open or star what is underneath.
+// The map can still be moved and zoomed meanwhile.
+$('app-wrapper').addEventListener('click', e => {
+    if (!isTimelineOpen || !e.target.closest('#map, #list-view') || e.target.closest('.leaflet-control')) return;
+    if (e.target.closest('#map') && map.dragging.moved()) return; // the end of a drag with the mouse
+    e.stopPropagation();
+    openTimeline(false);
+}, true);
 
 let isYearPending = false;
 $('timeline-slider').oninput = () => {
@@ -1350,10 +1393,31 @@ $('own-empty-walks').onclick = () => showTab('walks');
 $('own-empty-map').onclick = () => showTab('map');
 
 $('plan-back').onclick = () => showTab('walks');
-$('plan-add').onclick = lookForStops;
 $('plan-add-all').onclick = () => setSaved(plannedLegs.map(leg => leg.id), true);
 $('plan-make-own').onclick = makeOwnWalk;
 $('plan-clear').onclick = clearOwnWalk;
+
+// The top of the panel folds it, with a tap or a swipe.
+let swipeStart = 0;
+let isSwipe = false;
+function togglePlan(isFolded) {
+    if (wideScreen.matches || isFolded === isPlanFolded) return;
+    foldPlan(isFolded);
+    showPlanOnMap();
+}
+$('plan-top').onpointerdown = e => {
+    swipeStart = e.clientY;
+    isSwipe = false;
+};
+$('plan-top').onpointerup = e => {
+    isSwipe = Math.abs(e.clientY - swipeStart) > MIN_SWIPE;
+    if (isSwipe) togglePlan(e.clientY > swipeStart);
+};
+$('plan-top').onclick = e => {
+    if (!isSwipe && !e.target.closest('#plan-back, #plan-clear')) togglePlan(!isPlanFolded);
+    isSwipe = false;
+};
+
 $('plan-start').onclick = startPlannedWalk;
 $('plan-restart').onclick = () => {
     progress.clear();
@@ -1382,16 +1446,13 @@ $('close-sheet').onclick = closeSheet;
 $('close-columbarium').onclick = closeSheets;
 $('columbarium-show-all').onclick = () => openColumbarium({ everyone: true });
 
-map.on('click', () => {
-    closeSheets();
-    if (isTimelineOpen) openTimeline(false);
-});
+map.on('click', closeSheets);
 map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
 const panelSizes = new ResizeObserver(updateCoveredHeight);
-for (const id of ['plan', 'walking', 'tabs']) panelSizes.observe($(id));
+for (const id of ['plan', 'walking', 'tabs', 'bottom-sheet', 'columbarium']) panelSizes.observe($(id));
 wideScreen.onchange = updateCoveredHeight;
 
 const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
