@@ -53,6 +53,13 @@ export function formatDate(date, lang) {
     return new Date(date).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', options);
 }
 
+// Like "365 m" or "2,3 km"
+export function formatDistance(metres, lang) {
+    if (metres < 1000) return `${Math.round(metres)}\u00a0m`;
+    const options = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+    return `${(metres / 1000).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', options)}\u00a0km`;
+}
+
 // The years of birth and death: "1810–1849", or "v. 1079–1142" when the first one is approximate.
 export function formatYears({ born, born_circa: bornCirca, died }, circa, separator = '–') {
     return [born && bornCirca ? `${circa}\u00a0${born}` : born || '?', died || '?'].join(separator);

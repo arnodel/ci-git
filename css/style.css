@@ -92,7 +92,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #btn-nearby.active { color: #4a90e2; background: #f0f7ff; border: 1px solid #4a90e2; }
 
 /* Floating Buttons (Toggle & GPS) */
-/* The list/map button is centred, with the itinerary button on its left */
+/* The list/map button is centred, with the walks on its left */
 #bottom-bar {
     position: absolute; bottom: 30px; left: 12px; right: 12px; z-index: 1000; pointer-events: none;
     display: grid; grid-template-columns: 1fr auto 1fr; column-gap: 6px;
@@ -151,11 +151,11 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #sheet-directions { background: #eef6ff; color: #4a90e2; }
 #sheet-directions:hover { background: #dcecff; }
 
-#bottom-bar #btn-route-all { grid-column: 1; justify-self: start; padding: 0 12px; background: #4a90e2; display: none; align-items: center; }
+#bottom-bar #btn-walks { grid-column: 1; justify-self: start; padding: 0 14px; background: #4a90e2; }
 @media (max-width: 350px) {
-    #bottom-bar #btn-route-all { padding: 0 9px; font-size: 12px; }
+    #bottom-bar #btn-walks { padding: 0 9px; font-size: 12px; }
 }
-#bottom-bar #btn-route-all.cancel { background: #e74c3c; }
+#bottom-bar #btn-walks.cancel { background: #e74c3c; }
 
 /* Shown instead of the graves when only the starred ones are wanted and there are none */
 #no-starred {
@@ -167,9 +167,9 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #no-starred p { margin: 10px 0 18px; font-size: 14px; line-height: 1.5; color: #555; }
 #no-starred button { border: none; border-radius: 14px; padding: 12px 18px; font-size: 14px; font-weight: 600; cursor: pointer; background: #222; color: white; }
 
-/* Shown once, above the bottom sheet, with an arrow to the button for starred graves */
+/* Shown above the bottom sheet, with an arrow to the button for starred graves when it is about them */
 #star-tip {
-    position: absolute; top: 75px; left: 50%; transform: translateX(-50%); z-index: 2100;
+    position: absolute; top: 75px; left: 50%; transform: translateX(-50%); z-index: 2700;
     width: 95%; max-width: 500px; padding: 14px 16px; border-radius: 16px; text-align: right;
     background: #222; color: white; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
 }
@@ -177,6 +177,7 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     content: ''; position: absolute; top: -7px; right: 73px; width: 14px; height: 14px;
     background: inherit; transform: rotate(45deg);
 }
+#star-tip.about-walks::before { display: none; }
 #star-tip strong { display: block; text-align: left; font-size: 15px; color: #f5b041; }
 #star-tip p { margin: 6px 0 10px; text-align: left; font-size: 14px; line-height: 1.45; }
 #star-tip button { border: none; border-radius: 12px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; background: white; color: #222; }
@@ -202,6 +203,8 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #current-stop-card .stop-info { flex-grow: 1; overflow: hidden; }
 #current-stop-card .stop-label { display: block; font-size: 11px; color: #4a90e2; font-weight: 700; text-transform: uppercase; }
 #current-stop-card .stop-info strong { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stop-reason { display: block; margin: 1px 0; font-size: 12px; line-height: 1.35; color: #555; }
+#stop-reason:empty { display: none; }
 #current-stop-card .stop-dist { font-size: 12px; color: #888; }
 .stop-actions[hidden] { display: none !important; }
 .stop-actions { display: flex; gap: 6px; flex-shrink: 0; }
@@ -214,29 +217,38 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2500;
     border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
     transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    max-height: 75vh; display: flex; flex-direction: column;
+    max-height: max(50vh, 340px); max-height: max(50dvh, 340px); display: flex; flex-direction: column;
 }
 #route-preview.open { transform: translateY(0); }
-.route-preview-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
+.route-preview-header { padding: 14px 20px 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; }
 .route-preview-header h3 { margin: 0; font-size: 20px; }
 #route-preview-from { font-size: 13px; color: #888; }
 #route-preview-close { background: #f0f0f0; border: none; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; }
 .route-preview-list { padding: 5px 20px; overflow-y: auto; flex-grow: 1; }
-.preview-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f4f4f9; }
+.preview-row { cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f4f4f9; }
 .preview-index { width: 22px; height: 22px; border-radius: 50%; background: #f0f7ff; color: #4a90e2; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .preview-info { flex-grow: 1; }
 .preview-info strong { display: block; font-size: 14px; }
 .preview-info .dates { font-size: 13px; }
+.reason { margin: 2px 0; font-size: 13px; line-height: 1.35; color: #444; }
+.reason:empty { display: none; }
 .preview-info span { font-size: 12px; color: #888; }
 .preview-remove { background: #f4f4f9; border: none; border-radius: 8px; width: 26px; height: 26px; font-size: 12px; cursor: pointer; color: #555; flex-shrink: 0; }
-.route-preview-footer { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid #eee; }
+.route-preview-changes { display: flex; justify-content: space-between; gap: 20px; padding: 6px 20px 0; border-top: 1px solid #eee; }
+.route-preview-changes button { border: none; padding: 6px 0; line-height: 22px; background: none; font-size: 14px; font-weight: 600; cursor: pointer; }
+#route-preview-add, #route-preview-add-all, #route-preview-make-own { color: #9a6200; }
+#route-preview-clear, #route-preview .route-preview-changes button:disabled { color: #767676; cursor: default; }
+#route-preview-clear { cursor: pointer; }
+.route-preview-changes button[hidden], .preview-row button[hidden] { display: none; }
+#route-preview.own h3::before { content: '★ '; color: #f5b041; }
+.route-preview-footer { display: flex; gap: 10px; padding: 8px 20px 16px; }
 #route-preview-start { flex-grow: 1; background: #4a90e2; color: white; }
 #route-preview-walk { background: #f3e9f8; color: #8e44ad; }
 .route-preview-footer button { border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
 
 /* Bottom Sheet */
 .sheet {
-    position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2000;
+    position: absolute; bottom: 0; left: 0; width: 100%; background: white; z-index: 2600;
     border-radius: 20px 20px 0 0; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
     transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     max-height: 70vh; display: flex; flex-direction: column;
@@ -258,8 +270,8 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 #wiki-bio { font-size: 15px; line-height: 1.6; color: #333; margin: 0; }
 #wiki-link { display: none; margin-top: 10px; font-size: 12px; color: #4a90e2; }
 
-/* Everyone in the columbarium. The biography of one of them opens above it. */
-#columbarium { z-index: 1900; }
+/* Everyone in the columbarium, above the stops of a walk. The biography of one of them opens above it. */
+#columbarium { z-index: 2550; }
 #columbarium-help { margin: 0; font-size: 13px; line-height: 1.4; color: #666; }
 #columbarium-content { padding-top: 5px; }
 .columbarium-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f4f4f9; cursor: pointer; }
@@ -304,19 +316,19 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
     background: #fdecea; color: #a93226; font-size: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
 }
 
-/* Help, also shown on the first visit */
-#help {
+/* The help, and the choice of a walk, also shown on the first visit */
+.panel-dialog {
     width: calc(100% - 24px); max-width: 440px; max-height: calc(100dvh - 32px); padding: 0; border: none; border-radius: 20px;
     color: #333; box-shadow: 0 8px 40px rgba(0,0,0,0.35);
 }
-#help[open] { display: flex; flex-direction: column; }
-#help::backdrop { background: rgba(0,0,0,0.45); }
+.panel-dialog[open] { display: flex; flex-direction: column; }
+.panel-dialog::backdrop { background: rgba(0,0,0,0.45); }
 .help-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
 .lang-switch { display: flex; padding: 3px; border-radius: 17px; background: #f0f0f4; }
 .lang-switch button { border: none; border-radius: 14px; padding: 6px 13px; background: none; color: #666; font-size: 13px; font-weight: 600; cursor: pointer; }
 .lang-switch button[aria-pressed="true"] { background: white; color: #222; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
 .help-content { padding: 4px 20px 12px; overflow-y: auto; font-size: 14px; line-height: 1.45; }
-.help-content h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: normal; font-style: italic; color: #222; outline: none; }
+.app-name { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: normal; font-style: italic; color: #222; outline: none; }
 .help-content p { margin: 4px 0 0; }
 .help-content section { display: flex; gap: 14px; margin-top: 16px; }
 .help-content section > svg, .help-star { flex-shrink: 0; width: 26px; height: 26px; margin-top: 1px; color: #4a90e2; }
@@ -336,7 +348,21 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 .help-content a { color: #4a90e2; }
 .help-content #help-version { padding-top: 10px; border-top: 1px solid #eee; font-size: 12px; color: #767676; user-select: text; }
 .help-footer { padding: 12px 20px 16px; border-top: 1px solid #eee; }
-#help-start { width: 100%; border: none; border-radius: 14px; padding: 14px; background: #222; color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+.wide-button { width: 100%; border: none; border-radius: 14px; padding: 14px; background: #222; color: white; font-size: 15px; font-weight: 600; cursor: pointer; }
+#walks-help { display: block; margin: 12px auto 0; border: none; background: none; color: #4a90e2; font-size: 14px; font-weight: 600; cursor: pointer; }
+#walks-title { margin: 0; font-size: 18px; color: #222; }
+#walks:not(.welcome) .welcome-only, #walks.welcome #walks-title { display: none; }
+#walks-list { display: grid; gap: 8px; margin: 12px 0; }
+.walk-card {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 11px 14px;
+    border: 1px solid #dcd3bd; border-radius: 12px; background: #fbf7ec; color: #333; font: inherit; text-align: left; cursor: pointer;
+}
+.walk-card:hover { background: #f5eed9; }
+.walk-card.waiting { opacity: 0.5; }
+.walk-card.own { border-color: #f5b041; background: #fffcf5; }
+.walk-name { font-size: 16px; font-weight: 600; color: #222; }
+.walk-size { font-size: 12px; color: #6b6353; white-space: nowrap; }
+.walk-about { width: 100%; font-size: 13px; color: #555; }
 .help-icons { margin: 8px 0 0; padding: 0; list-style: none; }
 .help-icons li { display: flex; gap: 12px; margin-top: 8px; }
 .help-icons svg { flex-shrink: 0; width: 20px; height: 20px; color: #555; }

@@ -9,9 +9,10 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 - Read a short Wikipedia biography of each person, with their dates and age at death
 - See who is in the columbarium, with the number of their niche
 - Drag a timeline to see who was around in a given year, or during a whole period
-- Star the graves you want to see, and get a walking route through them
+- Choose a ready-made walk, or star the graves you want to see and get a route through them. A ready-made walk can
+  be the start of your own
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
-- Get help, and switch language, behind the "?" button; it opens by itself on the first visit
+- Get help, and switch language, behind the "?" button. The first visit starts with the choice of a walk
 - Install it on a phone, and use it without a connection
 - Plan and preview a visit from anywhere, starting at the main entrance
 
@@ -31,6 +32,7 @@ only share the location with secure sites (and `localhost`).
 | `js/app.js` | User interface and state |
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
 | `js/walk.js` | Imaginary walk, to preview an itinerary |
+| `js/walks.js` | Ready-made walks, and why to stop at each grave, edited by hand |
 | `js/cemetery.js` | Main entrance, columbarium, and whether the user is at the cemetery |
 | `js/routing.js` | Shortest routes over the path network |
 | `js/map.js` | Leaflet map, its background and markers |
@@ -89,6 +91,9 @@ Never edit `graves.json` by hand: the change would be lost the next time. Graves
 someone, or to correct a name or a position, edit `corrections.json`. Check the new people too, as Wikidata
 does not always know that remains were moved, and add them to `js/labels.js`: a test fails until
 everyone has a label.
+
+The ready-made walks are in `js/walks.js`. A test fails when one of their stops is no longer in `graves.json`, or when
+their length has changed.
 
 Years of birth and death come from Wikidata too. When it has several years for the same event, "Check the
 dates of" appears in the output: put the right one in `corrections.json`. A test fails until everyone has both years.

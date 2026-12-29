@@ -83,7 +83,7 @@
 
     <div id="bottom-bar">
         <button id="view-toggle"></button>
-        <button id="btn-route-all"></button>
+        <button id="btn-walks"></button>
     </div>
 
     <button id="btn-locate" aria-label="Locate me">
@@ -94,6 +94,7 @@
         <div class="stop-info">
             <span class="stop-label" id="stop-label"></span>
             <strong id="stop-name"></strong>
+            <span id="stop-reason"></span>
             <span class="stop-dist" id="stop-dist"></span>
         </div>
         <div id="stop-actions" class="stop-actions">
@@ -105,12 +106,20 @@
     <div id="route-preview">
         <div class="route-preview-header">
             <div>
-                <h3 id="route-preview-title">Itinéraire</h3>
+                <h3 id="route-preview-title">Balade</h3>
                 <span id="route-preview-from"></span>
             </div>
             <button id="route-preview-close">✕</button>
         </div>
         <div id="route-preview-list" class="route-preview-list"></div>
+        <div class="route-preview-changes">
+            <!-- For a ready-made walk -->
+            <button id="route-preview-add-all"></button>
+            <button id="route-preview-make-own"></button>
+            <!-- For the user's own walk -->
+            <button id="route-preview-add"></button>
+            <button id="route-preview-clear"></button>
+        </div>
         <div class="route-preview-footer">
             <button id="route-preview-walk"></button>
             <button id="route-preview-start"></button>
@@ -154,8 +163,29 @@
     </div>
 </div>
 
-<!-- Opens by itself on the first visit -->
-<dialog id="help" aria-labelledby="help-title">
+<!-- Opens by itself on the first visit, with a word of welcome -->
+<dialog id="walks" class="panel-dialog" aria-labelledby="walks-title">
+    <div class="help-header">
+        <div class="lang-switch welcome-only">
+            <button data-lang="fr" lang="fr">Français</button>
+            <button data-lang="en" lang="en">English</button>
+        </div>
+        <h2 id="walks-title" data-text="walksTitle"></h2>
+        <button id="walks-close" class="close-sheet">✕</button>
+    </div>
+    <div class="help-content">
+        <h2 class="welcome-only app-name" tabindex="-1" autofocus>Ci-gît</h2>
+        <p class="welcome-only" data-text="welcome"></p>
+        <div id="walks-list"></div>
+        <p id="own-walk-help" data-text="ownWalkHelp"></p>
+    </div>
+    <div class="help-footer welcome-only">
+        <button id="walks-explore" class="wide-button" data-text="explore"></button>
+        <button id="walks-help" data-text="howItWorks"></button>
+    </div>
+</dialog>
+
+<dialog id="help" class="panel-dialog" aria-labelledby="help-title">
     <div class="help-header">
         <div class="lang-switch">
             <button data-lang="fr" lang="fr">Français</button>
@@ -164,7 +194,7 @@
         <button id="help-close" class="close-sheet">✕</button>
     </div>
     <div class="help-content">
-        <h2 id="help-title" tabindex="-1" autofocus>Ci-gît</h2>
+        <h2 id="help-title" class="app-name" tabindex="-1" autofocus>Ci-gît</h2>
         <p data-text="helpIntro"></p>
         <section>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
@@ -211,7 +241,7 @@
         </details>
         <p id="help-version"></p>
     </div>
-    <div class="help-footer"><button id="help-start"></button></div>
+    <div class="help-footer"><button id="help-start" class="wide-button" data-text="close"></button></div>
 </dialog>
 </body>
 </html>

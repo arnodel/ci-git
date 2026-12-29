@@ -3,6 +3,8 @@ import { createDrawnLayer, prepareMap } from './drawnmap.js';
 
 // The map cannot be panned outside the cemetery's surroundings.
 const BOUNDS = [[48.850, 2.380], [48.870, 2.410]];
+// The same, when a panel covers the lower half of the screen
+const BOUNDS_ABOVE_PANEL = [[48.820, 2.380], [48.870, 2.410]];
 
 export function createMap(elementId) {
     const map = L.map(elementId, {
@@ -15,6 +17,11 @@ export function createMap(elementId) {
     map.attributionControl.setPrefix(false); // no link to Leaflet, easily tapped by mistake
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     return map;
+}
+
+// Lets the cemetery move up, above a panel.
+export function leaveRoomForPanel(map, isOpen) {
+    map.setMaxBounds(isOpen ? BOUNDS_ABOVE_PANEL : BOUNDS);
 }
 
 // Our own map, in the styles that the user can choose from. The first one is the default.
