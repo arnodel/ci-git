@@ -200,8 +200,8 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .panel-header h2 { margin: 0; font-size: 22px; line-height: 1.2; }
 .panel-header p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; }
 .panel-content { flex-grow: 1; min-height: 0; padding: 4px 20px; overflow-y: auto; overscroll-behavior: contain; }
-.panel-changes { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding: 0 20px; }
-.panel-changes .link { padding: 12px 0; }
+.panel-changes { flex-shrink: 0; border-top: 1px solid var(--line); padding: 10px 20px 2px; }
+.panel-changes .btn { width: 100%; }
 .panel-footer { display: flex; gap: 8px; padding: 6px 20px 12px; }
 .panel-changes[hidden] + .panel-footer { border-top: 1px solid var(--line); padding-top: 10px; }
 .panel-footer .btn { flex-grow: 1; }
@@ -212,8 +212,9 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #plan-top { flex-shrink: 0; touch-action: none; }
 #plan-fold { display: block; width: 100%; height: 22px; border: none; padding: 0; background: none; }
 #plan-fold::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5c9b1; }
+#plan-summary { white-space: pre-line; }
 #plan-clear { flex-shrink: 0; padding: 12px 14px; font-size: 14px; }
-.person.removed .person-info { opacity: 0.5; }
+.person.removed :is(.person-info, .person-index) { opacity: 0.5; }
 .person.removed .person-name { text-decoration: line-through; }
 @media (max-width: 799px) { #plan.folded :is(#plan-list, #plan-changes, #plan-clear) { display: none; } }
 
@@ -241,7 +242,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #sheet-place { padding: 3px 0; }
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px -48px 2px 0; } /* also below the button that closes the sheet */
 .sheet-actions .btn { padding: 10px 14px; font-size: 14px; }
-#sheet-star.saved { background: var(--gold-soft); color: var(--gold-text); }
+:is(#sheet-star, #plan-add-all).saved { background: var(--gold-soft); color: var(--gold-text); }
 #sheet-see, [data-screen="list"] #sheet-directions, [data-screen="walking"] #sheet-directions { display: none; }
 [data-screen="list"] #sheet-see { display: block; }
 #bottom-sheet .panel-content { padding: 16px 20px; }
@@ -287,6 +288,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #message { max-width: 340px; }
 #message-text { margin: 0; padding: 22px 20px 14px; color: var(--ink); font-size: 16px; line-height: 1.45; text-align: center; }
 #message .panel-footer { padding-bottom: 18px; }
+#message .panel-footer:has(#message-other:not([hidden])) { flex-direction: column-reverse; }
 .help-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
 .lang-switch { display: flex; border-radius: 17px; padding: 3px; background: var(--soft); }
 .lang-switch button { border: none; border-radius: 14px; padding: 6px 13px; background: none; color: var(--faint); font-size: 13px; font-weight: 600; }

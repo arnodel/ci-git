@@ -194,18 +194,21 @@ function revealOnMap(position, minZoom = 0) {
 
 let answer = null; // to the question being asked
 
-// Resolves to whether the user agreed. With only one button, it is just a message.
-function ask(text, yes, { canCancel = true } = {}) {
+// Resolves to whether the user agreed, or to 'other' for the other way to do it, if any. With only
+// one button, it is just a message.
+function ask(text, yes, { canCancel = true, other = '' } = {}) {
     if (answer) answer(false);
     $('message-text').textContent = text;
     $('message-yes').textContent = yes;
     $('message-no').hidden = !canCancel;
+    $('message-other').textContent = other;
+    $('message-other').hidden = !other;
     if (!$('message').open) $('message').showModal();
     return new Promise(resolve => {
-        answer = isYes => {
+        answer = reply => {
             answer = null;
             $('message').close();
-            resolve(isYes);
+            resolve(reply);
         };
     });
 }
@@ -373,7 +376,7 @@ function toggleSaved(id) {
     else if (isOwnPlan) removedStops.set(id, planRows().indexOf(id));
     setSaved([id], isAdded);
     if (isOwnPlan) {
-        planRoute(savedGraves());
+        planRoute(savedGraves(), { keepView: true });
     } else if (isAdded && !isPlanning && !itinerary) {
         if (tab === 'own') openOwnWalk();
         else showToast(t('added'), t('see'), () => showTab('own'));
@@ -818,12 +821,12 @@ function planWalk(walk) {
 }
 
 // The app picks the order of the stops.
-function planRoute(graves) {
+function planRoute(graves, { keepView = false } = {}) {
     plannedLegs = routeTo(graves);
     isPlanning = plannedLegs.length + removedStops.size > 0;
     if (isPlanning) renderPlan();
     onWalkChange();
-    showPlanOnMap();
+    if (!keepView) showPlanOnMap();
 }
 
 function showPlanOnMap() {
@@ -858,11 +861,11 @@ function renderPlan() {
     const areAllSaved = plannedLegs.every(leg => saved.has(leg.id));
     $('plan-back').hidden = isOwn;
     const isEmpty = plannedLegs.length === 0; // everyone was just removed
-    $('plan-clear').hidden = !isOwn || isEmpty;
+    $('plan-clear').hidden = !isOwn;
+    $('plan-clear').disabled = isEmpty;
     $('plan-changes').hidden = isOwn;
-    $('plan-add-all').disabled = areAllSaved;
-    $('plan-add-all').textContent = t(areAllSaved ? 'allAdded' : 'addAll');
-    $('plan-make-own').disabled = areAllSaved && savedGraves().length === plannedLegs.length;
+    $('plan-add-all').classList.toggle('saved', areAllSaved);
+    $('plan-add-all').textContent = areAllSaved ? `${t('removeStar')} ›` : t('addAll');
 
     const done = doneInPlan().length;
     $('plan-preview').hidden = done > 0;
@@ -873,7 +876,10 @@ function renderPlan() {
 
     const total = plannedLegs.reduce((sum, leg) => sum + leg.dist, 0);
     $('plan-title').textContent = plannedWalk ? plannedWalk.name[lang] : t('ownWalk');
-    $('plan-summary').textContent = isEmpty ? t('ownEmpty') : `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${t(userPosition ? 'fromPosition' : 'fromEntrance')}`;
+    const size = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)}`;
+    const start = t(userPosition ? 'fromPosition' : 'fromEntrance');
+    // Always on two lines next to the button, for the list not to move when stops are removed
+    $('plan-summary').textContent = isEmpty ? `${t('ownEmpty')}\n\u00a0` : isOwn ? `${size}\n${start}` : `${size} · ${start}`;
     $('plan-list').replaceChildren(...planRows().map(id => {
         if (removedStops.has(id)) return removedRow(graveOf(id));
         const index = plannedLegs.findIndex(leg => leg.id === id);
@@ -885,20 +891,27 @@ function stopRow(grave, index, dist = '') {
     return personRow(grave, { index: index + 1, detail: reasonOf(grave), extra: joined(dist, nicheOf(grave)), onClick: () => showGrave(grave) });
 }
 
+// As high as the row of a stop, for nothing to move when a star is tapped
 function removedRow(grave) {
-    const row = personRow(grave, { detail: t('removed'), onClick: () => showGrave(grave) });
+    const row = personRow(grave, { index: '–', detail: reasonOf(grave), extra: t('removed'), onClick: () => showGrave(grave) });
     row.classList.add('removed');
     return row;
 }
 
-// Replaces the user's own walk with a ready-made one, and shows it.
-async function makeOwnWalk() {
+// Adds a ready-made walk to the user's own, or replaces it. Once it is there, shows it.
+async function addPlannedWalk() {
     const stops = plannedLegs.map(leg => leg.id);
+    if (stops.every(id => saved.has(id))) {
+        showTab('own');
+        return;
+    }
     const others = savedGraves().map(grave => grave.id).filter(id => !stops.includes(id));
-    if (others.length > 0 && !await ask(t('replaceOwnConfirm'), t('replace'))) return;
-    setSaved(others, false);
+    if (others.length > 0) {
+        const reply = await ask(t('addOrReplace'), t('add'), { other: t('replace') });
+        if (!reply) return;
+        if (reply === 'other') setSaved(others, false);
+    }
     setSaved(stops, true);
-    showTab('own');
 }
 
 async function clearOwnWalk() {
@@ -1362,6 +1375,7 @@ $('update-later').onclick = () => {
 
 $('message-yes').onclick = () => answer(true);
 $('message-no').onclick = () => answer(false);
+$('message-other').onclick = () => answer('other');
 $('message').oncancel = e => { // with the Escape key, or Android's back button
     e.preventDefault();
     answer(false);
@@ -1393,8 +1407,7 @@ $('own-empty-walks').onclick = () => showTab('walks');
 $('own-empty-map').onclick = () => showTab('map');
 
 $('plan-back').onclick = () => showTab('walks');
-$('plan-add-all').onclick = () => setSaved(plannedLegs.map(leg => leg.id), true);
-$('plan-make-own').onclick = makeOwnWalk;
+$('plan-add-all').onclick = addPlannedWalk;
 $('plan-clear').onclick = clearOwnWalk;
 
 // The top of the panel folds it, with a tap or a swipe.
