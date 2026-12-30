@@ -316,6 +316,8 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #info section { display: flex; gap: 14px; margin-top: 16px; }
 #info section > svg, .info-star { flex-shrink: 0; width: 26px; height: 26px; margin-top: 1px; color: var(--ink); }
 #info section > .info-hourglass { color: var(--purple); }
+#info section > .info-guide { color: var(--blue); }
+#info section > .info-visited { color: var(--green); }
 .info-star { font-size: 26px; line-height: 24px; text-align: center; color: var(--gold); }
 #info h3 { margin: 0; font-size: 15px; color: var(--ink); }
 #info section p { margin-top: 2px; }
@@ -331,9 +333,9 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #info summary { font-weight: 600; cursor: pointer; }
 #info a { color: var(--ink); }
 #info #info-version { border-top: 1px solid var(--line); padding-top: 10px; color: var(--faint); font-size: 12px; user-select: text; }
-.info-icons { margin: 8px 0 0; padding: 0; list-style: none; }
-.info-icons li { display: flex; gap: 12px; margin-top: 8px; }
-.info-icons svg { flex-shrink: 0; width: 20px; height: 20px; }
+#info-gates { margin: 6px 0 8px; padding: 0; list-style: none; }
+#info-gates li { margin-top: 5px; }
+#info-gates strong { color: var(--ink); }
 
 /* --- Markers --- */
 .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }

@@ -99,12 +99,20 @@
             <div><h3 data-text="helpFindTitle"></h3><p data-text="helpFind"></p></div>
         </section>
         <section>
+            <svg class="info-guide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            <div><h3 data-text="helpGuideTitle"></h3><p data-text="helpGuide"></p></div>
+        </section>
+        <section>
             <span class="info-star" aria-hidden="true">★</span>
             <div><h3 data-text="helpWalkTitle"></h3><p data-text="helpWalk"></p></div>
         </section>
         <section>
             <svg class="info-hourglass" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
             <div><h3 data-text="helpTimeTitle"></h3><p data-text="helpTime"></p></div>
+        </section>
+        <section>
+            <svg class="info-visited" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>
+            <div><h3 data-text="helpVisitedTitle"></h3><p data-text="helpVisited"></p></div>
         </section>
         <section id="info-install">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11.500l3 3 3-3M11 18.500h2"/></svg>
@@ -116,13 +124,12 @@
                 <button id="info-install-button" class="btn main" data-text="install" hidden></button>
             </div>
         </section>
-        <details><summary data-text="helpThereTitle"></summary>
-            <ul class="info-icons">
-                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg> <span data-text="helpNearby"></span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> <span data-text="helpLocate"></span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="#1e8449" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg> <span data-text="helpVisited"></span></li>
-            </ul>
+        <details>
+            <summary data-text="helpPlanTitle"></summary>
+            <ul id="info-gates"></ul>
+            <p><a href="https://www.paris.fr/lieux/cimetiere-du-pere-lachaise-4080" target="_blank" rel="noopener" data-text="openingHours"></a></p>
         </details>
+        <details><summary data-text="helpPrivacyTitle"></summary><p data-text="helpPrivacy"></p></details>
         <details><summary data-text="helpNameTitle"></summary><p data-text="helpName"></p></details>
         <details>
             <summary data-text="helpSourcesTitle"></summary>

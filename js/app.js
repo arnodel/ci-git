@@ -1145,12 +1145,14 @@ function updateStopCard() {
     updateGate();
 }
 
+const aboutGate = ({ metro, isLimited }) => joined(t('metro').replace('{name}', metro), isLimited && t('gateLimited'));
+
 function updateGate() {
     $('gate').hidden = !gate;
     $('gate-link').hidden = !gate;
     if (!gate) return;
     $('gate-choice').replaceChildren(...GATES.map(({ id, name }) => new Option(t(name), id, false, id === gate.id)));
-    $('gate-metro').textContent = joined(t('metro').replace('{name}', gate.metro), gate.isLimited && t('gateLimited'));
+    $('gate-metro').textContent = aboutGate(gate);
     $('gate-link').href = mapsLink(gate.position, isAppleMobile());
 }
 
@@ -1370,6 +1372,12 @@ function updateLanguage() {
     $('filter-nearby-name').textContent = t('nearby');
     $('filter-nearby-toggle').title = t('nearby');
     $('info-version').textContent = `${t('version').replace('{date}', formatDate(VERSION.date, lang))} · ${VERSION.code}`;
+    $('info-gates').replaceChildren(...GATES.map(entrance => {
+        const [line, name] = ['li', 'strong'].map(tag => document.createElement(tag));
+        name.textContent = t(entrance.name);
+        line.append(name, ` · ${aboutGate(entrance)}`);
+        return line;
+    }));
     $('update-text').textContent = t('updateText');
     $('update-now').textContent = t('updateNow');
     for (const { grave, row } of items) {
