@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<!-- data-screen says what is shown: map, list, walks, own (an empty walk), plan or walking. See showScreen. -->
+<!-- data-screen says what is shown: map, list, walks, own (an empty walk), info, plan or walking. See showScreen. -->
 <div id="app-wrapper" data-screen="map">
     <div id="map"></div>
 
@@ -26,9 +26,6 @@
             <input type="text" id="search-bar" autocomplete="off">
             <button id="search-clear" hidden>✕</button>
         </div>
-        <button id="btn-help">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8.5a4 4 0 1 1 6 3.4c-1.3.8-2 1.6-2 3.1"/><path d="M12 19.5v.01" stroke-width="3"/></svg>
-        </button>
     </div>
 
     <!-- The filters all look the same, and say when they are hiding some of the graves -->
@@ -75,6 +72,60 @@
         <div id="walks-list"></div>
         <p data-text="ownWalkHelp"></p>
         <button id="walks-help" class="link" data-text="howItWorks"></button>
+    </div>
+
+    <!-- The settings first, as they are what one comes back for -->
+    <div id="info" class="page">
+        <h1 class="app-name">Ci-gît</h1>
+        <p data-text="helpIntro"></p>
+        <div class="lang-switch">
+            <button data-lang="fr" lang="fr">Français</button>
+            <button data-lang="en" lang="en">English</button>
+        </div>
+        <h3 class="info-styles-title" data-text="mapStyle"></h3>
+        <div class="info-styles">
+            <button data-style="engraving"><canvas aria-hidden="true"></canvas><span data-text="styleEngraving"></span></button>
+            <button data-style="garden"><canvas aria-hidden="true"></canvas><span data-text="styleGarden"></span></button>
+        </div>
+        <section id="info-how">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+            <div><h3 data-text="helpFindTitle"></h3><p data-text="helpFind"></p></div>
+        </section>
+        <section>
+            <span class="info-star" aria-hidden="true">★</span>
+            <div><h3 data-text="helpWalkTitle"></h3><p data-text="helpWalk"></p></div>
+        </section>
+        <section>
+            <svg class="info-hourglass" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
+            <div><h3 data-text="helpTimeTitle"></h3><p data-text="helpTime"></p></div>
+        </section>
+        <section id="info-install">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11.500l3 3 3-3M11 18.500h2"/></svg>
+            <div>
+                <h3 data-text="offlineTitle"></h3>
+                <p data-text="offline"></p>
+                <p id="info-install-ios" data-text="installIOS" hidden></p>
+                <p id="info-offline-ready" data-text="offlineReady" hidden></p>
+                <button id="info-install-button" class="btn main" data-text="install" hidden></button>
+            </div>
+        </section>
+        <details><summary data-text="helpThereTitle"></summary>
+            <ul class="info-icons">
+                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg> <span data-text="helpNearby"></span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> <span data-text="helpLocate"></span></li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg> <span data-text="helpVisited"></span></li>
+            </ul>
+        </details>
+        <details><summary data-text="helpNameTitle"></summary><p data-text="helpName"></p></details>
+        <details>
+            <summary data-text="helpSourcesTitle"></summary>
+            <p>
+                <span data-text="helpSourcesPeople"></span> <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0).
+                <span data-text="helpSourcesMap"></span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).
+                <span data-text="helpSourcesBios"></span> <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA).
+            </p>
+        </details>
+        <p id="info-version"></p>
     </div>
 
     <div id="load-error" role="alert" hidden></div>
@@ -186,6 +237,7 @@
         <button data-tab="list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01"/></svg><span data-text="list"></span></button>
         <button data-tab="walks"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg><span data-text="walks"></span></button>
         <button data-tab="own"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.7 5.5 6 .9-4.3 4.2 1 6L12 17.3 6.6 20.100l1-6L3.3 9.900l6-.9z"/></svg><span data-text="ownWalk"></span><b id="own-count" hidden></b></button>
+        <button data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg><span data-text="info"></span></button>
     </nav>
 
     <div id="toast" role="status" hidden>
@@ -202,65 +254,6 @@
         <button id="message-other" class="btn"></button>
         <button id="message-yes" class="btn main"></button>
     </div>
-</dialog>
-
-<dialog id="help" class="panel-dialog" aria-labelledby="help-title">
-    <div class="help-header">
-        <div class="lang-switch">
-            <button data-lang="fr" lang="fr">Français</button>
-            <button data-lang="en" lang="en">English</button>
-        </div>
-        <button id="help-close" class="round">✕</button>
-    </div>
-    <div class="help-content">
-        <h2 id="help-title" class="app-name" tabindex="-1" autofocus>Ci-gît</h2>
-        <p data-text="helpIntro"></p>
-        <section>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-            <div><h3 data-text="helpFindTitle"></h3><p data-text="helpFind"></p></div>
-        </section>
-        <section>
-            <span class="help-star" aria-hidden="true">★</span>
-            <div><h3 data-text="helpWalkTitle"></h3><p data-text="helpWalk"></p></div>
-        </section>
-        <section>
-            <svg class="help-hourglass" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3"/></svg>
-            <div><h3 data-text="helpTimeTitle"></h3><p data-text="helpTime"></p></div>
-        </section>
-        <section id="help-install">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 7v7M9 11.500l3 3 3-3M11 18.500h2"/></svg>
-            <div>
-                <h3 data-text="offlineTitle"></h3>
-                <p data-text="offline"></p>
-                <p id="help-install-ios" data-text="installIOS" hidden></p>
-                <p id="help-offline-ready" data-text="offlineReady" hidden></p>
-                <button id="help-install-button" class="btn main" data-text="install" hidden></button>
-            </div>
-        </section>
-        <h3 class="help-styles-title" data-text="mapStyle"></h3>
-        <div class="help-styles">
-            <button data-style="engraving"><canvas aria-hidden="true"></canvas><span data-text="styleEngraving"></span></button>
-            <button data-style="garden"><canvas aria-hidden="true"></canvas><span data-text="styleGarden"></span></button>
-        </div>
-        <details><summary data-text="helpThereTitle"></summary>
-            <ul class="help-icons">
-                <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg> <span data-text="helpNearby"></span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> <span data-text="helpLocate"></span></li>
-                <li><svg viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg> <span data-text="helpVisited"></span></li>
-            </ul>
-        </details>
-        <details><summary data-text="helpNameTitle"></summary><p data-text="helpName"></p></details>
-        <details>
-            <summary data-text="helpSourcesTitle"></summary>
-            <p>
-                <span data-text="helpSourcesPeople"></span> <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (CC0).
-                <span data-text="helpSourcesMap"></span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).
-                <span data-text="helpSourcesBios"></span> <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA).
-            </p>
-        </details>
-        <p id="help-version"></p>
-    </div>
-    <div class="panel-footer"><button id="help-start" class="btn main" data-text="close"></button></div>
 </dialog>
 </body>
 </html>

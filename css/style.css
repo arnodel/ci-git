@@ -23,12 +23,12 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #top-bar, #filters, #timeline, #no-results, #own-empty, .page { visibility: hidden; }
 [data-screen="map"] :is(#top-bar, #filters, #timeline, #no-results),
 [data-screen="list"] :is(#top-bar, #filters, #timeline, #no-results, #list-view),
-[data-screen="walks"] :is(#top-bar, #walks),
-[data-screen="own"] :is(#top-bar, #own-empty) { visibility: visible; }
-:is([data-screen="walks"], [data-screen="own"]) #search { visibility: hidden; }
+[data-screen="walks"] #walks,
+[data-screen="info"] #info,
+[data-screen="own"] #own-empty { visibility: visible; }
 [data-screen="walking"] #tabs { display: none; }
 #app-wrapper[data-screen="walking"] { --tabs: 0px; }
-:is([data-screen="plan"], [data-screen="list"], [data-screen="walks"], [data-screen="own"]) :is(#btn-locate, .leaflet-control-zoom) { display: none; }
+:is([data-screen="plan"], [data-screen="list"], [data-screen="walks"], [data-screen="own"], [data-screen="info"]) :is(#btn-locate, .leaflet-control-zoom) { display: none; }
 
 /* --- Buttons: one main action at most in each place --- */
 .btn {
@@ -69,8 +69,6 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #search-bar { width: 100%; min-width: 0; border: none; outline: none; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-overflow: ellipsis; }
 #search:focus-within { outline: 2px solid var(--ink); }
 #search-clear { flex-shrink: 0; width: 36px; height: 36px; border: none; background: none; color: var(--faint); }
-#btn-help { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: none; border-radius: 24px; }
-#btn-help svg { width: 22px; height: 22px; }
 
 #filters { position: absolute; top: 70px; left: var(--column); z-index: 1000; display: flex; gap: 8px; max-width: var(--column-width); }
 .filter { display: flex; min-width: 0; height: 36px; border-radius: 18px; background: var(--paper); box-shadow: var(--shadow); font-size: 14px; font-weight: 600; }
@@ -151,7 +149,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #list-view { display: flex; flex-direction: column; padding: 118px 18px 20px; }
 .timeline-open #list-view { padding-top: 250px; }
 #walks { padding: 20px 18px 24px; font-size: 15px; line-height: 1.45; }
-#walks h2 { margin: 6px 60px 14px 0; font-size: 24px; }
+#walks h2 { margin: 6px 0 14px; font-size: 24px; }
 #walks.welcome h2 { margin: 18px 0 10px; font-size: 19px; }
 #walks p { margin: 6px 0 0; }
 #walks:not(.welcome) .welcome-only { display: none; }
@@ -278,7 +276,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
     background: #fdecea; color: #a93226; font-size: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.12);
 }
 
-/* --- Dialogs: the help, and questions --- */
+/* --- Dialogs: questions --- */
 .panel-dialog {
     width: calc(100% - 24px); max-width: 440px; max-height: calc(100dvh - 32px); border: none; border-radius: 20px; padding: 0;
     background: var(--paper); color: var(--text); box-shadow: 0 8px 40px rgba(0,0,0,0.35);
@@ -289,34 +287,36 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #message-text { margin: 0; padding: 22px 20px 14px; color: var(--ink); font-size: 16px; line-height: 1.45; text-align: center; }
 #message .panel-footer { padding-bottom: 18px; }
 #message .panel-footer:has(#message-other:not([hidden])) { flex-direction: column-reverse; }
-.help-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 8px; }
 .lang-switch { display: flex; border-radius: 17px; padding: 3px; background: var(--soft); }
 .lang-switch button { border: none; border-radius: 14px; padding: 6px 13px; background: none; color: var(--faint); font-size: 13px; font-weight: 600; }
 .lang-switch button[aria-pressed="true"] { background: white; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-.help-content { padding: 4px 20px 12px; overflow-y: auto; font-size: 14px; line-height: 1.45; }
+
+/* --- Settings and help --- */
+#info { padding: 20px 18px 24px; font-size: 15px; line-height: 1.45; }
+#info .lang-switch { width: fit-content; margin-top: 16px; }
 .app-name { margin: 0; font-size: 32px; font-weight: normal; font-style: italic; outline: none; }
-.help-content p { margin: 4px 0 0; }
-.help-content section { display: flex; gap: 14px; margin-top: 16px; }
-.help-content section > svg, .help-star { flex-shrink: 0; width: 26px; height: 26px; margin-top: 1px; color: var(--ink); }
-.help-content section > .help-hourglass { color: var(--purple); }
-.help-star { font-size: 26px; line-height: 24px; text-align: center; color: var(--gold); }
-.help-content h3 { margin: 0; font-size: 15px; color: var(--ink); }
-.help-content section p { margin-top: 2px; }
-.help-content details { border-top: 1px solid var(--line); padding: 10px 0; }
-#help-install-button { margin-top: 8px; }
-.help-content #help-offline-ready { color: var(--green); font-weight: 600; }
-.help-content .help-styles-title { margin-top: 18px; }
-.help-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 16px; }
-.help-styles button { overflow: hidden; border: 2px solid var(--line); border-radius: 12px; padding: 0 0 6px; background: white; font-size: 13px; font-weight: 600; }
-.help-styles button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
-.help-styles canvas { display: block; width: 100%; height: 70px; margin-bottom: 5px; background: var(--soft); }
-.help-content summary { font-weight: 600; cursor: pointer; }
-.help-content a { color: var(--ink); }
-.help-content #help-version { border-top: 1px solid var(--line); padding-top: 10px; color: var(--faint); font-size: 12px; user-select: text; }
-.help-icons { margin: 8px 0 0; padding: 0; list-style: none; }
-.help-icons li { display: flex; gap: 12px; margin-top: 8px; }
-.help-icons svg { flex-shrink: 0; width: 20px; height: 20px; }
-#help .panel-footer { border-top: 1px solid var(--line); padding-top: 12px; }
+#info p { margin: 4px 0 0; }
+#info section { display: flex; gap: 14px; margin-top: 16px; }
+#info section > svg, .info-star { flex-shrink: 0; width: 26px; height: 26px; margin-top: 1px; color: var(--ink); }
+#info section > .info-hourglass { color: var(--purple); }
+.info-star { font-size: 26px; line-height: 24px; text-align: center; color: var(--gold); }
+#info h3 { margin: 0; font-size: 15px; color: var(--ink); }
+#info section p { margin-top: 2px; }
+#info details { border-top: 1px solid var(--line); padding: 10px 0; }
+#info section + details { margin-top: 18px; }
+#info-install-button { margin-top: 8px; }
+#info #info-offline-ready { color: var(--green); font-weight: 600; }
+#info .info-styles-title { margin-top: 18px; }
+.info-styles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 16px; }
+.info-styles button { overflow: hidden; border: 2px solid var(--line); border-radius: 12px; padding: 0 0 6px; background: white; font-size: 13px; font-weight: 600; }
+.info-styles button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+.info-styles canvas { display: block; width: 100%; height: 70px; margin-bottom: 5px; background: var(--soft); }
+#info summary { font-weight: 600; cursor: pointer; }
+#info a { color: var(--ink); }
+#info #info-version { border-top: 1px solid var(--line); padding-top: 10px; color: var(--faint); font-size: 12px; user-select: text; }
+.info-icons { margin: 8px 0 0; padding: 0; list-style: none; }
+.info-icons li { display: flex; gap: 12px; margin-top: 8px; }
+.info-icons svg { flex-shrink: 0; width: 20px; height: 20px; }
 
 /* --- Markers --- */
 .marker-label { font-size: 11px; font-weight: bold; background: white; padding: 2px 6px; border-radius: 4px; border: 1px solid #aaa; white-space: nowrap; }

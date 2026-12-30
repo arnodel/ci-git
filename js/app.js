@@ -132,6 +132,10 @@ function showTab(name, { keepSheet = false } = {}) {
         renderWalks();
         $('walks').scrollTop = 0;
     }
+    if (name === 'info') {
+        $('info').scrollTop = 0;
+        drawMapSamples();
+    }
     if (name === 'list' && isSame) $('list-view').scrollTop = 0;
     onWalkChange();
     if (name === 'own') openOwnWalk();
@@ -1222,10 +1226,10 @@ function updateLanguage() {
     for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
     for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
     const names = {
-        'btn-help': 'help', 'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops',
+        'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops',
         'timeline-slider': 'timeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
         'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter', 'sheet-visited': 'visited',
-        'help-close': 'close', 'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
+        'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
     };
     for (const [id, name] of Object.entries(names)) {
         $(id).setAttribute('aria-label', t(name));
@@ -1236,7 +1240,7 @@ function updateLanguage() {
     $('load-error').textContent = t('loadError');
     $('filter-nearby-name').textContent = t('nearby');
     $('filter-nearby-toggle').title = t('nearby');
-    $('help-version').textContent = `${t('version').replace('{date}', formatDate(VERSION.date, lang))} · ${VERSION.code}`;
+    $('info-version').textContent = `${t('version').replace('{date}', formatDate(VERSION.date, lang))} · ${VERSION.code}`;
     $('update-text').textContent = t('updateText');
     $('update-now').textContent = t('updateNow');
     for (const { grave, row } of items) {
@@ -1254,22 +1258,22 @@ function updateLanguage() {
 
 const SAMPLE = [48.86052, 2.39478]; // near Molière
 
+// Skips the settings, at the top of the page
 function openHelp() {
-    $('help').showModal();
-    $('help').querySelector('.help-content').scrollTop = 0;
-    drawMapSamples();
+    showTab('info');
+    $('info').scrollTop = $('info-how').offsetTop - 20;
 }
 
 function drawMapSamples() {
     if (!background.isReady) return;
-    for (const canvas of document.querySelectorAll('#help canvas')) background.drawSample(canvas.parentElement.dataset.style, canvas, SAMPLE, 18);
+    for (const canvas of document.querySelectorAll('#info canvas')) background.drawSample(canvas.parentElement.dataset.style, canvas, SAMPLE, 18);
 }
 
 function setMapStyle(chosen) {
     const style = background.styles.includes(chosen) ? chosen : background.styles[0];
     localStorage.setItem(MAP_STYLE, style);
     background.show(style);
-    for (const button of document.querySelectorAll('#help [data-style]')) button.setAttribute('aria-pressed', button.dataset.style === style);
+    for (const button of document.querySelectorAll('#info [data-style]')) button.setAttribute('aria-pressed', button.dataset.style === style);
 }
 
 // --- Offline use and new versions ---
@@ -1305,7 +1309,7 @@ async function loadGraves() {
 async function loadMap() {
     try {
         background.setData(await fetchJSON('map.json'));
-        if ($('help').open) drawMapSamples();
+        if (tab === 'info') drawMapSamples();
     } catch (err) {
         console.error('Unable to load the map:', err); // the graves and the itineraries still work
     }
@@ -1381,14 +1385,8 @@ $('message').oncancel = e => { // with the Escape key, or Android's back button
     answer(false);
 };
 
-$('btn-help').onclick = openHelp;
 $('walks-help').onclick = openHelp;
-for (const button of document.querySelectorAll('#help [data-style]')) button.onclick = () => setMapStyle(button.dataset.style);
-$('help-close').onclick = () => $('help').close();
-$('help-start').onclick = () => $('help').close();
-$('help').onclick = e => {
-    if (e.target === $('help')) $('help').close(); // outside of its content
-};
+for (const button of document.querySelectorAll('#info [data-style]')) button.onclick = () => setMapStyle(button.dataset.style);
 for (const button of document.querySelectorAll('[data-lang]')) {
     button.onclick = () => {
         lang = button.dataset.lang;
@@ -1478,15 +1476,15 @@ setMapStyle(localStorage.getItem(MAP_STYLE));
 dataLoaded.then(resumeWalk);
 loadMap();
 
-$('help-install-ios').hidden = !canInstallByHand();
+$('info-install-ios').hidden = !canInstallByHand();
 watchInstallation(install => {
-    $('help-install-button').hidden = !install;
-    $('help-install-button').onclick = install;
+    $('info-install-button').hidden = !install;
+    $('info-install-button').onclick = install;
 });
 // The page first, then the copies for later
 window.addEventListener('load', () => keepOffline({
     onReady: () => {
-        $('help-offline-ready').hidden = false;
+        $('info-offline-ready').hidden = false;
         keepPhotos();
     },
     onUpdate: start => {

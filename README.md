@@ -13,7 +13,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
   be the start of your own
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
 - Leave a walk at any time, and resume it later from the same stop
-- Get help, and switch language, behind the "?" button. The first visit starts with the choice of a walk
+- Switch language or map style, and get help, in the "Infos" tab. The first visit starts with the choice of a walk
 - Install it on a phone, and use it without a connection
 - Plan and preview a visit from anywhere, starting at the main entrance
 
@@ -64,7 +64,7 @@ was forgotten. They are told that there is a new version, and only download the 
 
 Then push to `main`: GitHub runs the tests, and publishes the site if they pass (`.github/workflows/release.yml`).
 
-The version is shown at the bottom of the help screen, with its date and a code that depends on the content of
+The version is shown at the bottom of the "Infos" tab, with its date and a code that depends on the content of
 the files. To find its commit:
 
     git log -S <code> -- js/version.js
