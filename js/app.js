@@ -3,7 +3,7 @@ import { COLUMBARIUM, MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
 import { pickLanguage, strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
-import { Background, columbariumIcon, createMap, createUserMarker, graveIcon, leaveRoomForPanel } from './map.js';
+import { Background, columbariumIcon, createMap, createUserMarker, graveIcon, leaveRoomForPanel, limitZoomOut } from './map.js';
 import { canInstallByHand, keepOffline, watchInstallation } from './offline.js';
 import { PathNetwork, distance } from './routing.js';
 import { Progress } from './progress.js';
@@ -43,7 +43,9 @@ const background = new Background(map);
 const saved = new StoredSet('itinerary');
 const visited = new StoredSet('visited');
 const progress = new Progress('walk');
-const wideScreen = matchMedia('(min-width: 800px)'); // with a column on the left, and the map always visible; also in style.css
+// With a column on the left, and the map always visible next to it. Also in style.css.
+const columnLayout = matchMedia('(min-width: 800px), (min-width: 560px) and (max-height: 500px)');
+const sideways = matchMedia('(min-width: 560px) and (max-height: 500px)'); // a phone, with a short column
 
 // One entry per grave, most famous first: { grave, row, searchText, matches, distance }
 const items = [];
@@ -58,7 +60,7 @@ let columbarium = null; // the spot of the columbarium
 
 let lang = pickLanguage(localStorage.getItem(LANGUAGE), navigator.languages);
 let tab = 'explore'; // or 'walks', 'own', 'info'
-let isListOpen = false; // above the map, or next to it on a wide screen, where it starts open
+let isListOpen = false; // above the map, or next to it when there is a column
 let onlyNearby = false;
 let span = null; // { from, to }: only show the people who were around then; see timeline.js
 let lastSpan = null; // before the filter was removed
@@ -153,41 +155,61 @@ function openList(isOpening) {
     isListOpen = isOpening;
     $('app-wrapper').classList.toggle('list-open', isListOpen);
     $('explore-fold').setAttribute('aria-expanded', isListOpen);
-    updateCoveredHeight();
+    updateRoomForPanels();
 }
 
-// On a wide screen, the list is next to the map, and only folded by its button.
+// In a column, the list is next to the map, and only folded by its button.
 function uncoverMap() {
-    if (isListOpen && !wideScreen.matches) openList(false);
+    if (isListOpen && !columnLayout.matches) openList(false);
 }
 
 // The height taken by the tabs and the panel at the bottom: the buttons and the credits go above.
 function updateCoveredHeight() {
     const [explore, plan, walking, tabs] = ['explore-top', 'plan', 'walking', 'tabs'].map(id => $(id).offsetHeight);
     const screen = currentScreen();
-    const covered = wideScreen.matches ? 0 : { explore: explore + tabs, plan: plan + tabs, walking }[screen] ?? tabs;
+    const covered = columnLayout.matches ? 0 : { explore: explore + tabs, plan: plan + tabs, walking }[screen] ?? tabs;
     $('app-wrapper').style.setProperty('--covered', `${covered}px`);
     // The short messages stay above everything, as they come from buttons in the panels too
     const sheet = Math.max(0, ...['bottom-sheet', 'columbarium'].filter(isOpen).map(id => $(id).offsetHeight + tabs));
     const panel = screen === 'explore' && isListOpen ? tabs : covered; // the list goes up to the search
-    $('app-wrapper').style.setProperty('--below-toast', `${wideScreen.matches ? 0 : sheet || panel}px`);
+    $('app-wrapper').style.setProperty('--below-toast', `${columnLayout.matches ? 0 : sheet || panel}px`);
 }
 
-// The cemetery can only be moved up when a panel would hide the south of it.
+// Whether the whole height of the column is taken. The map is then only on the right of it.
+// Otherwise, the map takes the whole screen, below the few things that are on the left.
+function isColumnFull() {
+    const screen = currentScreen();
+    return screen === 'walks' || screen === 'info' || (screen === 'explore' && isListOpen) || (screen === 'plan' && !isPlanFolded);
+}
+
+// The cemetery can only be moved further when a panel would hide a part of it.
 function updateRoomForPanels() {
     const isSheetOpen = isOpen('bottom-sheet') || isOpen('columbarium');
     $('app-wrapper').classList.toggle('sheet-open', isSheetOpen);
-    leaveRoomForPanel(map, isPlanning || itinerary !== null || isSheetOpen);
+    $('app-wrapper').classList.toggle('column-full', isColumnFull());
+    map.invalidateSize({ animate: false }); // keeps the same place in the middle
+    const isCovered = isPlanning || itinerary !== null || isSheetOpen;
+    if (!columnLayout.matches) leaveRoomForPanel(map, isCovered ? 'above' : '');
+    else leaveRoomForPanel(map, isCovered && !isColumnFull() ? 'beside' : '');
     updateCoveredHeight();
+    limitZoom();
+}
+
+function limitZoom() {
+    const margins = isColumnFull() ? { left: 20, top: 20, right: 20, bottom: 20 } : mapMargins();
+    limitZoomOut(map, columnLayout.matches && !sideways.matches, margins);
 }
 
 // What the panels leave of the map, in pixels from each side, with room for a label above a dot
 function mapMargins() {
+    if (columnLayout.matches && isColumnFull()) return { left: 45, top: 70, right: 70, bottom: 40 };
     const screen = currentScreen();
     const isOnWalk = screen === 'plan' || screen === 'walking';
     const sheet = ['bottom-sheet', 'columbarium'].find(isOpen);
     const isFolded = !sheet && ((screen === 'explore' && !isListOpen) || (screen === 'plan' && isPlanFolded));
-    if (wideScreen.matches && !isFolded) return { left: 490, top: 70, right: 70, bottom: 40 };
+    if (sideways.matches || (columnLayout.matches && !isFolded)) {
+        return { left: $('plan').offsetWidth + 36, top: 70, right: 70, bottom: 40 };
+    }
     const sheetHeight = sheet ? parseFloat(getComputedStyle($(sheet)).maxHeight) : 0; // it grows once the biography is there
     const panel = { explore: 'explore-top', plan: 'plan', walking: 'walking' }[screen];
     const panelHeight = panel ? $(panel).offsetHeight : 0;
@@ -841,7 +863,7 @@ function planWalk(walk) {
     plannedWalk = walk;
     removedStops.clear();
     foldPlan(false);
-    $('plan-list').scrollTop = 0;
+    for (const id of ['plan', 'plan-list']) $(id).scrollTop = 0; // which one scrolls depends on the layout
     planRoute(stopsOf(walk));
 }
 
@@ -863,6 +885,7 @@ function foldPlan(isFolded) {
     isPlanFolded = isFolded;
     $('plan').classList.toggle('folded', isFolded);
     $('plan-fold').setAttribute('aria-expanded', !isFolded);
+    updateRoomForPanels();
 }
 
 // The ids in the list of the planned walk. Those just removed stay at the same place, to be able
@@ -1496,13 +1519,20 @@ map.on('click', closeSheets);
 // The list comes back after a biography opened from it, unless the map was used meanwhile.
 map.on('click dragstart', uncoverMap);
 map.on('moveend', updateMarkers);
+map.on('resize', limitZoom);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
 const panelSizes = new ResizeObserver(updateCoveredHeight);
 for (const id of ['explore-top', 'plan', 'walking', 'tabs', 'bottom-sheet', 'columbarium']) panelSizes.observe($(id));
-wideScreen.onchange = () => openList(wideScreen.matches);
-openList(wideScreen.matches);
+// The list starts open where it leaves enough of the map, and the rest of the column, visible.
+const resetList = () => openList(columnLayout.matches && !sideways.matches);
+columnLayout.onchange = () => {
+    resetList();
+    updateRoomForPanels();
+};
+sideways.onchange = resetList;
+resetList();
 
 const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
 if (!localStorage.getItem(WELCOME_SEEN)) {

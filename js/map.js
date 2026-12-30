@@ -5,23 +5,41 @@ import { createDrawnLayer, prepareMap } from './drawnmap.js';
 const BOUNDS = [[48.850, 2.380], [48.870, 2.410]];
 // The same, when a panel covers the lower half of the screen
 const BOUNDS_ABOVE_PANEL = [[48.820, 2.380], [48.870, 2.410]];
+// The same, when a panel covers the left of the screen
+const BOUNDS_BESIDE_PANEL = [[48.850, 2.340], [48.870, 2.410]];
+const CEMETERY = [[48.8575, 2.3879], [48.8648, 2.4005]]; // its wall
+const START_ZOOM = 16;
+const MIN_ZOOM = 14;
 
 export function createMap(elementId) {
     const map = L.map(elementId, {
         zoomControl: false,
         maxBounds: BOUNDS,
         maxBoundsViscosity: 1.0,
-        minZoom: 14,
-    }).setView([48.861, 2.395], 16);
+        minZoom: MIN_ZOOM,
+    }).setView([48.861, 2.395], START_ZOOM);
 
     map.attributionControl.setPrefix(false); // no link to Leaflet, easily tapped by mistake
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     return map;
 }
 
-// Lets the cemetery move up, above a panel.
-export function leaveRoomForPanel(map, isOpen) {
-    map.setMaxBounds(isOpen ? BOUNDS_ABOVE_PANEL : BOUNDS);
+// Lets the cemetery move 'above' a panel, or 'beside' one that is on the left.
+export function leaveRoomForPanel(map, side) {
+    map.setMaxBounds({ above: BOUNDS_ABOVE_PANEL, beside: BOUNDS_BESIDE_PANEL }[side] || BOUNDS);
+}
+
+// On a large screen, there is no point in zooming out once the whole cemetery is visible. The
+// margins are what the panels cover, in pixels.
+export function limitZoomOut(map, isLarge, { left, top, right, bottom }) {
+    const { x: width, y: height } = map.getSize();
+    const fits = zoom => {
+        const [southWest, northEast] = CEMETERY.map(corner => map.project(corner, zoom));
+        return northEast.x - southWest.x <= width - left - right && southWest.y - northEast.y <= height - top - bottom;
+    };
+    let zoom = MIN_ZOOM;
+    while (isLarge && zoom < START_ZOOM && fits(zoom + 1)) zoom++;
+    if (map.getMinZoom() !== zoom) map.setMinZoom(zoom);
 }
 
 // Our own map, in the styles that the user can choose from. The first one is the default.
