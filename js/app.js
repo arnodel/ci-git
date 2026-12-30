@@ -74,6 +74,7 @@ let listedFirst = new Set(); // ids of the people to look for in the columbarium
 
 let isTracking = false;
 let isLocationOptional = false; // when true, don't bother the user if it is unavailable
+let hasLocationFailed = false; // unlike when the user is simply too far away
 let userPosition = null; // [lat, lng], only ever set near the cemetery
 let isUserInside = null; // the cemetery, once there is a position
 let wall = null; // of the cemetery
@@ -1113,6 +1114,7 @@ function updateStopCard() {
     $('stop-visited').classList.toggle('main', !gate);
     $('arrived-done').hidden = !hasArrived;
     $('arrived-bio').hidden = !hasArrived;
+    $('no-position').hidden = !hasLocationFailed || hasArrived || preview !== null;
     updateGate();
 }
 
@@ -1241,6 +1243,8 @@ function startTracking({ optional = false } = {}) {
     isLocationOptional = isTracking ? isLocationOptional && optional : optional;
     if (isTracking) return;
     isTracking = true;
+    hasLocationFailed = false;
+    updateStopCard();
     $('btn-locate').classList.add('locating');
     map.locate({ watch: true, enableHighAccuracy: true });
 }
@@ -1309,6 +1313,8 @@ function onPositionError({ code }) {
 
 function giveUpLocation(reason) {
     stopTracking();
+    hasLocationFailed = reason === 'locError';
+    updateStopCard();
     if (onlyNearby) showNearby(false);
     if (!isLocationOptional) tell(t(reason));
 }
@@ -1552,6 +1558,7 @@ $('gate-choice').onchange = () => {
     chosenGate = GATES.find(({ id }) => id === $('gate-choice').value);
     startRouteTo(destination);
 };
+$('position-retry').onclick = () => startTracking(); // and says so if it fails again
 $('arrived-bio').onclick = () => showGrave(destination);
 $('arrived-done').onclick = () => showTab('explore');
 $('stop-visited').onclick = () => {
