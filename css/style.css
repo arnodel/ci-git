@@ -16,19 +16,18 @@ body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: -app
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-#app-wrapper { position: relative; width: 100vw; height: 100vh; height: 100dvh; --tabs: 58px; }
+#app-wrapper { position: relative; overflow: hidden; overflow: clip; width: 100vw; height: 100vh; height: 100dvh; --tabs: 58px; }
 #map { position: absolute; inset: 0; z-index: 1; }
 
 /* --- Which screen shows what --- */
 #top-bar, #filters, #timeline, #no-results, #own-empty, .page { visibility: hidden; }
-[data-screen="map"] :is(#top-bar, #filters, #timeline, #no-results),
-[data-screen="list"] :is(#top-bar, #filters, #timeline, #no-results, #list-view),
+[data-screen="explore"] :is(#top-bar, #filters, #timeline, #no-results),
 [data-screen="walks"] #walks,
 [data-screen="info"] #info,
 [data-screen="own"] #own-empty { visibility: visible; }
 [data-screen="walking"] #tabs { display: none; }
 #app-wrapper[data-screen="walking"] { --tabs: 0px; }
-:is([data-screen="plan"], [data-screen="list"], [data-screen="walks"], [data-screen="own"], [data-screen="info"]) :is(#btn-locate, .leaflet-control-zoom) { display: none; }
+:is([data-screen="plan"], [data-screen="walks"], [data-screen="own"], [data-screen="info"]) :is(#btn-locate, .leaflet-control-zoom) { display: none; }
 
 /* --- Buttons: one main action at most in each place --- */
 .btn {
@@ -144,10 +143,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 #btn-locate svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; }
 #btn-locate.locating { color: var(--blue); animation: pulse-border 1.5s infinite; }
 
-/* --- Full pages: the list and the walks. On a wide screen, a column next to the map. --- */
+/* --- Full pages: the walks and the settings. On a wide screen, a column next to the map. --- */
 .page { position: absolute; top: 0; bottom: var(--tabs); left: 0; z-index: 500; width: 100%; overflow-y: auto; background: var(--paper); }
-#list-view { display: flex; flex-direction: column; padding: 118px 18px 20px; }
-.timeline-open #list-view { padding-top: 250px; }
 #walks { padding: 20px 18px 24px; font-size: 15px; line-height: 1.45; }
 #walks h2 { margin: 6px 0 14px; font-size: 24px; }
 #walks.welcome h2 { margin: 18px 0 10px; font-size: 19px; }
@@ -192,7 +189,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
     border-radius: 20px 20px 0 0; background: var(--paper); box-shadow: 0 -3px 16px rgba(60,45,20,0.18);
     transform: translateY(calc(100% + 70px)); visibility: hidden; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
 }
-.panel.open, [data-screen="plan"] #plan, [data-screen="walking"] #walking { transform: none; visibility: visible; }
+.panel.open, [data-screen="explore"] #explore, [data-screen="plan"] #plan, [data-screen="walking"] #walking { transform: none; visibility: visible; }
 .panel-header { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px 12px; border-bottom: 1px solid var(--line); }
 .panel-header > div { flex-grow: 1; min-width: 0; }
 .panel-header h2 { margin: 0; font-size: 22px; line-height: 1.2; }
@@ -205,16 +202,29 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .panel-footer .btn { flex-grow: 1; }
 .panel-footer .btn.main { flex-grow: 3; }
 
+/* Folded, only its top is above the tabs. Open, it goes up to the filters. */
+#explore { --above: 118px; height: calc(100vh - var(--tabs) - var(--above)); height: calc(100dvh - var(--tabs) - var(--above)); }
+#explore-title { display: flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding-bottom: 10px; color: var(--ink); font-size: 16px; }
+#explore-title svg { width: 20px; height: 20px; fill: none; stroke: var(--faint); stroke-width: 2; stroke-linecap: round; }
+#list-view { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+[data-screen="explore"]:not(.list-open) #explore { transform: translateY(calc(100% - 54px)); }
+[data-screen="explore"]:not(.list-open) #list-view { visibility: hidden; transition: visibility 0.3s; }
+.list-open.timeline-open #explore { --above: 250px; }
+.list-open #no-results { top: 190px; z-index: 2520; }
+.list-open.timeline-open #no-results { top: 320px; }
+/* A biography takes its place, with the grave above. The list then comes back where it was. */
+@media (max-width: 799px) { [data-screen="explore"].sheet-open #explore { transform: translateY(calc(100% + 70px)); } }
+
 #plan { max-height: max(50vh, 340px); max-height: max(50dvh, 340px); }
 #plan .panel-header { padding: 0 20px 10px; }
-#plan-top { flex-shrink: 0; touch-action: none; }
-#plan-fold { display: block; width: 100%; height: 22px; border: none; padding: 0; background: none; }
-#plan-fold::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5c9b1; }
+.panel-top { flex-shrink: 0; touch-action: none; cursor: pointer; }
+.fold-handle { display: block; width: 100%; height: 22px; border: none; padding: 0; background: none; }
+.fold-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5c9b1; }
 #plan-summary { white-space: pre-line; }
 #plan-clear { flex-shrink: 0; padding: 12px 14px; font-size: 14px; }
 .person.removed :is(.person-info, .person-index) { opacity: 0.5; }
 .person.removed .person-name { text-decoration: line-through; }
-@media (max-width: 799px) { #plan.folded :is(#plan-list, #plan-changes, #plan-clear) { display: none; } }
+#plan.folded :is(#plan-list, #plan-changes, #plan-clear) { display: none; }
 
 #walking { max-height: 62vh; max-height: 62dvh; }
 .walking-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 0; }
@@ -241,8 +251,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 9px -48px 2px 0; } /* also below the button that closes the sheet */
 .sheet-actions .btn { padding: 10px 14px; font-size: 14px; }
 :is(#sheet-star, #plan-add-all).saved { background: var(--gold-soft); color: var(--gold-text); }
-#sheet-see, [data-screen="list"] #sheet-directions, [data-screen="walking"] #sheet-directions { display: none; }
-[data-screen="list"] #sheet-see { display: block; }
+[data-screen="walking"] #sheet-directions { display: none; }
 #bottom-sheet .panel-content { padding: 16px 20px; }
 #wiki-img { float: left; display: none; max-width: 130px; margin: 0 15px 10px 0; border-radius: 8px; }
 #wiki-bio { margin: 0; font-size: 15px; line-height: 1.6; }
@@ -369,11 +378,11 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
     .sheet { max-height: 60dvh; }
     #toast { left: calc(50% + 205px); bottom: 84px; }
     #plan { max-height: calc(100dvh - 100px); }
-    #plan-top { padding-top: 16px; }
-    #plan-fold { display: none; }
+    /* An arrow says more than a handle to those with a mouse */
+    .fold-handle::before { width: 11px; height: 11px; border: solid var(--faint); border-width: 0 2.5px 2.5px 0; border-radius: 0; background: none; transform: translateY(2px) rotate(45deg); }
+    .fold-handle[aria-expanded="false"]::before { transform: translateY(7px) rotate(-135deg); }
+    .panel-top:hover .fold-handle::before { border-color: var(--ink); }
     [data-screen="walking"] #walking { border-radius: 0 20px 0 0; }
     #app-wrapper[data-screen] #btn-locate { display: flex; }
     #app-wrapper[data-screen] .leaflet-control-zoom { display: block; }
-    [data-screen] #sheet-see { display: none; }
-    [data-screen="list"] #sheet-directions { display: block; }
 }

@@ -57,7 +57,8 @@ const spotsById = new Map(); // by grave id
 let columbarium = null; // the spot of the columbarium
 
 let lang = pickLanguage(localStorage.getItem(LANGUAGE), navigator.languages);
-let tab = 'map'; // or 'list', 'walks', 'own'
+let tab = 'explore'; // or 'walks', 'own', 'info'
+let isListOpen = false; // above the map, or next to it on a wide screen, where it starts open
 let onlyNearby = false;
 let span = null; // { from, to }: only show the people who were around then; see timeline.js
 let lastSpan = null; // before the filter was removed
@@ -121,9 +122,9 @@ function showScreen() {
     updateRoomForPanels();
 }
 
-function showTab(name, { keepSheet = false } = {}) {
+function showTab(name) {
     hideToast();
-    if (!keepSheet) closeSheets();
+    closeSheets();
     if (tab === 'walks') endWelcome();
     const isSame = tab === name && !isPlanning;
     tab = name;
@@ -136,7 +137,7 @@ function showTab(name, { keepSheet = false } = {}) {
         $('info').scrollTop = 0;
         drawMapSamples();
     }
-    if (name === 'list' && isSame) $('list-view').scrollTop = 0;
+    if (name === 'explore' && isSame) uncoverMap();
     onWalkChange();
     if (name === 'own') openOwnWalk();
 }
@@ -148,30 +149,48 @@ function endWelcome() {
 
 const isOpen = id => $(id).classList.contains('open');
 
+function openList(isOpening) {
+    isListOpen = isOpening;
+    $('app-wrapper').classList.toggle('list-open', isListOpen);
+    $('explore-fold').setAttribute('aria-expanded', isListOpen);
+    updateCoveredHeight();
+}
+
+// On a wide screen, the list is next to the map, and only folded by its button.
+function uncoverMap() {
+    if (isListOpen && !wideScreen.matches) openList(false);
+}
+
 // The height taken by the tabs and the panel at the bottom: the buttons and the credits go above.
 function updateCoveredHeight() {
-    const { plan, walking, tabs } = Object.fromEntries(['plan', 'walking', 'tabs'].map(id => [id, $(id).offsetHeight]));
-    const covered = wideScreen.matches ? 0 : { plan: plan + tabs, walking }[currentScreen()] ?? tabs;
+    const [explore, plan, walking, tabs] = ['explore-top', 'plan', 'walking', 'tabs'].map(id => $(id).offsetHeight);
+    const screen = currentScreen();
+    const covered = wideScreen.matches ? 0 : { explore: explore + tabs, plan: plan + tabs, walking }[screen] ?? tabs;
     $('app-wrapper').style.setProperty('--covered', `${covered}px`);
     // The short messages stay above everything, as they come from buttons in the panels too
     const sheet = Math.max(0, ...['bottom-sheet', 'columbarium'].filter(isOpen).map(id => $(id).offsetHeight + tabs));
-    $('app-wrapper').style.setProperty('--below-toast', `${wideScreen.matches ? 0 : Math.max(covered, sheet)}px`);
+    const panel = screen === 'explore' && isListOpen ? tabs : covered; // the list goes up to the search
+    $('app-wrapper').style.setProperty('--below-toast', `${wideScreen.matches ? 0 : sheet || panel}px`);
 }
 
 // The cemetery can only be moved up when a panel would hide the south of it.
 function updateRoomForPanels() {
-    leaveRoomForPanel(map, isPlanning || itinerary !== null || isOpen('bottom-sheet') || isOpen('columbarium'));
+    const isSheetOpen = isOpen('bottom-sheet') || isOpen('columbarium');
+    $('app-wrapper').classList.toggle('sheet-open', isSheetOpen);
+    leaveRoomForPanel(map, isPlanning || itinerary !== null || isSheetOpen);
     updateCoveredHeight();
 }
 
 // What the panels leave of the map, in pixels from each side, with room for a label above a dot
 function mapMargins() {
-    if (wideScreen.matches) return { left: 490, top: 70, right: 70, bottom: 40 };
     const screen = currentScreen();
     const isOnWalk = screen === 'plan' || screen === 'walking';
     const sheet = ['bottom-sheet', 'columbarium'].find(isOpen);
+    const isFolded = !sheet && ((screen === 'explore' && !isListOpen) || (screen === 'plan' && isPlanFolded));
+    if (wideScreen.matches && !isFolded) return { left: 490, top: 70, right: 70, bottom: 40 };
     const sheetHeight = sheet ? parseFloat(getComputedStyle($(sheet)).maxHeight) : 0; // it grows once the biography is there
-    const panelHeight = isOnWalk ? $(screen).offsetHeight : 0;
+    const panel = { explore: 'explore-top', plan: 'plan', walking: 'walking' }[screen];
+    const panelHeight = panel ? $(panel).offsetHeight : 0;
     const tabsHeight = screen === 'walking' ? 0 : $('tabs').offsetHeight;
     return { left: 45, top: isOnWalk ? 55 : 165, right: 45, bottom: tabsHeight + Math.max(sheetHeight, panelHeight) + 20 };
 }
@@ -308,7 +327,10 @@ function spotAt(position) {
 
 function addSpot(position, onClick) {
     const spot = { items: [], position, marker: L.marker(position), labelKey: null };
-    spot.marker.on('click', () => onClick(spot));
+    spot.marker.on('click', () => {
+        uncoverMap();
+        onClick(spot);
+    });
     spots.push(spot);
     return spot;
 }
@@ -429,7 +451,10 @@ function updateVisibleGraves() {
         item.row.style.order = onlyNearby && userPosition ? Math.round(item.distance) : '';
         if (item.matches) updateListRow(item, words);
     }
-    $('no-results').hidden = items.length === 0 || items.some(item => item.matches);
+    const count = items.filter(item => item.matches).length;
+    const isSingular = count === 1 || (count === 0 && lang === 'fr');
+    $('explore-count').textContent = items.length === 0 ? t('loading') : `${count} ${t(isSingular ? 'grave' : 'graves')}`;
+    $('no-results').hidden = items.length === 0 || count > 0;
     $('search-clear').hidden = $('search-bar').value === '';
     updateFilters();
     renderColumbarium();
@@ -457,6 +482,7 @@ function setSpan(value) {
 
 function openTimeline(open) {
     isTimelineOpen = open;
+    if (open) closeSheets(); // both do not fit on small screens
     if (open && !span) span = lastSpan || eraSpan(eraIndex(INITIAL_YEAR), lastYear);
     updateVisibleGraves();
 }
@@ -696,7 +722,7 @@ async function showGrave(grave) {
     if (isTimelineOpen) openTimeline(false); // leaves more room for the map
     selectSpot(spotsById.get(grave.id));
     updateRoomForPanels();
-    if (!preview && (wideScreen.matches || currentScreen() !== 'list')) revealOnMap(selectedSpot.position);
+    if (!preview) revealOnMap(selectedSpot.position);
 
     const requestedLang = lang;
     const bio = (await loadBios(lang))[grave.id];
@@ -708,12 +734,7 @@ async function showGrave(grave) {
         $('wiki-link').href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(wikiTitleOf(grave).replace(/ /g, '_'))}`;
         $('wiki-link').style.display = 'inline-block';
     }
-}
-
-// From the list, where the map is hidden
-function seeOnMap() {
-    showTab('map', { keepSheet: true });
-    revealOnMap(selectedSpot.position, 17);
+    updateCoveredHeight();
 }
 
 // Links to the other people in the same grave.
@@ -774,7 +795,7 @@ function openColumbarium({ everyone = false, stops = [] } = {}) {
     updateRoomForPanels();
     renderColumbarium();
     $('columbarium-content').scrollTop = 0;
-    if (currentScreen() !== 'list') revealOnMap(COLUMBARIUM);
+    revealOnMap(COLUMBARIUM);
 }
 
 // Lists the people matching the search and the filters. The order does not change while it is open.
@@ -837,7 +858,7 @@ function showPlanOnMap() {
     if (isPlanning && plannedLegs.length > 0) showOnMap(plannedLegs.flatMap(leg => leg.coords));
 }
 
-// Only on narrow screens, where the panel hides a good part of the map
+// To see the part of the map that the panel hides
 function foldPlan(isFolded) {
     isPlanFolded = isFolded;
     $('plan').classList.toggle('folded', isFolded);
@@ -949,8 +970,12 @@ function startWalking(legs, { done = [], single = false } = {}) {
 
 function startRouteTo(grave) {
     const legs = routeTo([grave]);
-    if (legs.length === 0) tell(t('noRoute'));
-    else startWalking(legs, { single: true });
+    if (legs.length === 0) {
+        tell(t('noRoute'));
+        return;
+    }
+    uncoverMap();
+    startWalking(legs, { single: true });
 }
 
 // A walk that was going on when the app was closed
@@ -970,7 +995,7 @@ function quitWalking() {
     }
     itinerary = null;
     if (isSingleGrave) {
-        showTab('map');
+        showTab('explore');
         return;
     }
     if (progress.done.size > 0) progress.save(progress.walk, progress.done, false);
@@ -1226,7 +1251,7 @@ function updateLanguage() {
     for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
     for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
     const names = {
-        'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops',
+        'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops', 'explore-fold': 'list',
         'timeline-slider': 'timeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
         'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter', 'sheet-visited': 'visited',
         'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
@@ -1402,32 +1427,43 @@ $('btn-locate').onclick = () => {
 };
 
 $('own-empty-walks').onclick = () => showTab('walks');
-$('own-empty-map').onclick = () => showTab('map');
+$('own-empty-map').onclick = () => {
+    uncoverMap();
+    showTab('explore');
+};
 
 $('plan-back').onclick = () => showTab('walks');
 $('plan-add-all').onclick = addPlannedWalk;
 $('plan-clear').onclick = clearOwnWalk;
 
-// The top of the panel folds it, with a tap or a swipe.
-let swipeStart = 0;
-let isSwipe = false;
-function togglePlan(isFolded) {
-    if (wideScreen.matches || isFolded === isPlanFolded) return;
-    foldPlan(isFolded);
-    showPlanOnMap();
+// The top of a panel folds and unfolds it, with a tap or a swipe.
+function makeFoldable(top, { isFolded, fold }) {
+    let start = 0;
+    let isSwipe = false;
+    const isOtherButton = e => e.target.closest('button:not(.fold-handle)') !== null;
+    top.onpointerdown = e => {
+        start = e.clientY;
+        isSwipe = false;
+        if (!isOtherButton(e)) top.setPointerCapture(e.pointerId); // a mouse leaves it while swiping
+    };
+    top.onpointerup = e => {
+        isSwipe = Math.abs(e.clientY - start) > MIN_SWIPE;
+        const isDown = e.clientY > start;
+        if (isSwipe && isDown !== isFolded()) fold(isDown);
+    };
+    top.onclick = e => {
+        if (!isSwipe && !isOtherButton(e)) fold(!isFolded());
+        isSwipe = false;
+    };
 }
-$('plan-top').onpointerdown = e => {
-    swipeStart = e.clientY;
-    isSwipe = false;
-};
-$('plan-top').onpointerup = e => {
-    isSwipe = Math.abs(e.clientY - swipeStart) > MIN_SWIPE;
-    if (isSwipe) togglePlan(e.clientY > swipeStart);
-};
-$('plan-top').onclick = e => {
-    if (!isSwipe && !e.target.closest('#plan-back, #plan-clear')) togglePlan(!isPlanFolded);
-    isSwipe = false;
-};
+makeFoldable($('explore-top'), { isFolded: () => !isListOpen, fold: isDown => openList(!isDown) });
+makeFoldable($('plan-top'), {
+    isFolded: () => isPlanFolded,
+    fold: isDown => {
+        foldPlan(isDown);
+        showPlanOnMap();
+    },
+});
 
 $('plan-start').onclick = startPlannedWalk;
 $('plan-restart').onclick = () => {
@@ -1447,7 +1483,6 @@ $('stop-skip').onclick = advanceItinerary;
 
 $('sheet-star').onclick = () => toggleSaved(openGrave.id);
 $('sheet-visited').onclick = () => toggleVisited(openGrave.id);
-$('sheet-see').onclick = seeOnMap;
 $('sheet-directions').onclick = async () => {
     await dataLoaded;
     if (canRoute()) startRouteTo(openGrave);
@@ -1458,13 +1493,16 @@ $('close-columbarium').onclick = closeSheets;
 $('columbarium-show-all').onclick = () => openColumbarium({ everyone: true });
 
 map.on('click', closeSheets);
+// The list comes back after a biography opened from it, unless the map was used meanwhile.
+map.on('click dragstart', uncoverMap);
 map.on('moveend', updateMarkers);
 map.on('locationfound', onPosition);
 map.on('locationerror', onPositionError);
 
 const panelSizes = new ResizeObserver(updateCoveredHeight);
-for (const id of ['plan', 'walking', 'tabs', 'bottom-sheet', 'columbarium']) panelSizes.observe($(id));
-wideScreen.onchange = updateCoveredHeight;
+for (const id of ['explore-top', 'plan', 'walking', 'tabs', 'bottom-sheet', 'columbarium']) panelSizes.observe($(id));
+wideScreen.onchange = () => openList(wideScreen.matches);
+openList(wideScreen.matches);
 
 const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
 if (!localStorage.getItem(WELCOME_SEEN)) {
