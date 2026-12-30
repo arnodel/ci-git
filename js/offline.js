@@ -8,8 +8,10 @@ const LOCAL_PORT = '8191';
 
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
-export const canInstallByHand = () => !isInstalled()
-    && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)); // iPads claim to be Macs
+export const isAppleMobile = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPads claim to be Macs
+
+export const canInstallByHand = () => !isInstalled() && isAppleMobile();
 
 // Calls onReady when the app works offline, sometimes twice, and onUpdate with a function that starts the new
 // version when there is one.

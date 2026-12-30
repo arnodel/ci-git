@@ -35,7 +35,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 /* --- Buttons: one main action at most in each place --- */
 .btn {
     border: none; border-radius: 14px; padding: 12px 16px; background: var(--soft); color: var(--ink);
-    font-size: 15px; font-weight: 600; white-space: nowrap;
+    font-size: 15px; font-weight: 600; white-space: nowrap; text-align: center; text-decoration: none;
 }
 .btn.main { background: var(--ink); color: white; }
 .btn:disabled { opacity: 0.4; cursor: default; }
@@ -239,6 +239,10 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #stop-reason { margin-top: 2px; font-size: 14px; line-height: 1.35; }
 #stop-reason:empty { display: none; }
 #stop-distance { margin-top: 3px; color: var(--blue); font-size: 14px; font-weight: 600; }
+#gate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0 20px 10px; font-size: 14px; }
+#gate select { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; background: white; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; }
+#gate-metro { width: 100%; color: var(--faint); }
+.arrived #stop-label { color: var(--green); font-size: 16px; }
 #walking-stops { border-top: 1px solid var(--line); }
 
 .sheet { z-index: 2600; max-height: 52vh; max-height: 52dvh; }

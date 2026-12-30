@@ -60,6 +60,20 @@ export function formatDistance(metres, lang) {
     return `${(metres / 1000).toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', options)}\u00a0km`;
 }
 
+const WALKING_SPEED = 75; // metres per minute, on cobbles
+
+export function formatDuration(metres) {
+    const minutes = Math.max(1, Math.round(metres / WALKING_SPEED));
+    if (minutes < 60) return `${minutes}\u00a0min`;
+    return `${Math.floor(minutes / 60)}\u00a0h\u00a0${String(minutes % 60).padStart(2, '0')}`;
+}
+
+// The way to a place in the maps of the phone. Only the place is given, not where the user is.
+export function mapsLink([lat, lng], isApple) {
+    if (isApple) return `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=r`;
+    return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit`;
+}
+
 // The years of birth and death: "1810–1849", or "v. 1079–1142" when the first one is approximate.
 export function formatYears({ born, born_circa: bornCirca, died }, circa, separator = '–') {
     return [born && bornCirca ? `${circa}\u00a0${born}` : born || '?', died || '?'].join(separator);

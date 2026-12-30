@@ -1,15 +1,15 @@
 /* global L */
-import { COLUMBARIUM, MAIN_ENTRANCE, isNearCemetery } from './cemetery.js';
+import { COLUMBARIUM, GATES, MAIN_ENTRANCE, bestGate, isNearCemetery, isWithinWall } from './cemetery.js';
 import { pickLanguage, strings } from './i18n.js';
 import { Itinerary } from './itinerary.js';
 import { labels } from './labels.js';
 import { Background, columbariumIcon, createMap, createUserMarker, graveIcon, leaveRoomForPanel, limitZoomOut } from './map.js';
-import { canInstallByHand, keepOffline, watchInstallation } from './offline.js';
+import { canInstallByHand, isAppleMobile, keepOffline, watchInstallation } from './offline.js';
 import { PathNetwork, distance } from './routing.js';
 import { Progress } from './progress.js';
 import { selectForMap, selectLabels } from './selection.js';
 import { StoredSet } from './storage.js';
-import { formatDate, formatDistance, formatYears, labelOccupation, normalize } from './text.js';
+import { formatDate, formatDistance, formatDuration, formatYears, labelOccupation, mapsLink, normalize } from './text.js';
 import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
 import { VERSION } from './version.js';
 import { Walk } from './walk.js';
@@ -19,6 +19,7 @@ const MAX_LABELS = 15;
 const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
+const NEARLY_THERE = 50; // metres: closer than this, the time to walk is of no use
 const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when zoomed in
 const DOT_MARGIN = 20; // pixels: closer to the side of the screen, a dot is easily missed
 const MAX_CONNECTOR_DIST = 300; // further away than this, don't draw a line from the user to the route
@@ -74,6 +75,8 @@ let listedFirst = new Set(); // ids of the people to look for in the columbarium
 let isTracking = false;
 let isLocationOptional = false; // when true, don't bother the user if it is unavailable
 let userPosition = null; // [lat, lng], only ever set near the cemetery
+let isUserInside = null; // the cemetery, once there is a position
+let wall = null; // of the cemetery
 let userMarker = null;
 
 let network = null;
@@ -86,7 +89,10 @@ const removedStops = new Map(); // from the user's own walk since it was opened:
 let isPlanFolded = false; // to see more of the map
 let itinerary = null; // when walking
 let walkingStops = []; // ids of all its stops, in order, with those already done
-let isSingleGrave = false; // only showing the way to a grave, which is not a walk
+let destination = null; // when only showing the way to this grave, which is not a walk
+let hasArrived = false; // there
+let gate = null; // where to go in to get there, for someone who is not in the cemetery yet
+let chosenGate = null; // by the user, instead of the best one
 let isStopListOpen = false;
 let routeLine = null;
 let preview = null; // imaginary walk in progress: { walk, marker, reached, frame }
@@ -107,7 +113,7 @@ const joined = (...parts) => parts.filter(Boolean).join(' · ');
 
 // Everything on the screen follows from the current tab, unless a walk is planned or followed.
 function currentScreen() {
-    if (itinerary) return 'walking';
+    if (itinerary || hasArrived) return 'walking';
     return isPlanning ? 'plan' : tab;
 }
 
@@ -131,6 +137,7 @@ function showTab(name) {
     const isSame = tab === name && !isPlanning;
     tab = name;
     isPlanning = false;
+    hasArrived = false;
     if (name === 'walks') {
         renderWalks();
         $('walks').scrollTop = 0;
@@ -359,6 +366,7 @@ function addSpot(position, onClick) {
 
 // The stops of the walk being planned or followed, or null.
 function currentStops() {
+    if (hasArrived) return new Set([destination.id]);
     if (itinerary) return itinerary.stopIds;
     return isPlanning ? new Set(plannedLegs.map(leg => leg.id)) : null;
 }
@@ -848,7 +856,11 @@ function canRoute() {
 
 // Routes start from the user, or from the main entrance when they are not at the cemetery.
 function routeTo(graves, defaultStart = MAIN_ENTRANCE) {
-    return network.route(userPosition || defaultStart, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
+    return routeFrom(userPosition || defaultStart, graves);
+}
+
+function routeFrom(start, graves) {
+    return network.route(start, graves.map(grave => ({ id: grave.id, position: positionOf(grave) })));
 }
 
 const graveOf = id => itemsById.get(id).grave;
@@ -924,10 +936,10 @@ function renderPlan() {
 
     const total = plannedLegs.reduce((sum, leg) => sum + leg.dist, 0);
     $('plan-title').textContent = plannedWalk ? plannedWalk.name[lang] : t('ownWalk');
-    const size = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)}`;
+    const size = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${formatDuration(total)}`;
     const start = t(userPosition ? 'fromPosition' : 'fromEntrance');
     // Always on two lines next to the button, for the list not to move when stops are removed
-    $('plan-summary').textContent = isEmpty ? `${t('ownEmpty')}\n\u00a0` : isOwn ? `${size}\n${start}` : `${size} · ${start}`;
+    $('plan-summary').textContent = isEmpty ? `${t('ownEmpty')}\n\u00a0` : `${size}\n${start}`;
     $('plan-list').replaceChildren(...planRows().map(id => {
         if (removedStops.has(id)) return removedRow(graveOf(id));
         const index = plannedLegs.findIndex(leg => leg.id === id);
@@ -979,26 +991,31 @@ function startPlannedWalk() {
     startWalking(routeTo(remaining, lastDone && positionOf(graveOf(lastDone))), { done });
 }
 
-function startWalking(legs, { done = [], single = false } = {}) {
+function startWalking(legs, { done = [], to = null } = {}) {
     itinerary = new Itinerary(network, legs);
     walkingStops = [...done, ...legs.map(leg => leg.id)];
-    isSingleGrave = single;
+    destination = to;
+    hasArrived = false;
+    if (!to) gate = null;
     isStopListOpen = false;
     isPlanning = false;
     closeSheets();
     onWalkChange();
-    showOnMap(single ? itinerary.coords : itinerary.legs[0].coords);
+    showOnMap(to ? [...(gate && userPosition ? [userPosition] : []), ...itinerary.coords] : itinerary.legs[0].coords);
     if (!preview) startTracking({ optional: true });
 }
 
+// Shows the way to a grave, from the best gate for someone who is not in the cemetery.
 function startRouteTo(grave) {
-    const legs = routeTo([grave]);
+    const position = positionOf(grave);
+    gate = userPosition && isUserInside ? null : chosenGate || bestGate(network, position, userPosition);
+    const legs = routeFrom(gate ? gate.position : userPosition, [grave]);
     if (legs.length === 0) {
         tell(t('noRoute'));
         return;
     }
     uncoverMap();
-    startWalking(legs, { single: true });
+    startWalking(legs, { to: grave });
 }
 
 // A walk that was going on when the app was closed
@@ -1017,7 +1034,7 @@ function quitWalking() {
         return;
     }
     itinerary = null;
-    if (isSingleGrave) {
+    if (destination) {
         showTab('explore');
         return;
     }
@@ -1028,11 +1045,16 @@ function quitWalking() {
 }
 
 function finishWalking() {
-    showToast(t(isSingleGrave ? 'arrived' : 'finished'));
-    if (!isSingleGrave) progress.clear();
     itinerary = null;
-    if (isSingleGrave) onWalkChange();
-    else planWalk(plannedWalk);
+    if (destination) {
+        hasArrived = true;
+        gate = null;
+        onWalkChange();
+        return;
+    }
+    showToast(t('finished'));
+    progress.clear();
+    planWalk(plannedWalk);
 }
 
 function advanceItinerary() {
@@ -1048,7 +1070,7 @@ function advanceItinerary() {
 
 // Call when a walk is planned, started or stopped, or when its stops have changed.
 function onWalkChange() {
-    if (itinerary && !preview && !isSingleGrave) {
+    if (itinerary && !preview && !destination) {
         progress.save(plannedId(), walkingStops.filter(id => !itinerary.stopIds.has(id)), true);
     }
     updateStopCard();
@@ -1070,17 +1092,37 @@ function drawRoute() {
 }
 
 function updateStopCard() {
-    if (!itinerary || itinerary.finished) return;
-    const grave = graveOf(itinerary.currentStopId);
-    const title = t(preview ? 'previewing' : isSingleGrave ? 'goingTo' : 'nextStop');
-    const number = walkingStops.length - itinerary.legs.length + 1;
-    $('stop-label').textContent = isSingleGrave ? title : `${title} · ${number}/${walkingStops.length}`;
+    if (!hasArrived && (!itinerary || itinerary.finished)) return;
+    const grave = hasArrived ? destination : graveOf(itinerary.currentStopId);
+    $('walking').classList.toggle('arrived', hasArrived);
+    if (hasArrived || destination) {
+        $('stop-label').textContent = t(hasArrived ? 'arrived' : 'goingTo');
+    } else {
+        const number = walkingStops.length - itinerary.legs.length + 1;
+        $('stop-label').textContent = `${t(preview ? 'previewing' : 'nextStop')} · ${number}/${walkingStops.length}`;
+    }
     $('stop-name').textContent = nameOf(grave);
     $('stop-reason').textContent = reasonOf(grave);
-    $('stop-distance').textContent = joined(formatDistance(itinerary.remainingDistance, lang), nicheOf(grave));
-    $('walking-list').hidden = isSingleGrave;
-    $('stop-skip').hidden = isSingleGrave || preview !== null;
-    $('stop-visited').hidden = preview !== null;
+    const metres = hasArrived ? 0 : itinerary.remainingDistance;
+    $('stop-distance').textContent = joined(!hasArrived && formatDistance(metres, lang), metres >= NEARLY_THERE && formatDuration(metres), nicheOf(grave));
+    $('walking-quit').hidden = hasArrived;
+    $('walking-list').hidden = destination !== null;
+    $('stop-skip').hidden = destination !== null || preview !== null;
+    $('stop-visited').hidden = hasArrived || preview !== null;
+    $('stop-visited').textContent = t(destination ? 'found' : 'visitedBtn');
+    $('stop-visited').classList.toggle('main', !gate);
+    $('arrived-done').hidden = !hasArrived;
+    $('arrived-bio').hidden = !hasArrived;
+    updateGate();
+}
+
+function updateGate() {
+    $('gate').hidden = !gate;
+    $('gate-link').hidden = !gate;
+    if (!gate) return;
+    $('gate-choice').replaceChildren(...GATES.map(({ id, name }) => new Option(t(name), id, false, id === gate.id)));
+    $('gate-metro').textContent = joined(t('metro').replace('{name}', gate.metro), gate.isLimited && t('gateLimited'));
+    $('gate-link').href = mapsLink(gate.position, isAppleMobile());
 }
 
 function renderWalkingStops() {
@@ -1219,6 +1261,7 @@ function onPosition({ latlng, accuracy }) {
 
     const isFirst = !userPosition;
     userPosition = position;
+    isUserInside = !wall || isWithinWall(position, wall, isUserInside);
     updateDistances();
     updateVisibleGraves(); // the list shows the distances
     if (isFirst) {
@@ -1227,7 +1270,10 @@ function onPosition({ latlng, accuracy }) {
     } else {
         userMarker.setLatLng(userPosition);
     }
-    if (itinerary && !preview) {
+    if (itinerary && !preview && destination && !isUserInside) {
+        if (!gate) startRouteTo(destination); // gone out
+    } else if (itinerary && !preview) {
+        gate = null;
         const reached = moveAlongItinerary(userPosition, markVisited);
         // Finding someone's niche takes their number, even once their stop is ticked off.
         const inColumbarium = reached.filter(id => itemsById.get(id).grave.columbarium);
@@ -1240,6 +1286,8 @@ function onFirstPosition() {
     if (preview) return; // stopping the imaginary walk plans the route again
     if (isPlanning) {
         planRoute(gravesOf(plannedLegs));
+    } else if (itinerary && destination) {
+        startRouteTo(destination);
     } else if (itinerary) {
         const legs = routeTo(gravesOf(itinerary.legs));
         const done = walkingStops.filter(id => !itinerary.stopIds.has(id));
@@ -1356,7 +1404,9 @@ async function loadGraves() {
 
 async function loadMap() {
     try {
-        background.setData(await fetchJSON('map.json'));
+        const data = await fetchJSON('map.json');
+        wall = data.wall;
+        background.setData(data);
         if (tab === 'info') drawMapSamples();
     } catch (err) {
         console.error('Unable to load the map:', err); // the graves and the itineraries still work
@@ -1497,7 +1547,13 @@ $('plan-preview').onclick = () => startPreview(plannedLegs);
 
 $('walking-quit').onclick = quitWalking;
 $('walking-list').onclick = toggleStopList;
-$('stop-card').onclick = () => { if (!itinerary.finished) showGrave(graveOf(itinerary.currentStopId)); };
+$('stop-card').onclick = () => showGrave(hasArrived ? destination : graveOf(itinerary.currentStopId));
+$('gate-choice').onchange = () => {
+    chosenGate = GATES.find(({ id }) => id === $('gate-choice').value);
+    startRouteTo(destination);
+};
+$('arrived-bio').onclick = () => showGrave(destination);
+$('arrived-done').onclick = () => showTab('explore');
 $('stop-visited').onclick = () => {
     markVisited(itinerary.currentStopId);
     advanceItinerary();
@@ -1508,6 +1564,7 @@ $('sheet-star').onclick = () => toggleSaved(openGrave.id);
 $('sheet-visited').onclick = () => toggleVisited(openGrave.id);
 $('sheet-directions').onclick = async () => {
     await dataLoaded;
+    chosenGate = null;
     if (canRoute()) startRouteTo(openGrave);
 };
 $('sheet-place').onclick = () => openColumbarium({ everyone: true });

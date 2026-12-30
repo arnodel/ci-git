@@ -194,11 +194,20 @@
             <span id="stop-reason"></span>
             <span id="stop-distance"></span>
         </button>
+        <!-- Where to go in, until then -->
+        <div id="gate" hidden>
+            <label for="gate-choice" data-text="gateFrom"></label>
+            <select id="gate-choice"></select>
+            <span id="gate-metro"></span>
+        </div>
         <div id="walking-stops" class="panel-content" hidden></div>
         <div class="panel-footer">
             <button id="walking-list" class="btn"></button>
             <button id="stop-skip" class="btn" data-text="skip"></button>
-            <button id="stop-visited" class="btn main" data-text="visitedBtn"></button>
+            <button id="stop-visited" class="btn main"></button>
+            <a id="gate-link" class="btn main" target="_blank" rel="noopener noreferrer" data-text="toGate"></a>
+            <button id="arrived-done" class="btn" data-text="finish"></button>
+            <button id="arrived-bio" class="btn main" data-text="readBio"></button>
         </div>
     </div>
 
@@ -225,8 +234,8 @@
                 <p id="sheet-also"></p>
                 <button id="sheet-place" class="link"></button>
                 <div class="sheet-actions">
+                    <button id="sheet-directions" class="btn main" data-text="directions"></button>
                     <button id="sheet-star" class="btn"></button>
-                    <button id="sheet-directions" class="btn" data-text="directions"></button>
                 </div>
             </div>
             <button id="close-sheet" class="round">✕</button>

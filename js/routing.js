@@ -49,6 +49,11 @@ function closestPointOnSegment(p, a, b) {
     };
 }
 
+// How far a position is from a line, in metres.
+export function distanceToLine(position, coords) {
+    return Math.min(...coords.slice(1).map((end, i) => closestPointOnSegment(position, coords[i], end).dist));
+}
+
 class MinHeap {
     items = [];
 
