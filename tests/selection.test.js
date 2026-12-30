@@ -38,3 +38,9 @@ test('a dropped label does not hide others', () => {
 test('labels stop at the limit', () => {
     assert.equal(selectLabels([label('a', 0, 0), label('b', 0, 40), label('c', 0, 80)], 2).size, 2);
 });
+
+test('selectForMap takes the preferred ones first, but keeps the order of fame', () => {
+    const items = ['a', 'b', 'c', 'd'];
+    const selected = selectForMap(items, { limit: 2, isPinned: () => false, isPreferred: item => item === 'd', isInView: () => true });
+    assert.deepEqual([...selected], ['a', 'd']);
+});

@@ -107,3 +107,12 @@ test('only positions around the cemetery are used', () => {
     assert.ok(!isNearCemetery([48.8867, 2.3431], 100)); // Montmartre
     assert.ok(isNearCemetery([48.8867, 2.3431], 5000)); // could be anywhere in Paris
 });
+
+test('a vague position updates the way, but does not count as an arrival', () => {
+    const itinerary = new Itinerary(network, plan());
+    const first = itinerary.legs[0];
+    assert.deepEqual(itinerary.moveTo(first.position, false), []);
+    assert.equal(itinerary.currentStopId, first.id);
+    assert.ok(itinerary.remainingDistance < 30);
+    assert.deepEqual(itinerary.moveTo(first.position), [first.id]);
+});

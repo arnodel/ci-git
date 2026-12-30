@@ -250,8 +250,8 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #columbarium { z-index: 2550; } /* the biography of someone in it opens above */
 #columbarium-show-all { display: block; margin: 12px auto; }
 #sheet-intro { color: var(--faint); font-family: var(--serif); font-size: 14px; font-style: italic; }
-#sheet-visited { width: 34px; height: 30px; border: none; padding: 0; background: none; color: #a2967f; font-family: system-ui, sans-serif; font-size: 18px; }
-#sheet-visited.visited { border-radius: 15px; background: var(--green-soft); color: var(--green); }
+#sheet-visited { margin-bottom: -6px; color: var(--faint); font-weight: normal; }
+#sheet-visited.visited { color: var(--green); font-weight: 600; text-decoration-color: transparent; }
 #bottom-sheet #sheet-dates { font-size: 17px; font-variant-numeric: tabular-nums; }
 #sheet-age { margin-left: 3px; color: var(--faint); font-size: 14px; font-style: italic; }
 #sheet-also button { border: none; padding: 2px 0 2px 6px; background: none; color: var(--ink); font-weight: 600; }
@@ -342,7 +342,10 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .custom-marker-wrapper { background: transparent; border: none; }
 .marker-dot { width: 16px; height: 16px; border-radius: 50%; background: #999; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.4); transition: all 0.2s ease; }
 .marker-dot.starred { background: #f5b041; width: 20px; height: 20px; border-width: 3px; z-index: 1000; }
-.marker-dot.visited { border-color: #2ecc71; }
+/* The same tick as in the lists. A green ring would be lost on a map that is mostly green. */
+.marker-dot.visited { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-width: 2px; background: var(--green); }
+.marker-dot.visited::after { content: ''; width: 5px; height: 9px; margin-top: -2px; border: solid white; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.marker-dot.starred.visited::after { border-color: var(--ink); }
 
 /* Four niches in a wall */
 .columbarium-marker {
@@ -375,7 +378,7 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 .style-garden .marker-label { border-color: #b9c9a6; }
 .style-garden .marker-dot { background: #5d6b52; }
 .style-engraving .marker-dot.starred, .style-garden .marker-dot.starred { background: #f5b041; }
-.style-engraving .marker-dot.visited, .style-garden .marker-dot.visited { border-color: #2ecc71; }
+.style-engraving .marker-dot.visited:not(.starred), .style-garden .marker-dot.visited:not(.starred) { background: var(--green); }
 
 /* --- A column on the left --- */
 @media (min-width: 800px), (min-width: 560px) and (max-height: 500px) {

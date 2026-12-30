@@ -50,7 +50,13 @@ export function allOccupations(bestKnownFor, occupations, gender) {
 // Like "28 décembre 2026", from "2026-12-28"
 export function formatDate(date, lang) {
     const options = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
-    return new Date(date).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', options);
+    if (lang !== 'fr') return new Date(date).toLocaleDateString('en-GB', options);
+    return new Date(date).toLocaleDateString('fr-FR', options).replace(/^1 /, '1er ');
+}
+
+// Like "2026-12-28", where the user is
+export function toDate(time) {
+    return [time.getFullYear(), time.getMonth() + 1, time.getDate()].map(number => String(number).padStart(2, '0')).join('-');
 }
 
 // Like "365 m" or "2,3 km"

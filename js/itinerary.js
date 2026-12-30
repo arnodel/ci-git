@@ -16,10 +16,11 @@ export class Itinerary {
     get coords() { return this.legs.flatMap(leg => leg.coords); }
     get remainingDistance() { return this.finished ? 0 : pathLength(this.legs[0].coords); }
 
-    // Call on each new position. Returns the ids of the stops just reached.
-    moveTo(position) {
+    // Call on each new position. Returns the ids of the stops just reached: none when the position
+    // is too vague to tell.
+    moveTo(position, isPrecise = true) {
         const reached = [];
-        while (!this.finished && this.#hasArrived(position)) reached.push(this.legs.shift().id);
+        while (isPrecise && !this.finished && this.#hasArrived(position)) reached.push(this.legs.shift().id);
         this.#reroute(position);
         return reached;
     }

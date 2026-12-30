@@ -8,8 +8,8 @@ import { canInstallByHand, isAppleMobile, keepOffline, watchInstallation } from 
 import { PathNetwork, distance } from './routing.js';
 import { Progress } from './progress.js';
 import { selectForMap, selectLabels } from './selection.js';
-import { StoredSet } from './storage.js';
-import { formatDate, formatDistance, formatDuration, formatYears, labelOccupation, mapsLink, normalize } from './text.js';
+import { StoredSet, StoredVisits } from './storage.js';
+import { formatDate, formatDistance, formatDuration, formatYears, labelOccupation, mapsLink, normalize, toDate } from './text.js';
 import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
 import { VERSION } from './version.js';
 import { Walk } from './walk.js';
@@ -19,6 +19,7 @@ const MAX_LABELS = 15;
 const LABEL_GAP = 16; // pixels between the centre of a dot and its label
 const SCREEN_AREA_PER_DOT = 8000; // in square pixels: about 40 dots on a phone
 const NEARBY_DIST = 100; // metres
+const PRECISE = 30; // metres: with a position vaguer than this, stops have to be ticked off by hand
 const NEARLY_THERE = 50; // metres: closer than this, the time to walk is of no use
 const SAME_PLACE_DIST = 1.5; // metres: closer than this, dots overlap even when zoomed in
 const DOT_MARGIN = 20; // pixels: closer to the side of the screen, a dot is easily missed
@@ -42,7 +43,7 @@ const $ = id => document.getElementById(id);
 const map = createMap('map');
 const background = new Background(map);
 const saved = new StoredSet('itinerary');
-const visited = new StoredSet('visited');
+const visited = new StoredVisits('visited');
 const progress = new Progress('walk');
 // With a column on the left, and the map always visible next to it. Also in style.css.
 const columnLayout = matchMedia('(min-width: 800px), (min-width: 560px) and (max-height: 500px)');
@@ -417,7 +418,8 @@ function updateGraveStatus(id) {
     if (openGrave && openGrave.id === id) {
         $('sheet-star').classList.toggle('saved', saved.has(id));
         $('sheet-star').textContent = t(saved.has(id) ? 'removeStar' : 'addStar');
-        $('sheet-visited').classList.toggle('visited', isVisited(id));
+        $('sheet-visited').classList.toggle('visited', visited.has(id));
+        $('sheet-visited').textContent = visitOf(id);
     }
 }
 
@@ -455,14 +457,38 @@ function setSaved(ids, isSaved) {
     if (isSaved) keepPhotos();
 }
 
-function toggleVisited(id) {
-    visited.toggle(id);
-    updateGraveStatus(id);
+function visitOf(id) {
+    if (!visited.has(id)) return t('markVisited');
+    const date = visited.dateOf(id);
+    if (!date) return t('visitedBefore');
+    return date === toDate(new Date()) ? t('visitedToday') : t('visitedOn').replace('{date}', formatDate(date, lang));
+}
+
+// A visit from another day can be replaced with one today. A tap by mistake is undone with another.
+async function changeVisit(id) {
+    const isOld = visited.has(id) && visited.dateOf(id) !== toDate(new Date());
+    const reply = isOld ? await ask(visitOf(id), t('visitedAgain'), { other: t('unmarkVisited') }) : !visited.has(id) || 'other';
+    if (!reply) return;
+    if (reply !== 'other') {
+        markVisited(id);
+        return;
+    }
+    for (const other of visitedWith(id)) {
+        visited.remove(other);
+        updateGraveStatus(other);
+    }
+}
+
+// Those who share a grave are visited together, unlike those of the columbarium.
+function visitedWith(id) {
+    return graveOf(id).columbarium ? [id] : spotsById.get(id).items.map(({ grave }) => grave.id);
 }
 
 function markVisited(id) {
-    visited.set(id, true);
-    updateGraveStatus(id);
+    for (const other of visitedWith(id)) {
+        visited.add(other, toDate(new Date()));
+        updateGraveStatus(other);
+    }
 }
 
 function searchWords() {
@@ -613,6 +639,7 @@ function updateMarkers() {
     const selected = selectForMap(spots.filter(spot => spot === selectedSpot || isStop(spot) || (!isPlanning && spot.items.some(item => item.matches))), {
         limit: Math.round(width * height / SCREEN_AREA_PER_DOT),
         isPinned,
+        isPreferred: spot => spot.items.some(({ grave }) => isVisited(grave.id)),
         isInView: ({ position }) => view.contains(position),
     });
 
@@ -1222,8 +1249,8 @@ function stopPreview() {
 }
 
 // Updates the itinerary for a new position, real or imaginary. Returns the ids of the stops reached.
-function moveAlongItinerary(position, onReached) {
-    const reached = itinerary.moveTo(position);
+function moveAlongItinerary(position, onReached, isPrecise = true) {
+    const reached = itinerary.moveTo(position, isPrecise);
     reached.forEach(onReached);
     if (itinerary.finished && !preview) {
         finishWalking();
@@ -1278,7 +1305,7 @@ function onPosition({ latlng, accuracy }) {
         if (!gate) startRouteTo(destination); // gone out
     } else if (itinerary && !preview) {
         gate = null;
-        const reached = moveAlongItinerary(userPosition, markVisited);
+        const reached = moveAlongItinerary(userPosition, markVisited, accuracy <= PRECISE);
         // Finding someone's niche takes their number, even once their stop is ticked off.
         const inColumbarium = reached.filter(id => itemsById.get(id).grave.columbarium);
         if (inColumbarium.length > 0 && !isOpen('columbarium')) openColumbarium({ everyone: true, stops: inColumbarium });
@@ -1330,7 +1357,7 @@ function updateLanguage() {
     const names = {
         'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops', 'explore-fold': 'list',
         'timeline-slider': 'timeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
-        'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter', 'sheet-visited': 'visited',
+        'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter',
         'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
     };
     for (const [id, name] of Object.entries(names)) {
@@ -1568,7 +1595,7 @@ $('stop-visited').onclick = () => {
 $('stop-skip').onclick = advanceItinerary;
 
 $('sheet-star').onclick = () => toggleSaved(openGrave.id);
-$('sheet-visited').onclick = () => toggleVisited(openGrave.id);
+$('sheet-visited').onclick = () => changeVisit(openGrave.id);
 $('sheet-directions').onclick = async () => {
     await dataLoaded;
     chosenGate = null;

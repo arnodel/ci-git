@@ -80,7 +80,7 @@ export class Background {
 }
 
 export function graveIcon({ isSaved, isVisited, isSelected }) {
-    const size = isSaved ? 20 : 16;
+    const size = isSaved || isVisited ? 20 : 16;
     return L.divIcon({
         className: 'custom-marker-wrapper',
         html: `<div class="marker-dot${isSaved ? ' starred' : ''}${isVisited ? ' visited' : ''}${isSelected ? ' selected' : ''}"></div>`,

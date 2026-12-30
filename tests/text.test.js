@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { COLUMBARIUM } from '../js/cemetery.js';
 import { labels } from '../js/labels.js';
-import { allOccupations, formatDate, formatDuration, formatYears, labelOccupation, mapsLink, normalize, resolveGender } from '../js/text.js';
+import { allOccupations, formatDate, formatDuration, formatYears, labelOccupation, mapsLink, normalize, resolveGender, toDate } from '../js/text.js';
 
 test('normalize strips accents and case', () => {
     assert.equal(normalize('Molière'), 'moliere');
@@ -128,4 +128,11 @@ test('formatDuration gives the time to walk', () => {
 test('mapsLink only gives the destination', () => {
     assert.equal(mapsLink([48.86, 2.39], true), 'https://maps.apple.com/?daddr=48.86,2.39&dirflg=r');
     assert.equal(mapsLink([48.86, 2.39], false), 'https://www.google.com/maps/dir/?api=1&destination=48.86,2.39&travelmode=transit');
+});
+
+test('dates are those of where the user is, and the first of the month is right in French', () => {
+    assert.equal(toDate(new Date(2027, 0, 1, 0, 30)), '2027-01-01');
+    assert.equal(toDate(new Date(2026, 11, 31, 23, 30)), '2026-12-31');
+    assert.equal(formatDate('2027-01-01', 'fr'), '1er janvier 2027');
+    assert.equal(formatDate('2027-01-11', 'fr'), '11 janvier 2027');
 });
