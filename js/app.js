@@ -8,6 +8,7 @@ import { canInstallByHand, isAppleMobile, keepOffline, watchInstallation } from 
 import { PathNetwork, distance } from './routing.js';
 import { Progress } from './progress.js';
 import { selectForMap, selectLabels } from './selection.js';
+import { graveLink, readLink, summarizeNames, walkFrom, walkIdOf, walkLink } from './share.js';
 import { StoredSet, StoredVisits } from './storage.js';
 import { formatDate, formatDistance, formatDuration, formatYears, labelOccupation, mapsLink, normalize, toDate } from './text.js';
 import { BEFORE, ERAS, FIRST_YEAR, countByYear, eraIndex, eraSpan, isAround, isEra, middleOf, yearSpan } from './timeline.js';
@@ -32,6 +33,7 @@ const INITIAL_YEAR = 1900; // the timeline opens on its era
 const WELCOME_SEEN = 'helpSeen';
 const LANGUAGE = 'lang';
 const MAP_STYLE = 'mapStyle';
+const SHARED_WALK = 'sharedWalk'; // the id of the last one received
 
 const TOAST_TIME = 5000; // milliseconds
 const WALK_UPDATE_INTERVAL = 100; // milliseconds between route updates during a preview
@@ -134,6 +136,7 @@ function showScreen() {
 
 function showTab(name) {
     hideToast();
+    forgetLink();
     closeSheets();
     if (tab === 'walks') endWelcome();
     const isSame = tab === name && !isPlanning;
@@ -832,6 +835,7 @@ async function keepPhotos() {
 }
 
 function closeSheet() {
+    if (!isPlanning) forgetLink();
     $('bottom-sheet').classList.remove('open');
     selectSpot(null);
     updateRoomForPanels();
@@ -895,6 +899,7 @@ const graveOf = id => itemsById.get(id).grave;
 const gravesOf = legs => legs.map(leg => graveOf(leg.id));
 
 const plannedId = () => (plannedWalk ? plannedWalk.id : OWN_WALK);
+const nameOfWalk = walk => (walk ? (walk.isShared ? t('sharedWalk') : walk.name[lang]) : t('ownWalk'));
 const stopsOf = walk => (walk ? walk.stops.filter(id => itemsById.has(id)).map(graveOf) : savedGraves());
 
 // Shows a walk before starting it: a ready-made one, or the user's own when null.
@@ -949,7 +954,10 @@ function renderPlan() {
     const areAllSaved = plannedLegs.every(leg => saved.has(leg.id));
     $('plan-back').hidden = isOwn;
     const isEmpty = plannedLegs.length === 0; // everyone was just removed
-    $('plan-clear').hidden = !isOwn;
+    $('plan-clear').hidden = !isOwn && !plannedWalk.isShared;
+    $('plan-clear').title = t(isOwn ? 'clearOwn' : 'forgetShared');
+    $('plan-clear').setAttribute('aria-label', $('plan-clear').title);
+    $('plan-share').disabled = isEmpty;
     $('plan-clear').disabled = isEmpty;
     $('plan-changes').hidden = isOwn;
     $('plan-add-all').classList.toggle('saved', areAllSaved);
@@ -963,7 +971,7 @@ function renderPlan() {
     $('plan-start').textContent = done > 0 ? `${t('resume')} · ${plannedLegs.length - done} ${t('remaining')}` : t('start');
 
     const total = plannedLegs.reduce((sum, leg) => sum + leg.dist, 0);
-    $('plan-title').textContent = plannedWalk ? plannedWalk.name[lang] : t('ownWalk');
+    $('plan-title').textContent = nameOfWalk(plannedWalk);
     const size = `${plannedLegs.length} ${t(plannedLegs.length === 1 ? 'grave' : 'graves')} · ${formatDistance(total, lang)} · ${formatDuration(total)}`;
     const start = t(userPosition ? 'fromPosition' : 'fromEntrance');
     // Always on two lines next to the button, for the list not to move when stops are removed
@@ -1002,6 +1010,18 @@ async function addPlannedWalk() {
     setSaved(stops, true);
 }
 
+async function clearPlannedWalk() {
+    if (plannedWalk) await forgetSharedWalk(plannedWalk);
+    else await clearOwnWalk();
+}
+
+async function forgetSharedWalk({ id }) {
+    if (!await ask(t('forgetSharedConfirm'), t('remove'))) return;
+    localStorage.removeItem(SHARED_WALK);
+    if (progress.walk === id) progress.clear();
+    showTab('walks');
+}
+
 async function clearOwnWalk() {
     if (!await ask(t('clearOwnConfirm'), t('removeAll'))) return;
     isPlanning = false;
@@ -1030,7 +1050,9 @@ function startWalking(legs, { done = [], to = null } = {}) {
     closeSheets();
     onWalkChange();
     showOnMap(to ? [...(gate && userPosition ? [userPosition] : []), ...itinerary.coords] : itinerary.legs[0].coords);
-    if (!preview) startTracking({ optional: true });
+    if (preview) return;
+    forgetLink(); // from now on, the walk is resumed as any other
+    startTracking({ optional: true });
 }
 
 // Shows the way to a grave, from the best gate for someone who is not in the cemetery.
@@ -1048,7 +1070,7 @@ function startRouteTo(grave) {
 
 // A walk that was going on when the app was closed
 function resumeWalk() {
-    const walk = walks.find(({ id }) => id === progress.walk) || null;
+    const walk = walkFrom(progress.walk);
     if (!progress.isActive || networkFailed || (!walk && progress.walk !== OWN_WALK)) return;
     tab = walk ? 'walks' : 'own';
     planWalk(walk);
@@ -1177,12 +1199,16 @@ function toggleStopList() {
 // --- Choice of a walk ---
 
 function renderWalks() {
-    $('walks-list').replaceChildren(...walks.map(walk => {
+    const shared = walkFrom(localStorage.getItem(SHARED_WALK));
+    const isKnown = shared !== null && stopsOf(shared).length > 0; // once the graves are loaded
+    $('walks-list').replaceChildren(...[...(isKnown ? [shared] : []), ...walks].map(walk => {
         const card = document.createElement('button');
         card.className = 'walk-card';
-        const done = progress.doneAmong(walk.id, walk.stops).length;
-        const size = `${walk.stops.length} ${t('graves')} · ${formatDistance(walk.length * 1000, lang)}`;
-        const texts = { 'walk-name': walk.name[lang], 'walk-size': done > 0 ? `${t('inProgress')} · ${done}/${walk.stops.length}` : size, 'walk-about': walk.about[lang] };
+        const stops = walk.isShared ? stopsOf(walk).map(grave => grave.id) : walk.stops;
+        const done = progress.doneAmong(walk.id, stops).length;
+        const size = joined(`${stops.length} ${t(stops.length === 1 ? 'grave' : 'graves')}`, walk.length && formatDistance(walk.length * 1000, lang));
+        const about = walk.isShared ? summarizeStops(stops.map(graveOf)) : walk.about[lang];
+        const texts = { 'walk-name': nameOfWalk(walk), 'walk-size': done > 0 ? `${t('inProgress')} · ${done}/${stops.length}` : size, 'walk-about': about };
         for (const [className, text] of Object.entries(texts)) {
             const span = document.createElement('span');
             span.className = className;
@@ -1203,6 +1229,70 @@ async function chooseWalk(walk, card) {
     endWelcome();
     closeSheets();
     planWalk(walk);
+}
+
+// --- Sharing ---
+
+const summarizeStops = graves => summarizeNames(graves.map(nameOf), t('andOthers'));
+
+// With the menu of the phone. On a computer, a link is easier to paste.
+async function share(text, url) {
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+            await navigator.share({ title: 'Ci-gît', text, url });
+            return;
+        } catch (err) {
+            if (err.name === 'AbortError') return; // the user changed their mind
+            console.error('Unable to share:', err);
+        }
+    }
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast(t('linkCopied'));
+    } catch {
+        tell(url); // to be copied by hand
+    }
+}
+
+function shareGrave(grave) {
+    share(t('shareGrave').replace('{name}', nameOf(grave)).replace('{years}', yearsOf(grave)), graveLink(grave.id, location.href));
+}
+
+// Only the stops are shared: the way to them is worked out again, from where the others are.
+function sharePlannedWalk() {
+    const stops = plannedLegs.map(leg => leg.id);
+    const isReadyMade = plannedWalk !== null && !plannedWalk.isShared;
+    const intro = isReadyMade ? t('shareReadyMade').replace('{name}', nameOfWalk(plannedWalk)) : t(plannedWalk ? 'shareWalk' : 'shareOwn');
+    share(`${intro} ${summarizeStops(gravesOf(plannedLegs))}`, walkLink(isReadyMade ? plannedWalk.id : walkIdOf(stops), location.href));
+}
+
+// Shows what a link leads to. Returns whether there was one. The user's own walk is left alone, and
+// so is a walk in progress, which can still be resumed.
+function openLink() {
+    const link = readLink(location.search);
+    if (!link || items.length === 0) return false;
+    const { graveId, walk } = link;
+    if (itemsById.has(graveId)) {
+        showGrave(graveOf(graveId));
+        revealOnMap(selectedSpot.position, 18);
+    } else if (walk && stopsOf(walk).length > 0) {
+        if (!canRoute()) return true;
+        if (walk.isShared) localStorage.setItem(SHARED_WALK, walk.id);
+        renderWalks();
+        tab = 'walks';
+        planWalk(walk);
+    } else {
+        forgetLink();
+        tell(t('badLink'));
+        return false;
+    }
+    return true;
+}
+
+// The link stays in the address as long as what it leads to is shown, for it to be there again when
+// the phone has to reload the page.
+function forgetLink() {
+    if (readLink(location.search)) history.replaceState(null, '', location.pathname);
 }
 
 // --- Preview ---
@@ -1357,7 +1447,7 @@ function updateLanguage() {
     for (const element of document.querySelectorAll('[data-text]')) element.textContent = t(element.dataset.text);
     for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', button.dataset.lang === lang);
     const names = {
-        'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-fold': 'stops', 'explore-fold': 'list',
+        'search-bar': 'search', 'search-clear': 'clearSearch', 'btn-locate': 'locate', 'plan-back': 'back', 'plan-share': 'share', 'plan-fold': 'stops', 'explore-fold': 'list',
         'timeline-slider': 'timeline', 'timeline-previous': 'previousEra', 'timeline-next': 'nextEra',
         'filter-period-clear': 'clearFilter', 'filter-nearby-clear': 'clearFilter',
         'update-later': 'close', 'close-sheet': 'close', 'close-columbarium': 'close',
@@ -1548,7 +1638,8 @@ $('own-empty-map').onclick = () => {
 
 $('plan-back').onclick = () => showTab('walks');
 $('plan-add-all').onclick = addPlannedWalk;
-$('plan-clear').onclick = clearOwnWalk;
+$('plan-clear').onclick = clearPlannedWalk;
+$('plan-share').onclick = sharePlannedWalk;
 
 // The top of a panel folds and unfolds it, with a tap or a swipe.
 function makeFoldable(top, { isFolded, fold }) {
@@ -1603,6 +1694,7 @@ $('stop-visited').onclick = () => {
 $('stop-skip').onclick = advanceItinerary;
 
 $('sheet-star').onclick = () => toggleSaved(openGrave.id);
+$('sheet-share').onclick = () => shareGrave(openGrave);
 $('sheet-visited').onclick = () => changeVisit(openGrave.id);
 $('sheet-directions').onclick = async () => {
     await dataLoaded;
@@ -1636,11 +1728,11 @@ resetList();
 const dataLoaded = Promise.all([loadGraves(), loadNetwork()]);
 if (!localStorage.getItem(WELCOME_SEEN)) {
     $('walks').classList.add('welcome');
-    tab = 'walks';
+    if (!readLink(location.search)) tab = 'walks';
 }
 updateLanguage();
 setMapStyle(localStorage.getItem(MAP_STYLE));
-dataLoaded.then(resumeWalk);
+dataLoaded.then(() => openLink() || resumeWalk());
 loadMap();
 
 $('info-install-ios').hidden = !canInstallByHand();

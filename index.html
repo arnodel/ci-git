@@ -6,6 +6,16 @@
     <title>Ci-gît · Les tombes célèbres du Père-Lachaise</title>
     <meta name="theme-color" content="#e9dcc0">
     <meta name="apple-mobile-web-app-title" content="Ci-gît">
+    <!-- What messaging apps show with a link. Without og:url, which would replace the link itself. -->
+    <meta name="description" content="Les tombes célèbres du Père-Lachaise, à Paris : une carte, des biographies et des balades.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Ci-gît">
+    <meta property="og:title" content="Une balade au Père-Lachaise">
+    <meta property="og:description" content="Les tombes célèbres du cimetière, sur une carte qui vous guide de l’une à l’autre.">
+    <meta property="og:image" content="https://arnodel.github.io/ci-git/preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="icons/icon.svg">
     <link rel="apple-touch-icon" href="icons/icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -176,7 +186,8 @@
                     <h2 id="plan-title"></h2>
                     <p id="plan-summary"></p>
                 </div>
-                <button id="plan-clear" class="btn" data-text="clearOwn"></button>
+                <button id="plan-share" class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.500l6.800 4M15.400 6.500l-6.800 4"/></svg></button>
+                <button id="plan-clear" class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
             </div>
         </div>
         <div id="plan-list" class="panel-content"></div>
@@ -245,7 +256,10 @@
                     <button id="sheet-directions" class="btn main" data-text="directions"></button>
                     <button id="sheet-star" class="btn"></button>
                 </div>
-                <button id="sheet-visited" class="link"></button>
+                <div class="sheet-links">
+                    <button id="sheet-visited" class="link"></button>
+                    <button id="sheet-share" class="link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.500l6.800 4M15.400 6.500l-6.800 4"/></svg> <span data-text="share"></span></button>
+                </div>
             </div>
             <button id="close-sheet" class="round">✕</button>
         </div>

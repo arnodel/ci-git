@@ -14,6 +14,7 @@ A mobile-friendly guide to the famous graves of the Père Lachaise cemetery in P
 - Follow the route with your phone's GPS; graves are ticked off as you reach them
 - Leave a walk at any time, and resume it later from the same stop
 - Switch language or map style, and get help, in the "Infos" tab. The first visit starts with the choice of a walk
+- Share a grave or a walk with a link
 - Install it on a phone, and use it without a connection
 - Plan and preview a visit from anywhere, starting at the main entrance
 
@@ -32,6 +33,7 @@ only share the location with secure sites (and `localhost`).
 | --- | --- |
 | `js/app.js` | User interface and state |
 | `js/itinerary.js` | Progress along an itinerary: arrival, rerouting |
+| `js/share.js` | Links to a grave or to a walk, which hold everything there is to know |
 | `js/progress.js` | The walk in progress, kept in the browser to be resumed |
 | `js/walk.js` | Imaginary walk, to preview an itinerary |
 | `js/walks.js` | Ready-made walks, and why to stop at each grave, edited by hand |
@@ -51,6 +53,8 @@ only share the location with secure sites (and `localhost`).
 | `js/storage.js` | Starred and visited graves, kept in the browser |
 | `*.go` | Scripts generating the data files |
 | `corrections.json` | What the scripts should use instead of what the sources say, person by person |
+
+`preview.jpg` is the picture that messaging apps show with a link, which `index.html` refers to.
 
 Leaflet 1.9.4 is bundled in `vendor/`.
 

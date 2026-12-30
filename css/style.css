@@ -43,6 +43,8 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .link:disabled { color: var(--faint); text-decoration: none; cursor: default; }
 .round { flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%; padding: 0; background: var(--soft); color: var(--ink); line-height: 1; }
 #plan-back { font-size: 24px; padding-bottom: 4px; }
+.round:disabled { opacity: 0.4; cursor: default; }
+.round svg { display: block; width: 18px; height: 18px; margin: auto; }
 
 /* --- Tabs --- */
 #tabs {
@@ -219,12 +221,13 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 @media (max-width: 559px), (max-width: 799px) and (min-height: 501px) { [data-screen="explore"].sheet-open #explore { transform: translateY(calc(100% + 70px)); } }
 
 #plan { max-height: max(50vh, 340px); max-height: max(50dvh, 340px); }
-#plan .panel-header { padding: 0 20px 10px; }
+#plan .panel-header { gap: 8px; padding: 0 20px 10px; }
 .panel-top { flex-shrink: 0; touch-action: none; cursor: pointer; }
 .fold-handle { display: block; width: 100%; height: 22px; border: none; padding: 0; background: none; }
 .fold-handle::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5c9b1; }
 #plan-summary { white-space: pre-line; }
-#plan-clear { flex-shrink: 0; padding: 12px 14px; font-size: 14px; }
+#plan .panel-footer { flex-wrap: wrap; } /* when resuming a walk on a small screen */
+@media (max-width: 359px), (min-width: 560px) and (max-width: 740px) and (max-height: 500px) { #plan .round { width: 32px; height: 32px; } #plan-title { font-size: 18px; } #plan-summary { font-size: 13px; } }
 .person.removed :is(.person-info, .person-index) { opacity: 0.5; }
 .person.removed .person-name { text-decoration: line-through; }
 #plan.folded :is(#plan-list, #plan-changes, #plan-clear) { display: none; }
@@ -250,7 +253,10 @@ h1, h2, .person-name, #stop-name { color: var(--ink); font-family: var(--serif);
 #columbarium { z-index: 2550; } /* the biography of someone in it opens above */
 #columbarium-show-all { display: block; margin: 12px auto; }
 #sheet-intro { color: var(--faint); font-family: var(--serif); font-size: 14px; font-style: italic; }
-#sheet-visited { margin-bottom: -6px; color: var(--faint); font-weight: normal; }
+.sheet-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin: 0 -48px -6px 0; }
+#sheet-visited { color: var(--faint); font-weight: normal; }
+#sheet-share { text-decoration: none; }
+#sheet-share svg { width: 15px; height: 15px; vertical-align: -2px; }
 #sheet-visited.visited { color: var(--green); font-weight: 600; text-decoration-color: transparent; }
 #bottom-sheet #sheet-dates { font-size: 17px; font-variant-numeric: tabular-nums; }
 #sheet-age { margin-left: 3px; color: var(--faint); font-size: 14px; font-style: italic; }
